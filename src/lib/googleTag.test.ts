@@ -4,9 +4,12 @@ import {
   enableGoogleTag,
   fetchSiteTag,
   googleEventFor,
+  pageLocationFor,
   parseSiteTag,
   resetGoogleTagForTests,
+  sanitizePagePath,
   sendGoogleEvent,
+  sendGooglePageView,
   GOOGLE_TAG_ENABLED,
   type SiteTag,
 } from "./googleTag";
@@ -85,13 +88,23 @@ describe("enable / send / disable", () => {
     expect(calls()).toEqual([]);
   });
 
-  it("sets consent before config, loads gtag.js once, and keeps ads personalisation off", () => {
-    enableGoogleTag(TAG);
-    enableGoogleTag(TAG);
+  it("sets consent before config, loads gtag.js once, keeps ads personalisation off, and turns Google's own page_view off", () => {
+    expect(enableGoogleTag(TAG)).toBe(true);
+    expect(enableGoogleTag(TAG)).toBe(false);
     const c = calls();
     expect(c[0]).toEqual(["consent", "default", { analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" }]);
     expect(c[1][0]).toBe("js");
-    expect(c[2]).toEqual(["config", "G-L1HR9B1250", { allow_google_signals: false, allow_ad_personalization_signals: false }]);
+    expect(c[2]).toEqual([
+      "config",
+      "G-L1HR9B1250",
+      {
+        send_page_view: false,
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+        page_location: "https://doctordekho.nexeagle.com/",
+        page_path: "/",
+      },
+    ]);
     expect(c[3][0]).toBe("consent");
     expect(c[3][1]).toBe("update");
     const scripts = document.head.querySelectorAll("script[src*='googletagmanager']");
@@ -124,5 +137,77 @@ describe("enable / send / disable", () => {
 describe("GOOGLE_TAG_ENABLED", () => {
   it("is on for the production origin (the default when NEXT_PUBLIC_SITE_URL is unset)", () => {
     expect(GOOGLE_TAG_ENABLED).toBe(!process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "").toLowerCase() === "https://doctordekho.nexeagle.com");
+  });
+});
+
+describe("page addresses Google may see", () => {
+  it("keeps the path and drops the query string and hash", () => {
+    expect(sanitizePagePath("/doctors/dr-noori")).toBe("/doctors/dr-noori");
+    expect(sanitizePagePath("/?q=chest%20pain")).toBe("/");
+    expect(sanitizePagePath("/specialties/urology/purnea-bihar#faq")).toBe("/specialties/urology/purnea-bihar");
+    expect(sanitizePagePath("/doctors/")).toBe("/doctors");
+    expect(sanitizePagePath("")).toBe("/");
+  });
+
+  it("replaces pages whose address holds a token or an id", () => {
+    for (const path of [
+      "/appointments/visit/0f8c2a1e-1111-2222-3333-444455556666",
+      "/contribute/invite/abc123token",
+      "/contribute/sso?token=secret",
+      "/contribute",
+      "/login",
+      "/admin/health-wiki/42",
+    ]) {
+      expect(sanitizePagePath(path)).toBe("/private");
+    }
+  });
+
+  it("does not mistake a similar public page for a private one", () => {
+    expect(sanitizePagePath("/appointments")).toBe("/appointments");
+    expect(sanitizePagePath("/contributors-list")).toBe("/contributors-list");
+    expect(sanitizePagePath("/loginhelp")).toBe("/loginhelp");
+  });
+
+  it("builds the address from this site's origin", () => {
+    expect(pageLocationFor("/doctors/dr-noori?x=1")).toBe("https://doctordekho.nexeagle.com/doctors/dr-noori");
+    expect(pageLocationFor("/contribute/invite/tok")).toBe("https://doctordekho.nexeagle.com/private");
+  });
+});
+
+describe("sendGooglePageView", () => {
+  it("does nothing before the tag is on", () => {
+    sendGooglePageView("/doctors/dr-noori");
+    expect(calls()).toEqual([]);
+  });
+
+  it("sets the address for the page's other events, then counts the page view, path only", () => {
+    enableGoogleTag(TAG);
+    const before = calls().length;
+    sendGooglePageView("/?q=chest%20pain");
+    const fields = { page_location: "https://doctordekho.nexeagle.com/", page_path: "/" };
+    expect(calls().slice(before)).toEqual([["set", fields], ["event", "page_view", fields]]);
+  });
+
+  it("never sends a token or an id", () => {
+    enableGoogleTag(TAG);
+    sendGooglePageView("/appointments/visit/0f8c2a1e-1111-2222-3333-444455556666");
+    sendGooglePageView("/contribute/sso?token=secret");
+    const sent = JSON.stringify(calls());
+    expect(sent).not.toContain("0f8c2a1e");
+    expect(sent).not.toContain("secret");
+    expect(sent).toContain("/private");
+  });
+
+  it("reduces the referrer to its origin", () => {
+    Object.defineProperty(document, "referrer", { value: "https://www.google.com/search?q=urologist+purnia", configurable: true });
+    try {
+      enableGoogleTag(TAG);
+      const before = calls().length;
+      sendGooglePageView("/");
+      const event = calls().slice(before)[1];
+      expect(event[2]).toMatchObject({ page_referrer: "https://www.google.com" });
+    } finally {
+      Object.defineProperty(document, "referrer", { value: "", configurable: true });
+    }
   });
 });

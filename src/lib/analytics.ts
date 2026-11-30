@@ -18,6 +18,13 @@ import { googleEventFor, sendGoogleEvent } from "./googleTag";
 const SESSION_KEY = "neg_visit_session";        // { id, last } JSON
 const LEGACY_SESSION_KEY = "neg_visit_session_id"; // pre-2026-10 permanent id, removed on sight
 const CONSENT_KEY = "neg_analytics_consent";     // "accepted" | "declined"
+const GOOGLE_CONSENT_KEY = "neg_google_consent"; // GOOGLE_CONSENT_VERSION the visitor accepted under
+/**
+ * Google Analytics (src/lib/googleTag.ts) loads only for a visitor who accepted while the banner already said
+ * Google Analytics counts visits too. Visitors who accepted before that wording existed said yes to something
+ * else, so they are asked once more. Bump this when the banner's wording about Google changes.
+ */
+export const GOOGLE_CONSENT_VERSION = "1";
 const SESSION_IDLE_MS = 30 * 60 * 1000;
 const FLUSH_DELAY_MS = 300;
 
@@ -39,6 +46,16 @@ export function getConsentChoice(): ConsentChoice | null {
   return v === "accepted" || v === "declined" ? v : null;
 }
 
+/** True when the visitor accepted under the banner wording that mentions Google Analytics. */
+export function hasGoogleConsent(): boolean {
+  return getConsentChoice() === "accepted" && storage()?.getItem(GOOGLE_CONSENT_KEY) === GOOGLE_CONSENT_VERSION;
+}
+
+/** Accepted under older wording: our own tracking carries on, Google waits until they accept again. */
+export function needsGoogleConsent(): boolean {
+  return getConsentChoice() === "accepted" && !hasGoogleConsent();
+}
+
 /** Notice + opt-out: tracking is allowed unless the visitor declined. */
 export function isTrackingAllowed(): boolean {
   return getConsentChoice() !== "declined";
@@ -48,7 +65,9 @@ export function setConsentChoice(choice: ConsentChoice): void {
   const s = storage();
   try {
     s?.setItem(CONSENT_KEY, choice);
+    if (choice === "accepted") s?.setItem(GOOGLE_CONSENT_KEY, GOOGLE_CONSENT_VERSION);
     if (choice === "declined") {
+      s?.removeItem(GOOGLE_CONSENT_KEY);
       s?.removeItem(SESSION_KEY);
       s?.removeItem(LEGACY_SESSION_KEY);
       queue = emptyBatch();

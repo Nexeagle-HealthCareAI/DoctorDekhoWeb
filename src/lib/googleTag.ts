@@ -1,4 +1,4 @@
-import { IS_PRODUCTION_SITE } from "./site";
+import { IS_PRODUCTION_SITE, SITE_URL } from "./site";
 
 // Google Analytics (GA4) for Doctor Dekho, driven from the CMS (Marketing → Google → Setup → Website tag).
 //
@@ -10,6 +10,11 @@ import { IS_PRODUCTION_SITE } from "./site";
 //    because the data goes to a third party. Declining later switches Google's storage off again.
 //  * Counts only. Events carry no parameters: never the search text, the doctor, a name or a mobile
 //    number (Google's rules on health data, and the CMS Privacy note).
+//  * Page views are sent by us, not by Google: gtag's automatic page_view would send the full URL, and some of
+//    our URLs hold an appointment id or an invitation token. We send the path only (no query string, no hash),
+//    and pages with such ids or tokens show up as one placeholder page. See pageLocationFor().
+//    The GA4 stream's "Enhanced measurement" must stay OFF (Analytics > Admin > Data streams): its outbound-click,
+//    site-search and page-change events build their own URLs (for example the wa.me link with its text).
 //  * The tag IDs come from the CMS at run time (GET {CMS}/api/v1/google/site-tag/doctordekho), so
 //    changing them in the CMS needs no deploy. The CMS caches that answer for 5 minutes.
 
@@ -38,6 +43,10 @@ const MEASUREMENT_ID = /^G-[A-Z0-9]{4,20}$/;
 const ADS_ID = /^AW-\d{4,20}$/;
 const LABEL = /^[A-Za-z0-9_-]{1,64}$/;
 const EVENT_NAMES: readonly GoogleEventName[] = ["appointment_booked", "begin_booking", "view_doctor", "search", "whatsapp_click"];
+
+/** Pages whose address holds a token or an id, or that belong to signed-in areas: Google sees PRIVATE_PATH instead. */
+const PRIVATE_PREFIXES = ["/appointments/visit", "/contribute", "/admin", "/login"];
+const PRIVATE_PATH = "/private";
 
 let active: SiteTag | null = null;
 let scriptAdded = false;
@@ -87,10 +96,42 @@ function gtag(): Gtag | null {
   return w.gtag;
 }
 
-/** Starts (or resumes) Google's tag after the visitor accepted. Safe to call more than once. */
-export function enableGoogleTag(tag: SiteTag): void {
+/** The path Google may see for a page: no query string or hash, and a placeholder for pages with ids or tokens. */
+export function sanitizePagePath(pathname: string): string {
+  const path = (pathname.split(/[?#]/)[0] || "/").replace(/\/+$/, "") || "/";
+  const isPrivate = PRIVATE_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
+  return isPrivate ? PRIVATE_PATH : path;
+}
+
+/** The address of a page as Google sees it: this site's origin plus the sanitised path. */
+export function pageLocationFor(pathname: string): string {
+  return `${SITE_URL}${sanitizePagePath(pathname)}`;
+}
+
+/** Where the visitor came from, reduced to the origin (an earlier page's path could hold a token). */
+function referrerOrigin(): string | undefined {
+  try {
+    return document.referrer ? new URL(document.referrer).origin : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function pageFields(pathname: string): Record<string, string> {
+  const fields: Record<string, string> = { page_location: pageLocationFor(pathname), page_path: sanitizePagePath(pathname) };
+  const referrer = referrerOrigin();
+  if (referrer) fields.page_referrer = referrer;
+  return fields;
+}
+
+/**
+ * Starts (or resumes) Google's tag after the visitor accepted. Safe to call more than once.
+ * Returns true when this call started it, so the caller sends the first page view exactly once.
+ */
+export function enableGoogleTag(tag: SiteTag): boolean {
   const g = gtag();
-  if (!g) return;
+  if (!g) return false;
+  const started = active === null;
   const consent = {
     analytics_storage: "granted",
     ad_storage: tag.adsConversionId ? "granted" : "denied",
@@ -101,8 +142,11 @@ export function enableGoogleTag(tag: SiteTag): void {
   if (!scriptAdded) {
     g("consent", "default", consent);
     g("js", new Date());
-    g("config", tag.measurementId, { allow_google_signals: false, allow_ad_personalization_signals: false });
-    if (tag.adsConversionId) g("config", tag.adsConversionId, { allow_ad_personalization_signals: false });
+    // send_page_view is off: page views are sent by sendGooglePageView() with a sanitised address. The page fields
+    // here make anything Google sends on its own before our first page view carry the sanitised address too.
+    const here = pageFields(window.location.pathname);
+    g("config", tag.measurementId, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, ...here });
+    if (tag.adsConversionId) g("config", tag.adsConversionId, { send_page_view: false, allow_ad_personalization_signals: false });
     const s = document.createElement("script");
     s.async = true;
     s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(tag.measurementId)}`;
@@ -112,6 +156,22 @@ export function enableGoogleTag(tag: SiteTag): void {
     g("consent", "update", consent);
   }
   active = tag;
+  return started;
+}
+
+/** Counts one page view with the sanitised address (path only). Does nothing unless Google's tag is on. */
+export function sendGooglePageView(pathname: string): void {
+  if (!active) return;
+  const g = gtag();
+  if (!g) return;
+  try {
+    const fields = pageFields(pathname);
+    // "set" first, so the other events sent on this page (search, view_doctor ...) carry the same address.
+    g("set", fields);
+    g("event", "page_view", fields);
+  } catch {
+    /* best-effort */
+  }
 }
 
 /** The visitor declined after accepting: Google stops storing anything and no further events go out. */

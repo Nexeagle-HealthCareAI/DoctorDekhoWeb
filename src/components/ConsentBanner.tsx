@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getConsentChoice, setConsentChoice, OPEN_CONSENT_EVENT, type ConsentChoice } from "@/lib/analytics";
+import { getConsentChoice, needsGoogleConsent, setConsentChoice, OPEN_CONSENT_EVENT, type ConsentChoice } from "@/lib/analytics";
+import { GOOGLE_TAG_ENABLED } from "@/lib/googleTag";
 import { useTranslation } from "@/lib/i18n/I18nContext";
 import { BUSINESS_URL } from "@/lib/site";
 
@@ -13,7 +14,9 @@ export default function ConsentBanner() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    setOpen(getConsentChoice() === null);
+    // Also once more for visitors who accepted before the banner mentioned Google Analytics, but only where
+    // Google is actually used (production): dev and preview never ask again.
+    setOpen(getConsentChoice() === null || (GOOGLE_TAG_ENABLED && needsGoogleConsent()));
     const reopen = () => setOpen(true);
     window.addEventListener(OPEN_CONSENT_EVENT, reopen);
     return () => window.removeEventListener(OPEN_CONSENT_EVENT, reopen);

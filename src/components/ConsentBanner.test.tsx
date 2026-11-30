@@ -1,0 +1,56 @@
+import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const g = vi.hoisted(() => ({ enabled: true }));
+vi.mock("@/lib/googleTag", () => ({
+  get GOOGLE_TAG_ENABLED() {
+    return g.enabled;
+  },
+  googleEventFor: () => null,
+  sendGoogleEvent: () => {},
+}));
+
+import ConsentBanner from "./ConsentBanner";
+import { I18nProvider } from "@/lib/i18n/I18nContext";
+import { GOOGLE_CONSENT_VERSION } from "@/lib/analytics";
+
+const show = () => render(<I18nProvider><ConsentBanner /></I18nProvider>);
+const banner = () => screen.queryByRole("region");
+
+beforeEach(() => {
+  g.enabled = true;
+  localStorage.clear();
+});
+
+describe("ConsentBanner", () => {
+  it("shows for a visitor who has not chosen", () => {
+    show();
+    expect(banner()).not.toBeNull();
+  });
+
+  it("stays hidden for a visitor who accepted under the current wording", () => {
+    localStorage.setItem("neg_analytics_consent", "accepted");
+    localStorage.setItem("neg_google_consent", GOOGLE_CONSENT_VERSION);
+    show();
+    expect(banner()).toBeNull();
+  });
+
+  it("stays hidden for a visitor who declined", () => {
+    localStorage.setItem("neg_analytics_consent", "declined");
+    show();
+    expect(banner()).toBeNull();
+  });
+
+  it("asks once more, on production, a visitor who accepted before it mentioned Google", () => {
+    localStorage.setItem("neg_analytics_consent", "accepted");
+    show();
+    expect(banner()).not.toBeNull();
+  });
+
+  it("does not ask again outside production, where Google is not used", () => {
+    g.enabled = false;
+    localStorage.setItem("neg_analytics_consent", "accepted");
+    show();
+    expect(banner()).toBeNull();
+  });
+});
