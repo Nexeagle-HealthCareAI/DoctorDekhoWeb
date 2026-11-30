@@ -6,7 +6,8 @@ import { BadgeCheck, ShieldCheck } from "lucide-react";
 
 // "Is this you?" for a doctor (or the clinic's staff) on an unclaimed profile. No sign-in and no number to type: the code goes on
 // WhatsApp to the clinic's own number that we already have, so only someone at the clinic can finish. Our team then checks the
-// registration and calls the clinic once before the "not yet claimed" notice comes off.
+// registration and calls the clinic once before the "not yet claimed" notice comes off. Only a name is needed; the registration and
+// corrections are folded away as optional.
 
 type Step = "who" | "code" | "done" | "call";
 const post = async (url: string, body: unknown) => {
@@ -80,11 +81,16 @@ export default function ClaimClient({ doctorId, doctorName, clinicName, profileH
             <label className="flex gap-2 text-sm"><input type="radio" name="role" checked={role === "clinic_staff"} onChange={() => setRole("clinic_staff")} /> I work at the clinic</label>
           </fieldset>
           <input className={field} maxLength={80} placeholder="Your name" aria-label="Your name" value={name} onChange={(e) => setName(e.target.value)} />
-          <div className="grid grid-cols-2 gap-2">
-            <input className={field} maxLength={40} placeholder="Registration number" aria-label="Registration number" value={reg} onChange={(e) => setReg(e.target.value)} />
-            <input className={field} maxLength={80} placeholder="Medical council" aria-label="Medical council" value={council} onChange={(e) => setCouncil(e.target.value)} />
-          </div>
-          <textarea className="w-full rounded-xl border border-slate-200 p-3 text-sm" rows={2} maxLength={500} placeholder="Anything to correct? Timings, fee, address (optional)" aria-label="Anything to correct" value={corrections} onChange={(e) => setCorrections(e.target.value)} />
+          <details className="rounded-xl border border-slate-200 px-3 py-2">
+            <summary className="cursor-pointer text-sm font-semibold text-slate-700">Add registration or corrections (optional)</summary>
+            <div className="mt-2 space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <input className={field} maxLength={40} placeholder="Registration number" aria-label="Registration number" value={reg} onChange={(e) => setReg(e.target.value)} />
+                <input className={field} maxLength={80} placeholder="Medical council" aria-label="Medical council" value={council} onChange={(e) => setCouncil(e.target.value)} />
+              </div>
+              <textarea className="w-full rounded-xl border border-slate-200 p-3 text-sm" rows={2} maxLength={500} placeholder="Anything to correct? Timings, fee, address (optional)" aria-label="Anything to correct" value={corrections} onChange={(e) => setCorrections(e.target.value)} />
+            </div>
+          </details>
           <label className="flex gap-2 text-sm text-slate-700"><input type="checkbox" checked={wantsOneHms} onChange={(e) => setWantsOneHms(e.target.checked)} /> Tell me about 1HMS, so patients can book me instantly</label>
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
           <button type="button" disabled={busy} onClick={start} className="h-11 w-full rounded-2xl bg-slate-900 text-sm font-bold text-white disabled:opacity-60">Send the code to the clinic</button>

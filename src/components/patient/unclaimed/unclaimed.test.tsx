@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 // Unclaimed doctors on Doctor Dekho: the request form (only the doctor's OPD days, consent before sending, never "Book"), the
@@ -14,7 +14,7 @@ vi.mock("@/components/patient/PhoneVerification", () => ({ default: () => <div>V
 import RequestPanel from "./RequestPanel";
 import AnswerClient from "./AnswerClient";
 import ClaimClient from "./ClaimClient";
-import { nextOpdDates, opdText, type UnclaimedChamber } from "@/lib/api/unclaimed";
+import { firstChoice, nextOpdDates, opdText, requestStep, type UnclaimedChamber } from "@/lib/api/unclaimed";
 
 const chamber: UnclaimedChamber = {
   chamberId: "c1", isPrimary: true, walkInMode: "both", fee: 400, freeFollowUpDays: 7,
@@ -33,30 +33,41 @@ afterEach(() => vi.unstubAllGlobals());
 const json = (status: number, body: unknown) => Promise.resolve({ ok: status < 400, status, json: async () => body });
 
 describe("Request panel", () => {
-  it("offers only OPD days and sends the request with the consent the patient saw", async () => {
+  it("picks the next OPD day and its time of day, and sends with one tap that is the agreement", async () => {
     const user = userEvent.setup();
-    fetchMock.mockImplementation(() => json(200, { reference: "DD-7K3Q", promise: "by 1:00 pm today" }));
+    fetchMock.mockImplementation((url: string) => (url.endsWith("/requests/mine")
+      ? json(200, [{ reference: "DD-7K3Q", status: "confirmed", clinicName: "Seemanchal Nursing Home", confirmedDate: "2026-12-02T00:00:00", confirmedTime: "17:30", tokenNote: "Token 12" }])
+      : json(200, { reference: "DD-7K3Q", promise: "by 1:00 pm today" })));
     render(<RequestPanel doctorId="d1" doctorName="Dr. S. Rahman" chambers={[chamber]} />);
     expect(screen.queryByText(/Book Appointment/)).not.toBeInTheDocument();
-    const days = screen.getAllByRole("button", { pressed: false }).filter((b) => /Mon|Wed/.test(b.textContent ?? ""));
-    expect(days.length).toBeGreaterThan(0);
     expect(screen.queryByRole("button", { name: /^Tue/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { pressed: true }).map((b) => b.textContent)).toEqual([expect.stringMatching(/Mon|Wed/), expect.stringMatching(/Evening/)]);
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(screen.getByText(/only for this request/)).toBeInTheDocument();
 
-    await user.click(days[0]);
-    await user.click(screen.getByRole("button", { name: /Evening/ }));
-    await user.type(screen.getByLabelText(/Patient’s name/), "Rukhsana Kumari");
-    await user.click(screen.getByRole("button", { name: "Send request" }));
-    expect(screen.getByRole("alert")).toHaveTextContent(/agree/);
+    await user.click(screen.getByRole("button", { name: "Agree and send request" }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/name/);
     expect(fetchMock).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("checkbox"));
-    await user.click(screen.getByRole("button", { name: "Send request" }));
+    await user.type(screen.getByLabelText(/Patient’s name/), "Rukhsana Kumari");
+    await user.click(screen.getByRole("button", { name: "Agree and send request" }));
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("/api/public/unclaimed/requests");
     const body = JSON.parse(init.body);
     expect(body).toMatchObject({ doctorId: "d1", chamberId: "c1", preferredSlot: "evening", patientName: "Rukhsana Kumari", consent: true, language: "hi" });
+    expect(body.preferredDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(body.consentText).toMatch(/only for this request/);
-    expect(await screen.findByRole("status")).toHaveTextContent(/DD-7K3Q/);
+    const tracker = await screen.findByRole("status", { name: "Request DD-7K3Q" });
+    expect(await within(tracker).findByText(/Wed,? 2 Dec, 5:30 pm · Token 12/)).toBeInTheDocument();
+    expect(localStorage.getItem("dd.patientName")).toBe("Rukhsana Kumari");
+  });
+
+  it("picks today only while the doctor is still sitting, and knows each step", () => {
+    // Monday 30 Nov 2026: at 11 am the evening sitting is still ahead; at 8 pm it is over, so Wednesday.
+    expect(firstChoice(chamber.days, new Date("2026-11-30T05:30:00Z"))).toEqual({ date: "2026-11-30", slot: "evening" });
+    expect(firstChoice(chamber.days, new Date("2026-11-30T14:30:00Z"))).toEqual({ date: "2026-12-02", slot: "evening" });
+    expect(requestStep("calling")).toEqual({ step: 2 });
+    expect(requestStep("declined")).toEqual({ step: 2, end: "declined" });
   });
 
   it("asks a signed-out patient to verify their number first", () => {
@@ -120,6 +131,7 @@ describe("Claiming a profile", () => {
     expect(screen.queryByLabelText(/mobile|phone/i)).not.toBeInTheDocument();
     await user.click(screen.getByLabelText(/I work at the clinic/));
     await user.type(screen.getByLabelText("Your name"), "Imran");
+    await user.click(screen.getByText(/Add registration or corrections/));
     await user.type(screen.getByLabelText("Registration number"), "BMC 41872");
     await user.click(screen.getByRole("button", { name: "Send the code to the clinic" }));
     const [url, init] = fetchMock.mock.calls[0];
