@@ -6,6 +6,7 @@ import InstallPrompt from "@/components/patient/InstallPrompt";
 import ChatWidget from "@/components/patient/ChatWidget";
 import LocationDetector from "@/components/patient/LocationDetector";
 import ConsentBanner from "@/components/ConsentBanner";
+import GoogleTag from "@/components/GoogleTag";
 
 // Every route on this site is the patient portal, and each page renders its own PatientTopBar /
 // PatientFooter. The only pages that skip the app-style bottom nav + install banner are the
@@ -26,6 +27,8 @@ export default function LayoutWrapper({
       {children}
       {/* Tracking notice + opt-out on every patient page (not the internal admin tool). */}
       {!pathname.startsWith("/admin") && <ConsentBanner />}
+      {/* Google Analytics: production only, and only after the visitor accepted (see src/lib/googleTag.ts). */}
+      {!pathname.startsWith("/admin") && <GoogleTag />}
       {!isBare && (
         <>
           {/* Takes the location by default for the whole site; the home page and Vita share it. */}

@@ -32,6 +32,20 @@ const healthWikiImageOrigins = (process.env.HEALTH_WIKI_IMAGE_ORIGINS || "")
   .filter((o) => /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(o))
   .join(" ");
 
+// Google Analytics runs on the production site only (src/lib/googleTag.ts: same check as
+// IS_PRODUCTION_SITE in src/lib/site.ts), so only a production build lets the browser load Google's
+// tag (script-src), send its hits (connect-src; img-src for the pixel fallback) and read the tag IDs
+// from the CMS (connect-src). Dev and preview builds keep the policy exactly as it was.
+const PROD_SITE_URL = "https://doctordekho.nexeagle.com";
+const isProductionSite =
+  (process.env.NEXT_PUBLIC_SITE_URL || PROD_SITE_URL).replace(/\/+$/, "").toLowerCase() === PROD_SITE_URL;
+const cmsApiOrigin = (process.env.NEXT_PUBLIC_CMS_API_URL || "https://cms-api.nexeagle.com").replace(/\/+$/, "");
+const googleScriptSrc = isProductionSite ? " https://www.googletagmanager.com" : "";
+const googleImgSrc = isProductionSite ? " https://*.google-analytics.com https://*.googletagmanager.com" : "";
+const googleConnectSrc = isProductionSite
+  ? ` ${cmsApiOrigin} https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com`
+  : "";
+
 const securityHeaders = [
   { key: 'X-DNS-Prefetch-Control', value: 'on' },
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
@@ -48,7 +62,7 @@ const securityHeaders = [
   // endpoint redirects from api.bigdatacloud.net to api-bdc.io, so both are needed.
   // media-src: Vita's spoken replies are played from blob: URLs (the audio /api/voice/speak returns), and a data: silence
   // unlocks playback on the tap that starts a voice conversation.
-  { key: 'Content-Security-Policy', value: `default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://nexeagle-dev.in-south1-objectstore.e2enetworks.net https://api.mapbox.com${healthWikiImageOrigins ? ` ${healthWikiImageOrigins}` : ''}; worker-src 'self' blob:; media-src 'self' blob: data:; connect-src 'self' https://api.bigdatacloud.net https://api-bdc.io https://api.mapbox.com https://events.mapbox.com${healthWikiImageOrigins ? ` ${healthWikiImageOrigins}` : ''};` }
+  { key: 'Content-Security-Policy', value: `default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'${googleScriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://nexeagle-dev.in-south1-objectstore.e2enetworks.net https://api.mapbox.com${healthWikiImageOrigins ? ` ${healthWikiImageOrigins}` : ''}${googleImgSrc}; worker-src 'self' blob:; media-src 'self' blob: data:; connect-src 'self' https://api.bigdatacloud.net https://api-bdc.io https://api.mapbox.com https://events.mapbox.com${healthWikiImageOrigins ? ` ${healthWikiImageOrigins}` : ''}${googleConnectSrc};` }
 ];
 
 /** @type {import('next').NextConfig} */
