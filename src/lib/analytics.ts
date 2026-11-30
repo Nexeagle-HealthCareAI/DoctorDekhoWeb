@@ -1,6 +1,7 @@
 "use client";
 
 import { isAutomatedBrowser } from "./botUserAgent";
+import { googleEventFor, sendGoogleEvent } from "./googleTag";
 
 // Website analytics for the CMS Insights tab and the hospitals' Lead Generation page.
 //
@@ -203,6 +204,14 @@ export function trackEvent(eventType: AnalyticsEventType, payload: TrackEventPay
       specialtyId: payload.specialtyId,
       metadataJson: payload.metadata ? JSON.stringify(payload.metadata) : undefined,
     });
+  } catch {
+    /* best-effort */
+  }
+  // The same moment, counted in Google Analytics too (production, accepted visitors only; no
+  // parameters). Separate try: a Google problem must never touch our own beacon above.
+  try {
+    const googleEvent = googleEventFor(eventType, payload.metadata);
+    if (googleEvent) sendGoogleEvent(googleEvent);
   } catch {
     /* best-effort */
   }
