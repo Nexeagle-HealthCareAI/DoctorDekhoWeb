@@ -106,10 +106,10 @@ export default async function HospitalPage({ params }: PageProps) {
     "mainEntity": [
       {
         "@type": "Question",
-        "name": `Which are the best doctors available at ${hospitalName}?`,
+        "name": `Which doctors are available at ${hospitalName}?`,
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": `NexEagle lists top-rated specialists available at ${hospitalName}. You can filter by specialty, read patient reviews, and book online.`
+          "text": `NexEagle lists the specialists available at ${hospitalName}. You can filter by specialty, read patient reviews, and book online.`
         }
       },
       {

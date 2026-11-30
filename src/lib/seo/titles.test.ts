@@ -61,10 +61,10 @@ describe("doctor labels", () => {
     expect(descriptions.hospital("Glisan Akbari Super Speciality Hospital").length).toBeLessThanOrEqual(DESCRIPTION_MAX);
   });
   it("words a description with 'in <place>' or 'near you'", () => {
-    expect(descriptions.specialty("Urologists", "Purnea, Bihar")).toContain("best Urologists in Purnea, Bihar.");
-    expect(descriptions.specialty("Urologists")).toContain("best Urologists near you.");
+    expect(descriptions.specialty("Urologists", "Purnea, Bihar")).toContain("Urologists in Purnea, Bihar.");
+    expect(descriptions.specialty("Urologists")).toContain("Urologists near you.");
   });
   it("never produces 'Cardiologys'", () => {
-    expect(titles.specialtyCity(doctorLabel("cardiology", "Cardiology"), "Purnea", "Bihar")).toBe("Best Cardiologist in Purnea | Book Online");
+    expect(titles.specialtyCity(doctorLabel("cardiology", "Cardiology"), "Purnea", "Bihar")).toBe("Cardiologists in Purnea | Book Appointment");
   });
 });

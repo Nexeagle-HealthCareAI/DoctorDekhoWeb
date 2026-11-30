@@ -19,7 +19,7 @@ describe("titles for Purnea", () => {
     (label) => {
       const t = titles.specialtyCity(label, placeLabel("Purnea"), "Bihar");
       expect(t).toContain("Purnea");
-      if (label === "Urologist") expect(t).toBe("Best Urologist in Purnea (Purnia)");
+      if (label === "Urologist") expect(t).toBe("Urologists in Purnea (Purnia) | Book Online");
       expect(t.length + TITLE_BRAND.length).toBeLessThanOrEqual(TITLE_MAX);
     },
   );

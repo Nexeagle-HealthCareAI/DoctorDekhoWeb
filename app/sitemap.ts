@@ -6,6 +6,8 @@ import { labSlug } from "@/data/labs";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
 import { articlePath } from "@/lib/health-wiki/seo";
 import { filterDoctorsByCondition, filterDoctorsByLocation } from "@/lib/filters/doctorLocation";
+import { getAllUnclaimedDoctors } from "@/lib/api/unclaimed";
+import { specialtyIdForCategory } from "@/lib/api/mappers";
 
 // Same naming the area pages use for their own doctor filter, so "has a doctor" here means the same as on the page.
 const unslugify = (slug: string) => slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
@@ -128,6 +130,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("[sitemap] doctor/pSEO entry generation failed; sitemap will be missing these URLs:", err);
   }
 
+  // Unclaimed doctors (appointment by request): their pages, and the specialty-and-town pages they fill that have no partner doctor.
+  // Delisted and claimed doctors are not in the list, so their pages drop out (a claimed one redirects to the partner page).
+  let unclaimedEntries: MetadataRoute.Sitemap = [];
+  try {
+    const unclaimed = await getAllUnclaimedDoctors();
+    unclaimedEntries = unclaimed.map((d) => ({ url: `${BASE_URL}/doctors/${d.slug}`, changeFrequency: "weekly" as const, priority: 0.6 }));
+    const have = new Set(pseoEntries.map((e) => e.url));
+    for (const d of unclaimed) {
+      const sid = specialtyIdForCategory(d.specialtyCategory);
+      for (const ch of d.chambers) {
+        const c = CITIES.find((x) => x.name.toLowerCase() === ch.clinic.city.toLowerCase());
+        if (!sid || !c) continue;
+        const url = `${BASE_URL}/specialties/${sid}/${c.id}`;
+        if (have.has(url)) continue;
+        have.add(url);
+        unclaimedEntries.push({ url, changeFrequency: "weekly", priority: 0.8 });
+      }
+    }
+  } catch (err) {
+    console.error("[sitemap] unclaimed doctor entry generation failed; sitemap will be missing these URLs:", err);
+  }
+
   // Isolated from the block above: a labs API failure shouldn't also wipe out the doctor/pSEO
   // entries that already succeeded (previously labs were never in the sitemap at all, despite
   // /labs and /labs/[labSlug] having full metadata/canonical support).
@@ -160,5 +184,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("[sitemap] Health Wiki entry generation failed; sitemap will be missing these URLs:", err);
   }
 
-  return [...staticEntries, ...doctorEntries, ...pseoEntries, ...labEntries, ...wikiEntries];
+  return [...staticEntries, ...doctorEntries, ...pseoEntries, ...unclaimedEntries, ...labEntries, ...wikiEntries];
 }

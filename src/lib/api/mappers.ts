@@ -116,6 +116,11 @@ const PATIENT_CATEGORY_TO_SPECIALTY_ID: Record<string, string> = {
   "General Surgeon": "generalsurgery",
 };
 
+/** The site's specialty id ("urology") for a MedicalSpecialities.PatientFacingCategory, or undefined. Used for unclaimed doctors too. */
+export function specialtyIdForCategory(category?: string | null): string | undefined {
+  return category ? PATIENT_CATEGORY_TO_SPECIALTY_ID[category.trim()] : undefined;
+}
+
 /** Resolve a doctor's specialtyId/label — prefers the authoritative MedicalSpeciality link
  * (primaryMedicalSpecialityCategory) when the doctor has one, falling back to fuzzy-matching
  * departmentName/specializations for doctors who don't (the vast majority, until hospitals

@@ -8,6 +8,12 @@ vi.mock("@/lib/api/server", () => ({
   getAllDoctors: async () => ({ doctors: [mapDoctor(dto("a1", "Urology", "Purnea", "Bihar")), mapDoctor(dto("b2", "Pediatrics", "Kishanganj", "Bihar"))] }),
   getAllLabs: async () => ({ labs: [] }),
 }));
+vi.mock("@/lib/api/unclaimed", () => ({
+  getAllUnclaimedDoctors: async () => [{
+    kind: "unclaimed", id: "u1", name: "Dr. N. Alam", slug: "dr-n-alam-cardiologist-purnea--u1", specialtyCategory: "Cardiologist (Heart)",
+    registrationChecked: false, acceptsRequests: true, chambers: [{ chamberId: "c1", isPrimary: true, days: [], walkInMode: "both", clinic: { clinicId: "k1", name: "Heart Care", kind: "clinic", city: "Purnea" } }],
+  }],
+}));
 vi.mock("@/lib/health-wiki/server", () => ({
   getPublishedArticles: async () => [{ slug: "kidney-stones", updatedAt: "2026-11-17T04:00:02.271Z" }],
 }));
@@ -18,9 +24,17 @@ describe("sitemap", () => {
     const urls = (await sitemap()).map((e) => e.url.replace(/^https?:\/\/[^/]+/, ""));
     expect(urls).toContain("/specialties/urology/purnea-bihar");
     expect(urls).toContain("/specialties/pediatrics/kishanganj-bihar");
-    expect(urls).not.toContain("/specialties/cardiology/purnea-bihar");
+    expect(urls).not.toContain("/specialties/cardiology/kishanganj-bihar");
     expect(urls).not.toContain("/specialties/urology/kolkata-west-bengal");
     expect(urls.filter((u) => u.startsWith("/specialties") || u.startsWith("/conditions")).length).toBeLessThan(20);
+  });
+
+  it("lists unclaimed doctors' pages and the town pages only they fill", async () => {
+    const sitemap = (await import("./sitemap")).default;
+    const urls = (await sitemap()).map((e) => e.url.replace(/^https?:\/\/[^/]+/, ""));
+    expect(urls).toContain("/doctors/dr-n-alam-cardiologist-purnea--u1");
+    expect(urls).toContain("/specialties/cardiology/purnea-bihar");
+    expect(urls.filter((u) => u === "/specialties/cardiology/purnea-bihar")).toHaveLength(1);
   });
 
   it("gives a last-modified date only where there is a real one (the articles), not 'now' for everything", async () => {

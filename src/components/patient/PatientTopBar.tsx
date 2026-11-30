@@ -75,7 +75,7 @@ export default function PatientTopBar({
             <div className="shrink-0 hidden sm:block">
               <ShareButton 
                 title="NexEagle Doctor Dekho"
-                text="Find and book appointments with the best doctors near you on NexEagle Doctor Dekho!"
+                text="Find doctors near you and book appointments on NexEagle Doctor Dekho!"
                 url={SITE_URL}
               />
             </div>

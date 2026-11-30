@@ -129,7 +129,7 @@ export default async function HealthArticlePage({ params }: PageProps) {
               <h2 className="font-display text-2xl font-extrabold mb-2">{article.relatedConditionSlug ? "Need a Specialist?" : "Looking for a doctor?"}</h2>
               <p className="text-teal-50 text-sm mb-6 leading-relaxed">
                 {article.relatedConditionSlug
-                  ? <>Don&apos;t wait if you are experiencing symptoms of {article.relatedConditionSlug.replace(/-/g, " ")}. Consult with top-rated doctors near you instantly.</>
+                  ? <>Don&apos;t wait if you are experiencing symptoms of {article.relatedConditionSlug.replace(/-/g, " ")}. Find a doctor near you.</>
                   : <>Find verified doctors near you and book a visit in under a minute.</>}
               </p>
               <Link href={specialistHref} className="block w-full bg-white text-brand-teal text-center py-3.5 rounded-xl font-bold text-sm hover:bg-slate-50 transition shadow-lg active:scale-[0.98]">

@@ -2,8 +2,10 @@ import { placeLabel } from "@/lib/seo/placeAliases";
 import { placeSpellings } from "@/lib/seo/keywords";
 import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import DoctorDetailClient from "@/components/patient/DoctorDetailClient";
+import UnclaimedDoctorView from "@/components/patient/unclaimed/UnclaimedDoctorView";
+import { getPartnerAlternatives, getUnclaimedDoctor, type UnclaimedDoctor } from "@/lib/api/unclaimed";
 import { getDoctorById, getDoctorQrCodeDataUrl, easyhmsFetch } from "@/lib/api/server";
 import { mapDoctors } from "@/lib/api/mappers";
 import type { DoctorsResponseDto, ReviewsResponseDto } from "@/lib/api/types";
@@ -90,6 +92,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const doctor = await resolveDoctor(params.doctorSlug);
   if (!doctor) {
+    const unclaimed = await getUnclaimedDoctor(parseDoctorIdFromSlug(params.doctorSlug));
+    if (unclaimed && "id" in unclaimed) return unclaimedMetadata(unclaimed);
     return { title: "Doctor not found", robots: { index: false, follow: true } };
   }
   const place = [doctor.hospitalName, doctor.city].filter(Boolean).join(", ");
@@ -138,9 +142,67 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+/** An unclaimed doctor's page title and description: "appointment by request", never "book" or "best". */
+function unclaimedMetadata(d: UnclaimedDoctor): Metadata {
+  const city = d.chambers[0]?.clinic.city;
+  const title = `${d.name}${d.specialty ? ` — ${d.specialty}` : ""}${city ? ` in ${city}` : ""} | Doctor Dekho`;
+  const description = [
+    d.name,
+    d.qualifications ? ` (${d.qualifications})` : "",
+    d.specialty ? `, ${d.specialty}` : "",
+    d.chambers[0] ? ` at ${d.chambers[0].clinic.name}${city ? `, ${placeLabel(city)}` : ""}` : "",
+    ". OPD days and timings, directions, and appointment by request.",
+  ].join("");
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: `/doctors/${d.slug}` },
+    openGraph: { title, description, url: `/doctors/${d.slug}`, type: "profile" },
+  };
+}
+
+async function UnclaimedDoctorPage({ id, slug }: { id: string; slug: string }) {
+  const found = await getUnclaimedDoctor(id);
+  if (!found) notFound();
+  // Joined 1HMS: the old address moves for good to the partner page, so links and search rankings carry over.
+  if (!("id" in found)) {
+    const { doctor: partner } = await getDoctorById(found.claimedDoctorId);
+    if (!partner) notFound();
+    permanentRedirect(`/doctors/${doctorSlug(partner, partner.city)}`);
+  }
+  const doctor = found;
+  if (slug !== doctor.slug) permanentRedirect(`/doctors/${doctor.slug}`);
+
+  const partner = (await getPartnerAlternatives(doctor.id))[0] ?? null;
+  const partnerDoctor = partner ? (await getDoctorById(partner.doctorId)).doctor : null;
+  const first = doctor.chambers[0];
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Physician",
+    name: doctor.name,
+    medicalSpecialty: doctor.specialty ?? undefined,
+    ...(first ? {
+      worksFor: {
+        "@type": "MedicalClinic",
+        name: first.clinic.name,
+        telephone: first.clinic.receptionPhone ?? undefined,
+        address: { "@type": "PostalAddress", streetAddress: first.clinic.address ?? undefined, addressLocality: first.clinic.city, addressRegion: first.clinic.state ?? undefined, addressCountry: "IN" },
+        ...(first.clinic.latitude != null && first.clinic.longitude != null
+          ? { geo: { "@type": "GeoCoordinates", latitude: String(first.clinic.latitude), longitude: String(first.clinic.longitude) } } : {}),
+      },
+    } : {}),
+  };
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+      <UnclaimedDoctorView doctor={doctor} partner={partnerDoctor ? partner : null} partnerHref={partnerDoctor ? `/doctors/${doctorSlug(partnerDoctor, partnerDoctor.city)}` : null} />
+    </>
+  );
+}
+
 export default async function DoctorDetailPage({ params }: PageProps) {
   const doctor = await resolveDoctor(params.doctorSlug);
-  if (!doctor) notFound();
+  if (!doctor) return <UnclaimedDoctorPage id={parseDoctorIdFromSlug(params.doctorSlug)} slug={params.doctorSlug} />;
 
   const similarDoctors = await getSimilarDoctors(doctor);
   const canonicalSlug = doctorSlug(doctor, doctor.city);

@@ -96,10 +96,10 @@ export default async function ConditionCityAreaPage({ params }: PageProps) {
     "mainEntity": [
       {
         "@type": "Question",
-        "name": `Which are the best doctors for ${conditionName} in ${areaName}, ${cityLabel}?`,
+        "name": `Which doctors treat ${conditionName} in ${areaName}, ${cityLabel}?`,
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": `NexEagle lists the top-rated specialists for ${conditionName} in ${areaName}, ${cityLabel}. You can filter by patient reviews and experience to find the right doctor for you.`
+          "text": `NexEagle lists the specialists for ${conditionName} in ${areaName}, ${cityLabel}. You can filter by patient reviews and experience to find the right doctor for you.`
         }
       },
       {
