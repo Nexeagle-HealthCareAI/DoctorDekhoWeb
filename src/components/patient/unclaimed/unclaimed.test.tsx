@@ -13,6 +13,7 @@ vi.mock("@/components/patient/PhoneVerification", () => ({ default: () => <div>V
 
 import RequestPanel from "./RequestPanel";
 import AnswerClient from "./AnswerClient";
+import ClaimClient from "./ClaimClient";
 import { nextOpdDates, opdText, type UnclaimedChamber } from "@/lib/api/unclaimed";
 
 const chamber: UnclaimedChamber = {
@@ -103,5 +104,41 @@ describe("helpers", () => {
     // From Monday 30 Nov 2026, 11 am India time: Mon 30, Wed 2, Mon 7…
     const dates = nextOpdDates(chamber.days, new Date("2026-11-30T05:30:00Z"), 3).map((d) => d.toISOString().slice(0, 10));
     expect(dates).toEqual(["2026-11-30", "2026-12-02", "2026-12-07"]);
+  });
+});
+
+describe("Claiming a profile", () => {
+  const fetchMock = vi.fn();
+  beforeEach(() => { fetchMock.mockReset(); vi.stubGlobal("fetch", fetchMock); });
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const reply = (status: number, data: unknown) => Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(data) });
+
+  it("sends the code to the clinic's number on file, never one the person types", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockReturnValueOnce(reply(200, { claimId: "c1", status: "code_sent", sentTo: "98••••0011" })).mockReturnValueOnce(reply(200, { status: "verified" }));
+    render(<ClaimClient doctorId="d1" doctorName="Dr. S. Rahman" clinicName="Seemanchal Nursing Home" profileHref="/doctors/dr-s-rahman" />);
+    expect(screen.queryByLabelText(/mobile|phone/i)).not.toBeInTheDocument();
+    await user.click(screen.getByLabelText(/I work at the clinic/));
+    await user.type(screen.getByLabelText("Your name"), "Imran");
+    await user.type(screen.getByLabelText("Registration number"), "BMC 41872");
+    await user.click(screen.getByRole("button", { name: "Send the code to the clinic" }));
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/public/unclaimed/doctors/d1/claim");
+    expect(JSON.parse(init.body)).toMatchObject({ claimantName: "Imran", claimantRole: "clinic_staff", registrationNumber: "BMC 41872", wantsOneHms: true });
+    expect(await screen.findByText("98••••0011")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Code"), "12a3456");
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(fetchMock.mock.calls[1][0]).toBe("/api/public/unclaimed/claims/c1/verify");
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ code: "123456", requestLinksConsent: true });
+    expect(await screen.findByRole("status")).toHaveTextContent(/check your registration and call the clinic once/);
+  });
+
+  it("tells a clinic without a mobile on file that the team will call", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockReturnValueOnce(reply(200, { claimId: "c2", status: "needs_call", sentTo: null }));
+    render(<ClaimClient doctorId="d1" doctorName="Dr. S. Rahman" profileHref="/doctors/dr-s-rahman" />);
+    await user.type(screen.getByLabelText("Your name"), "Dr. Rahman");
+    await user.click(screen.getByRole("button", { name: "Send the code to the clinic" }));
+    expect(await screen.findByRole("status")).toHaveTextContent(/Our team will call the clinic/);
   });
 });

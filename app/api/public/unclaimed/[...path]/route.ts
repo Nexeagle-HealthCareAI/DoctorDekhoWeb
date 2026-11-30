@@ -6,7 +6,7 @@ import { PATIENT_SESSION_COOKIE } from "@/lib/api/patientSession";
 export const dynamic = "force-dynamic";
 
 // /api/public/unclaimed/...  →  {EASYHMS}/public/unclaimed/... for the browser: requests (signed-in patient), the patient's answer links
-// from WhatsApp, the clinic's link, leads and reports. Only these routes pass; the patient's token is read from the httpOnly cookie
+// from WhatsApp, the clinic's link, leads, reports and claiming a profile. Only these routes pass; the patient's token is read from the httpOnly cookie
 // and never reaches the browser.
 const ALLOWED: [string, RegExp][] = [
   ["GET", /^doctors\/[0-9a-f-]{36}\/alternatives$/i],
@@ -18,6 +18,8 @@ const ALLOWED: [string, RegExp][] = [
   ["POST", /^doctors\/[0-9a-f-]{36}\/report$/i],
   ["POST", /^answers\/[A-Za-z0-9_.-]{10,80}$/],
   ["POST", /^clinic-link\/[A-Za-z0-9_-]{10,80}\/(answer|stop)$/],
+  ["POST", /^doctors\/[0-9a-f-]{36}\/claim$/i],
+  ["POST", /^claims\/[0-9a-f-]{36}\/(verify|resend)$/i],
   ["PATCH", /^requests\/[0-9a-f-]{36}\/cancel$/i],
 ];
 

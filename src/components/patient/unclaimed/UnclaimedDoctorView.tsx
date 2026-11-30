@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Clock, IndianRupee, Info, MapPin, Navigation, Phone, Stethoscope } from "lucide-react";
+import { BadgeCheck, Clock, IndianRupee, Info, MapPin, Navigation, Phone, Stethoscope } from "lucide-react";
 import PatientTopBar from "@/components/patient/PatientTopBar";
 import PatientFooter from "@/components/patient/PatientFooter";
 import RequestPanel from "./RequestPanel";
@@ -49,19 +49,29 @@ export default function UnclaimedDoctorView({ doctor, partner, partnerHref }: { 
                 <h1 className="font-display text-xl font-bold text-slate-900">{doctor.name}</h1>
                 <p className="text-sm text-slate-600">{[doctor.specialty, doctor.qualifications].filter(Boolean).join(" · ")}</p>
                 {doctor.experienceYears ? <p className="text-sm text-slate-500">{doctor.experienceYears}+ years experience</p> : null}
-                <span className="mt-2 inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">Profile not yet claimed</span>
+                {doctor.ownerVerified
+                  ? <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-brand-teal"><BadgeCheck className="w-3.5 h-3.5" /> Claimed by the clinic</span>
+                  : <span className="mt-2 inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">Profile not yet claimed</span>}
               </div>
             </div>
             {doctor.focusAreas && <p className="mt-4 text-sm text-slate-700"><b>Commonly treats:</b> {doctor.focusAreas}</p>}
             {doctor.languages && <p className="mt-1 text-sm text-slate-700"><b>Languages:</b> {doctor.languages}</p>}
-            <div role="note" className="mt-4 flex gap-2 rounded-2xl bg-amber-50 px-3 py-2.5 text-[12.5px] text-amber-900">
-              <Info className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>
-                Profile not yet claimed · last checked {lastChecked(doctor.lastVerifiedAt)} · confirm fees and timings with the clinic ·{" "}
-                <button type="button" className="font-bold underline" onClick={() => setReporting(true)}>Claim or remove</button>
-              </span>
-            </div>
-            {reporting && <ReportForm doctorId={doctor.id} onClose={() => setReporting(false)} />}
+            {doctor.ownerVerified ? (
+              <p className="mt-4 text-[12.5px] text-slate-500">
+                Details confirmed by the clinic · confirm fees and timings when you call ·{" "}
+                <button type="button" className="font-bold underline" onClick={() => setReporting(true)}>Report a problem</button>
+              </p>
+            ) : (
+              <div role="note" className="mt-4 flex gap-2 rounded-2xl bg-amber-50 px-3 py-2.5 text-[12.5px] text-amber-900">
+                <Info className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>
+                  Profile not yet claimed · last checked {lastChecked(doctor.lastVerifiedAt)} · confirm fees and timings with the clinic ·{" "}
+                  <Link href={`/doctors/${doctor.slug}/claim`} className="font-bold underline">Claim this profile</Link> ·{" "}
+                  <button type="button" className="font-bold underline" onClick={() => setReporting(true)}>Report or remove</button>
+                </span>
+              </div>
+            )}
+            {reporting && <ReportForm doctorId={doctor.id} doctorSlugFor={doctor.slug} onClose={() => setReporting(false)} />}
           </section>
 
           {doctor.chambers.map((ch) => (
@@ -104,7 +114,7 @@ export default function UnclaimedDoctorView({ doctor, partner, partnerHref }: { 
   );
 }
 
-function ReportForm({ doctorId, onClose }: { doctorId: string; onClose: () => void }) {
+function ReportForm({ doctorId, doctorSlugFor, onClose }: { doctorId: string; doctorSlugFor: string; onClose: () => void }) {
   const [kind, setKind] = useState<"wrong_info" | "remove_me">("wrong_info");
   const [note, setNote] = useState("");
   const [sent, setSent] = useState(false);
@@ -118,7 +128,7 @@ function ReportForm({ doctorId, onClose }: { doctorId: string; onClose: () => vo
       <label className="flex gap-2 text-sm"><input type="radio" name="report" checked={kind === "wrong_info"} onChange={() => setKind("wrong_info")} /> Something here is wrong</label>
       <label className="flex gap-2 text-sm"><input type="radio" name="report" checked={kind === "remove_me"} onChange={() => setKind("remove_me")} /> I am this doctor: remove this profile</label>
       <input className="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm" maxLength={180} placeholder="What should we change? (optional)" value={note} onChange={(e) => setNote(e.target.value)} aria-label="What should we change" />
-      <p className="text-xs text-slate-500">Are you this doctor and want to correct the profile yourself, or let patients book you instantly with 1HMS? Choose “Something here is wrong” and tell us: our team will call the clinic.</p>
+      <p className="text-xs text-slate-500">Are you this doctor? <Link href={`/doctors/${doctorSlugFor}/claim`} className="font-bold underline">Claim the profile</Link> to correct it yourself, or to let patients book you instantly with 1HMS.</p>
       <div className="flex gap-2">
         <button type="button" className="h-10 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white" onClick={send}>Send</button>
         <button type="button" className="h-10 rounded-xl border border-slate-200 px-4 text-sm" onClick={onClose}>Cancel</button>

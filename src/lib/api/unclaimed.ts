@@ -49,6 +49,8 @@ export interface UnclaimedDoctor {
   experienceYears?: number | null;
   languages?: string | null;
   registrationChecked: boolean;
+  /** The doctor or clinic claimed the profile and our team approved it. */
+  ownerVerified?: boolean;
   lastVerifiedAt?: string | null;
   acceptsRequests: boolean;
   chambers: UnclaimedChamber[];
