@@ -23,6 +23,13 @@ describe("sitemap", () => {
     expect(urls.filter((u) => u.startsWith("/specialties") || u.startsWith("/conditions")).length).toBeLessThan(20);
   });
 
+  it("lists a doctor's page at the clean address, with no id in it", async () => {
+    const sitemap = (await import("./sitemap")).default;
+    const urls = (await sitemap()).map((e) => e.url.replace(/^https?:\/\/[^/]+/, ""));
+    expect(urls).toContain("/doctors/dr-a1-urology-purnea");
+    expect(urls.filter((u) => u.startsWith("/doctors/"))).toEqual(["/doctors/dr-a1-urology-purnea", "/doctors/dr-b2-pediatrics-kishanganj"]);
+  });
+
   it("gives a last-modified date only where there is a real one (the articles), not 'now' for everything", async () => {
     const sitemap = (await import("./sitemap")).default;
     const entries = await sitemap();

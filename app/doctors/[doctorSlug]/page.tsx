@@ -2,15 +2,16 @@ import { placeLabel } from "@/lib/seo/placeAliases";
 import { placeSpellings } from "@/lib/seo/keywords";
 import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import DoctorDetailClient from "@/components/patient/DoctorDetailClient";
+import Link from "next/link";
 import { getDoctorById, getDoctorQrCodeDataUrl, easyhmsFetch } from "@/lib/api/server";
+import { lookupDoctorSlug } from "@/lib/api/doctorSlugs";
 import { mapDoctors } from "@/lib/api/mappers";
 import type { DoctorsResponseDto, ReviewsResponseDto } from "@/lib/api/types";
 import {
   doctors as mockDoctors,
-  doctorSlug,
-  parseDoctorIdFromSlug,
+  uniqueDoctorSlugs,
   cityId,
   type Doctor,
 } from "@/data/patient";
@@ -37,12 +38,6 @@ async function getLiveReviewSummary(doctorId: string): Promise<{ rating: number;
 
 interface PageProps {
   params: { doctorSlug: string };
-}
-
-async function resolveDoctor(slug: string): Promise<Doctor | null> {
-  const doctorId = parseDoctorIdFromSlug(slug);
-  const { doctor } = await getDoctorById(doctorId);
-  return doctor;
 }
 
 async function getSimilarDoctors(doctor: Doctor): Promise<Doctor[]> {
@@ -72,10 +67,10 @@ export async function generateStaticParams() {
     // page of results. See server.ts's getAllDoctors / getDoctorById for the same fix.
     const result = await easyhmsFetch<DoctorsResponseDto>("/public/doctors?pageSize=2000");
     if (result.notConfigured || !result.data) {
-      slugs = mockDoctors.map((d) => doctorSlug(d, d.city));
+      slugs = Array.from(uniqueDoctorSlugs(mockDoctors).values());
     } else {
       const doctors = mapDoctors(result.data.doctors);
-      slugs = doctors.map((d) => doctorSlug(d, d.city));
+      slugs = Array.from(uniqueDoctorSlugs(doctors).values());
     }
   } catch {
     // If the API fails at build time, gracefully fall back to empty
@@ -88,7 +83,11 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const doctor = await resolveDoctor(params.doctorSlug);
+  const found = await lookupDoctorSlug(params.doctorSlug);
+  if (found?.kind === "ambiguous") {
+    return { title: { absolute: "Choose a doctor | Doctor Dekho" }, robots: { index: false, follow: true } };
+  }
+  const doctor = found?.doctor;
   if (!doctor) {
     return { title: "Doctor not found", robots: { index: false, follow: true } };
   }
@@ -107,7 +106,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     descPlace ? ` at ${descPlace}` : "",
     ". Verify by OTP. No login required.",
   ].filter(Boolean).join("");
-  const canonicalSlug = doctorSlug(doctor, doctor.city);
+  const canonicalSlug = found.canonical;
   // Omit &rating entirely when there's no rating yet, rather than appending an empty value
   // (`&rating=`) — a dangling empty query param served no purpose and just left every unrated
   // doctor's OG image URL looking malformed.
@@ -138,12 +137,35 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+/** Two doctors share a name, speciality and town, so this address cannot say which one is meant. */
+function ChooseDoctor({ options }: { options: { doctor: Doctor; slug: string }[] }) {
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-12">
+      <h1 className="font-display text-2xl font-extrabold text-slate-900">Which doctor?</h1>
+      <p className="mt-2 text-sm text-slate-600">More than one doctor goes by this name here. Choose the one you want.</p>
+      <ul className="mt-6 flex flex-col gap-3">
+        {options.map(({ doctor, slug }) => (
+          <li key={doctor.id}>
+            <Link href={`/doctors/${slug}`} className="block rounded-2xl border border-slate-200 p-4 hover:border-slate-900">
+              <span className="font-bold text-slate-900">{doctor.name}</span>
+              <span className="block text-sm text-slate-600">{[doctor.specialty, doctor.hospitalName, doctor.city].filter(Boolean).join(" · ")}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}
+
 export default async function DoctorDetailPage({ params }: PageProps) {
-  const doctor = await resolveDoctor(params.doctorSlug);
-  if (!doctor) notFound();
+  const found = await lookupDoctorSlug(params.doctorSlug);
+  if (found?.kind === "ambiguous") return <ChooseDoctor options={found.doctors} />;
+  if (!found) notFound();
+  const { doctor, canonical: canonicalSlug } = found;
+  // An old "words--id" address, or any other spelling of this doctor's address, moves for good to the clean slug.
+  if (params.doctorSlug !== canonicalSlug) permanentRedirect(`/doctors/${canonicalSlug}`);
 
   const similarDoctors = await getSimilarDoctors(doctor);
-  const canonicalSlug = doctorSlug(doctor, doctor.city);
   const whatsAppQrCodeDataUrl = await getDoctorQrCodeDataUrl(doctor.id);
   const liveReviews = await getLiveReviewSummary(doctor.id);
 

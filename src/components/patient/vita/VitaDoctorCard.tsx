@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { BadgeCheck, MapPin, Navigation, Phone, Share2 } from "lucide-react";
 import DoctorPhoto from "@/components/patient/DoctorPhoto";
-import { doctorSlug } from "@/data/patient";
+import { legacyDoctorSlug } from "@/data/patient";
 import { useTranslation } from "@/lib/i18n/I18nContext";
 import type { VitaDoctor } from "@/lib/vita/types";
 
@@ -13,7 +13,7 @@ import type { VitaDoctor } from "@/lib/vita/types";
 
 export function doctorHref(d: VitaDoctor): string {
   if (d.profileUrl) return d.profileUrl;
-  return `/doctors/${doctorSlug({ id: d.doctorId, name: d.name ?? "doctor", specialty: d.specialtyName ?? "" }, d.hospital?.city ?? undefined)}`;
+  return `/doctors/${legacyDoctorSlug({ id: d.doctorId, name: d.name ?? "doctor", specialty: d.specialtyName ?? "" }, d.hospital?.city ?? undefined)}`;
 }
 
 export function initialsOf(name: string): string {

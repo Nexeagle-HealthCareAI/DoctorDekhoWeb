@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Building2, Calendar, CheckCircle2, Clock, LocateFixed, MapPin, Phone, Star, Ticket } from "lucide-react";
 import PatientTopBar from "@/components/patient/PatientTopBar";
 import { useTranslation } from "@/lib/i18n/I18nContext";
-import { doctorSlug } from "@/data/patient";
+import { legacyDoctorSlug } from "@/data/patient";
 import { TOO_FAR, type PublicVisit, type VisitToken } from "@/lib/visit/types";
 
 // The visit page (Vita vision, Phase 4): where the WhatsApp confirmation's and reminders' "Visit details" button lands, linked from
@@ -95,7 +95,7 @@ export default function VisitClient({ appointmentId }: { appointmentId: string }
 
   const g = visit.guide ?? {};
   const when = new Date(`${visit.date}T00:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
-  const doctorHref = `/doctors/${doctorSlug({ id: visit.doctorId, name: visit.doctorName, specialty: "" }, visit.city ?? undefined)}`;
+  const doctorHref = `/doctors/${legacyDoctorSlug({ id: visit.doctorId, name: visit.doctorName, specialty: "" }, visit.city ?? undefined)}`;
   const guideRows: [string, string | null | undefined][] = [
     [t("visit.landmark"), g.landmark],
     [t("visit.entrance"), g.entranceNote],

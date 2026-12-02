@@ -31,6 +31,6 @@ describe("mapDoctor city", () => {
   });
   it("does not change the doctor's page address", () => {
     const tidy = mapDoctor(dto({ city: "kishanganj " }));
-    expect(doctorSlug(tidy, tidy.city)).toBe(doctorSlug({ id: "d1", name: "Dr A", specialty: tidy.specialty }, "kishanganj "));
+    expect(doctorSlug(tidy, tidy.city)).toBe(doctorSlug({ name: "Dr A", specialty: tidy.specialty }, "kishanganj "));
   });
 });

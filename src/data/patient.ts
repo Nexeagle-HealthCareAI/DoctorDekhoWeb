@@ -85,22 +85,69 @@ export interface Doctor {
   focusAreas: string[];   // conditions the doctor commonly treats
 }
 
-// SEO-friendly doctor URL: keyword-rich slug with the real id suffixed after a
-// "--" separator, so lookup is exact (never guess a doctor from name text) while
-// the URL itself still reads as "dr-ananya-sen-cardiology-kolkata" in search
-// results. "--" (not "-") is the separator because doctor ids are GUIDs that
-// already contain single dashes — splitting on "-" would break the id apart.
-export function doctorSlug(doctor: Pick<Doctor, "id" | "name" | "specialty">, city?: string): string {
-  const parts = [doctor.name, doctor.specialty, city].filter(Boolean) as string[];
-  const words = parts
+// SEO-friendly doctor URL: just the words people search for, "dr-ananya-sen-cardiology-kolkata", with no
+// id in it. A doctor's address therefore stays readable in search results and does not change when the
+// record is re-imported. The server finds the doctor by this slug (see lib/api/doctorSlugs.ts).
+function slugWords(doctor: Pick<Doctor, "name" | "specialty">, city?: string): string {
+  return ([doctor.name, doctor.specialty, city].filter(Boolean) as string[])
     .join(" ")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
-  return `${words}--${doctor.id}`;
 }
 
-/** Recover the real doctor id from a slug built by doctorSlug(). */
+export function doctorSlug(doctor: Pick<Doctor, "name" | "specialty">, city?: string): string {
+  return slugWords(doctor, city);
+}
+
+/**
+ * The address every doctor page used to have: the words plus the real id after "--" (ids are GUIDs that
+ * already contain single dashes, so "-" could not separate them). Those addresses are all over search
+ * results, WhatsApp messages and QR codes, so they keep working and are redirected to the clean slug.
+ * Pages that know only part of a doctor's record (a Vita reply, a visit) still use this form: the id finds
+ * the doctor exactly, whatever the words say.
+ */
+export function legacyDoctorSlug(doctor: Pick<Doctor, "id" | "name" | "specialty">, city?: string): string {
+  return `${slugWords(doctor, city)}--${doctor.id}`;
+}
+
+const BARE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * An address that carries the doctor's id: the old "words--id" form, or the bare id on its own (which the
+ * MCP profile-link template and older messages use). Both find the doctor by id and move to the clean slug.
+ */
+export function isLegacyDoctorSlug(slug: string): boolean {
+  return slug.includes("--") || BARE_ID.test(slug);
+}
+
+/**
+ * The slug each doctor in the whole directory gets. Almost always the plain one. When two doctors share
+ * name + speciality + city, BOTH get a short id after the words, so neither page ever shows the other
+ * doctor (the plain slug then lists them to choose from). Keyed by doctor id.
+ */
+export function uniqueDoctorSlugs(doctors: Pick<Doctor, "id" | "name" | "specialty" | "city">[]): Map<string, string> {
+  const base = new Map<string, string>();
+  const count = new Map<string, number>();
+  for (const d of doctors) {
+    const b = doctorSlug(d, d.city);
+    base.set(d.id, b);
+    count.set(b, (count.get(b) ?? 0) + 1);
+  }
+  const out = new Map<string, string>();
+  const taken = new Set<string>();
+  for (const d of doctors) {
+    const b = base.get(d.id)!;
+    let slug = (count.get(b) ?? 0) > 1 ? `${b}-${d.id.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8)}` : b;
+    // Two ids that start alike would still clash: fall back to the always-exact form for the later one.
+    if (taken.has(slug)) slug = legacyDoctorSlug(d, d.city);
+    taken.add(slug);
+    out.set(d.id, slug);
+  }
+  return out;
+}
+
+/** Recover the real doctor id from an old-style slug built by legacyDoctorSlug() (or an unclaimed doctor's slug). */
 export function parseDoctorIdFromSlug(slug: string): string {
   const idx = slug.lastIndexOf("--");
   return idx === -1 ? slug : slug.slice(idx + 2);
