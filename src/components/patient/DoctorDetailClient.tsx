@@ -23,6 +23,8 @@ import PatientFooter from "@/components/patient/PatientFooter";
 import BookingPanel from "@/components/patient/BookingPanel";
 import ReviewsSection from "@/components/patient/ReviewsSection";
 import DoctorCard from "@/components/patient/DoctorCard";
+import DoctorFaqSection from "@/components/patient/DoctorFaqSection";
+import type { FaqItem } from "@/lib/seo/doctorFaq";
 import DoctorLocationMap from "@/components/patient/DoctorLocationMap";
 import ShareButton from "@/components/patient/ShareButton";
 import { RatingBadge } from "@/components/patient/StarRating";
@@ -35,6 +37,8 @@ import { trackEvent, recordLead } from "@/lib/analytics";
 interface DoctorDetailClientProps {
   doctor: Doctor;
   similarDoctors: Doctor[];
+  /** Questions and answers about this doctor, shown in full below the profile (the same list is the page's FAQPage markup). */
+  faqs?: FaqItem[];
   canonicalSlug: string;
   locationLine: string;
   /** NexEagle-logo QR routing straight into a WhatsApp booking flow for THIS doctor (see the
@@ -43,7 +47,7 @@ interface DoctorDetailClientProps {
   whatsAppQrCodeDataUrl?: string | null;
 }
 
-export default function DoctorDetailClient({ doctor, similarDoctors, canonicalSlug, locationLine, whatsAppQrCodeDataUrl }: DoctorDetailClientProps) {
+export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, canonicalSlug, locationLine, whatsAppQrCodeDataUrl }: DoctorDetailClientProps) {
   const { t } = useTranslation();
   const { openNavigation } = useNavigation();
 
@@ -339,6 +343,8 @@ export default function DoctorDetailClient({ doctor, similarDoctors, canonicalSl
             </div>
           </div>
         </div>
+
+        <DoctorFaqSection doctorName={doctor.name} faqs={faqs} />
 
         {/* ── SEO Semantic Silo: Similar Doctors ── */}
         {similarDoctors.length > 0 && (
