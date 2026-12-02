@@ -7,7 +7,7 @@ import { usePatientAuth } from "@/hooks/usePatientAuth";
 import { useTranslation } from "@/lib/i18n/I18nContext";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
-import { clock, firstChoice, nextOpdDates, type UnclaimedChamber } from "@/lib/api/unclaimed";
+import { clock, firstChoice, nextOpdDates, type UnclaimedChamber } from "@/lib/api/unclaimedShared";
 import RequestTracker from "./RequestTracker";
 
 // "Appointment request · Reserve your visit" for an unclaimed doctor, styled like the partner BookingPanel. Only the doctor's OPD days

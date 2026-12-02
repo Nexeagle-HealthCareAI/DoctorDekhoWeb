@@ -14,7 +14,7 @@ vi.mock("@/components/patient/PhoneVerification", () => ({ default: () => <div>V
 import RequestPanel from "./RequestPanel";
 import AnswerClient from "./AnswerClient";
 import ClaimClient from "./ClaimClient";
-import { firstChoice, nextOpdDates, opdText, requestStep, type UnclaimedChamber } from "@/lib/api/unclaimed";
+import { firstChoice, nextOpdDates, opdText, requestStep, type UnclaimedChamber } from "@/lib/api/unclaimedShared";
 
 const chamber: UnclaimedChamber = {
   chamberId: "c1", isPrimary: true, walkInMode: "both", fee: 400, freeFollowUpDays: 7,

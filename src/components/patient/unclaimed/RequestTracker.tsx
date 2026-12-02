@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
-import { clock, requestStep } from "@/lib/api/unclaimed";
+import { clock, requestStep } from "@/lib/api/unclaimedShared";
 import { cn } from "@/lib/utils";
 
 // After sending: where the request is, refreshed every 30 seconds while the page is open (the same steps arrive on WhatsApp).

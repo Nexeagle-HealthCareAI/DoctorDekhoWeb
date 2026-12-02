@@ -8,7 +8,7 @@ import PatientFooter from "@/components/patient/PatientFooter";
 import RequestPanel from "./RequestPanel";
 import HelpCallForm from "./HelpCallForm";
 import { getOrCreateSessionId, trackEvent } from "@/lib/analytics";
-import { clock, directionsUrl, opdText, type PartnerAlternative, type UnclaimedDoctor } from "@/lib/api/unclaimed";
+import { clock, directionsUrl, opdText, type PartnerAlternative, type UnclaimedDoctor } from "@/lib/api/unclaimedShared";
 
 // An unclaimed doctor's page: the visit guide (when and where they sit, the clinic's number, directions), a request the team confirms
 // with the clinic, one nearby partner doctor who can be booked now, and "Call me back". Never a "Book" button, rating, "Verified" or

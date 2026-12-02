@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Clock, MapPin, Stethoscope } from "lucide-react";
-import { opdText, type UnclaimedDoctor } from "@/lib/api/unclaimed";
+import { opdText, type UnclaimedDoctor } from "@/lib/api/unclaimedShared";
 
 // "More doctors nearby · appointment by request" under the partner doctors on a specialty-and-town page. A separate, labelled section
 // so the "Book" button keeps meaning instant booking, and partner doctors stay first. Server-rendered, so the doctors are in the HTML.

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Loader2, Phone } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { opdText, type ScheduleDay } from "@/lib/api/unclaimed";
+import { opdText, type ScheduleDay } from "@/lib/api/unclaimedShared";
 
 // The clinic's single-use link (sent on WhatsApp only to clinics that opted in): a patient's request with their first name, age and
 // gender, and three answers. The patient's mobile is shown only after the clinic confirms. "Stop these messages" works at any time.
