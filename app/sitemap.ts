@@ -1,7 +1,7 @@
 import { SITE_URL } from "@/lib/site";
 import type { MetadataRoute } from "next";
 import { getAllDoctors, getAllLabs } from "@/lib/api/server";
-import { doctorSlug, specialties, CITIES, AREAS_BY_CITY } from "@/data/patient";
+import { uniqueDoctorSlugs, specialties, CITIES, AREAS_BY_CITY } from "@/data/patient";
 import { labSlug } from "@/data/labs";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
 import { articlePath } from "@/lib/health-wiki/seo";
@@ -37,8 +37,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const { doctors } = await getAllDoctors();
+    const slugs = uniqueDoctorSlugs(doctors);
     doctorEntries = doctors.map((d) => ({
-      url: `${BASE_URL}/doctors/${doctorSlug(d, d.city)}`,
+      url: `${BASE_URL}/doctors/${slugs.get(d.id)}`,
       changeFrequency: "weekly",
       priority: 0.7,
     }));
