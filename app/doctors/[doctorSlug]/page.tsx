@@ -10,6 +10,8 @@ import Link from "next/link";
 import { getDoctorById, getDoctorQrCodeDataUrl, easyhmsFetch } from "@/lib/api/server";
 import { canonicalSlugFor, lookupDoctorSlug } from "@/lib/api/doctorSlugs";
 import { mapDoctors } from "@/lib/api/mappers";
+import { buildDoctorFaq, doctorFaqSchema, doctorWebPageSchema } from "@/lib/seo/doctorFaq";
+import { jsonLdString } from "@/lib/health-wiki/seo";
 import type { DoctorsResponseDto, ReviewsResponseDto } from "@/lib/api/types";
 import {
   doctors as mockDoctors,
@@ -242,9 +244,14 @@ export default async function DoctorDetailPage({ params }: PageProps) {
   const locationLine =
     [doctor.hospitalName, doctor.city].filter(Boolean).join(", ") || doctor.clinic;
 
+  const pageUrl = `${SITE_URL}/doctors/${canonicalSlug}`;
+  const physicianId = `${pageUrl}#physician`;
+  const faqs = buildDoctorFaq(doctor);
+
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Physician",
+    "@id": physicianId,
     name: doctor.name,
     description: doctor.about || undefined,
     image: doctor.photo || undefined,
@@ -343,8 +350,23 @@ export default async function DoctorDetailPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }}
       />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdString(
+            doctorWebPageSchema({
+              url: pageUrl,
+              name: `${doctor.name} — ${doctor.specialty}${doctor.city ? ` in ${doctor.city}` : ""}`,
+              physicianId,
+              siteUrl: SITE_URL,
+            })
+          ),
+        }}
+      />
       <DoctorDetailClient
         doctor={doctor}
+        faqs={faqs}
         similarDoctors={similarDoctors}
         canonicalSlug={canonicalSlug}
         locationLine={locationLine}
