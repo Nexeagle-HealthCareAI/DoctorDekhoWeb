@@ -7,7 +7,7 @@ import { usePatientAuth } from "@/hooks/usePatientAuth";
 import { useTranslation } from "@/lib/i18n/I18nContext";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
-import { clock, firstChoice, nextOpdDates, type UnclaimedChamber } from "@/lib/api/unclaimedShared";
+import { clock, firstChoice, nextOpdDates, type UnclaimedChamber, slotsFor } from "@/lib/api/unclaimedShared";
 import RequestTracker from "./RequestTracker";
 
 // "Appointment request · Reserve your visit" for an unclaimed doctor, styled like the partner BookingPanel. Only the doctor's OPD days
@@ -37,7 +37,11 @@ export default function RequestPanel({ doctorId, doctorName, chambers }: { docto
   const first = useMemo(() => (chamber ? firstChoice(chamber.days, new Date()) : null), [chamber]);
   const [picked, setPicked] = useState<{ date?: string; slot?: string }>({});
   const date = picked.date ?? first?.date ?? "";
-  const slot = picked.slot ?? first?.slot ?? "";
+  // Only the times of day the doctor sits on the chosen day; a choice that no longer fits falls back to the first that does.
+  const dayName = date ? new Date(date).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }) : "";
+  const offered = slotsFor(chamber ? chamber.days.filter((x) => x.day === dayName) : []);
+  const wanted = picked.slot ?? first?.slot ?? "";
+  const slot = offered.includes(wanted as (typeof offered)[number]) ? wanted : offered[0] ?? "";
   const [name, setName] = useState("");
   // The name used last time on this device (read after the first render, so the server and browser agree).
   useEffect(() => { try { const n = localStorage.getItem(NAME_KEY); if (n) setName((cur) => cur || n); } catch { /* fine */ } }, []);
@@ -112,8 +116,8 @@ export default function RequestPanel({ doctorId, doctorName, chambers }: { docto
         </fieldset>
         <fieldset>
           <legend className="block text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-2">Time of day</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {SLOTS.map((s) => (
+          <div className={cn("grid gap-2", offered.length === 1 ? "grid-cols-1" : offered.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
+            {SLOTS.filter((s) => offered.includes(s.id)).map((s) => (
               <button key={s.id} type="button" aria-pressed={slot === s.id} onClick={() => setPicked({ ...picked, slot: s.id })}
                 className={cn("h-11 rounded-2xl border text-sm font-semibold flex items-center justify-center gap-1.5", slot === s.id ? "border-brand-teal bg-teal-50 text-teal-800" : "border-slate-200 text-slate-700")}>
                 <s.icon className="w-4 h-4" /> {s.label}

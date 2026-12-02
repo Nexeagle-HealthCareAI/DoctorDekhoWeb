@@ -14,7 +14,7 @@ vi.mock("@/components/patient/PhoneVerification", () => ({ default: () => <div>V
 import RequestPanel from "./RequestPanel";
 import AnswerClient from "./AnswerClient";
 import ClaimClient from "./ClaimClient";
-import { firstChoice, nextOpdDates, opdText, requestStep, type UnclaimedChamber } from "@/lib/api/unclaimedShared";
+import { firstChoice, nextOpdDates, opdText, requestStep, slotsFor, type UnclaimedChamber } from "@/lib/api/unclaimedShared";
 
 const chamber: UnclaimedChamber = {
   chamberId: "c1", isPrimary: true, walkInMode: "both", fee: 400, freeFollowUpDays: 7,
@@ -42,6 +42,9 @@ describe("Request panel", () => {
     expect(screen.queryByText(/Book Appointment/)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Tue/ })).not.toBeInTheDocument();
     expect(screen.getAllByRole("button", { pressed: true }).map((b) => b.textContent)).toEqual([expect.stringMatching(/Mon|Wed/), expect.stringMatching(/Evening/)]);
+    // A 5–8 pm OPD offers only the evening.
+    expect(screen.queryByRole("button", { name: /Morning/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Afternoon/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
     expect(screen.getByText(/only for this request/)).toBeInTheDocument();
 
@@ -116,6 +119,18 @@ describe("helpers", () => {
     const dates = nextOpdDates(chamber.days, new Date("2026-11-30T05:30:00Z"), 3).map((d) => d.toISOString().slice(0, 10));
     expect(dates).toEqual(["2026-11-30", "2026-12-02", "2026-12-07"]);
   });
+
+  it("does not offer today once the OPD is over", () => {
+    // Monday 30 Nov 2026, 10:30 pm India time: the 5–8 pm session has ended, so the first date is Wednesday.
+    const dates = nextOpdDates(chamber.days, new Date("2026-11-30T17:00:00Z"), 2).map((d) => d.toISOString().slice(0, 10));
+    expect(dates).toEqual(["2026-12-02", "2026-12-07"]);
+  });
+
+  it("offers only the times of day the doctor sits", () => {
+    expect(slotsFor([{ from: "17:00", to: "20:00" }])).toEqual(["evening"]);
+    expect(slotsFor([{ from: "10:00", to: "14:00" }])).toEqual(["morning", "afternoon"]);
+    expect(slotsFor([])).toEqual(["morning", "afternoon", "evening"]);
+  });
 });
 
 describe("Claiming a profile", () => {
@@ -131,7 +146,7 @@ describe("Claiming a profile", () => {
     expect(screen.queryByLabelText(/mobile|phone/i)).not.toBeInTheDocument();
     await user.click(screen.getByLabelText(/I work at the clinic/));
     await user.type(screen.getByLabelText("Your name"), "Imran");
-    await user.click(screen.getByText(/Add registration or corrections/));
+    await user.click(screen.getByText(/Registration or corrections/));
     await user.type(screen.getByLabelText("Registration number"), "BMC 41872");
     await user.click(screen.getByRole("button", { name: "Send the code to the clinic" }));
     const [url, init] = fetchMock.mock.calls[0];
@@ -145,11 +160,22 @@ describe("Claiming a profile", () => {
     expect(await screen.findByRole("status")).toHaveTextContent(/check your registration and call the clinic once/);
   });
 
+  it("asks the doctor for the registration number up front", async () => {
+    const user = userEvent.setup();
+    render(<ClaimClient doctorId="d1" doctorName="Dr. S. Rahman" clinicName="Seemanchal Nursing Home" profileHref="/doctors/dr-s-rahman" />);
+    expect(screen.getByLabelText("Registration number")).toBeVisible();
+    await user.type(screen.getByLabelText("Your name"), "Dr. Rahman");
+    await user.click(screen.getByRole("button", { name: "Send the code to the clinic" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Please give your registration number.");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("tells a clinic without a mobile on file that the team will call", async () => {
     const user = userEvent.setup();
     fetchMock.mockReturnValueOnce(reply(200, { claimId: "c2", status: "needs_call", sentTo: null }));
     render(<ClaimClient doctorId="d1" doctorName="Dr. S. Rahman" profileHref="/doctors/dr-s-rahman" />);
     await user.type(screen.getByLabelText("Your name"), "Dr. Rahman");
+    await user.type(screen.getByLabelText("Registration number"), "BMC 41872");
     await user.click(screen.getByRole("button", { name: "Send the code to the clinic" }));
     expect(await screen.findByRole("status")).toHaveTextContent(/Our team will call the clinic/);
   });

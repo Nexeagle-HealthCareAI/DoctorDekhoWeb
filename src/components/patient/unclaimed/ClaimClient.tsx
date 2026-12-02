@@ -6,8 +6,8 @@ import { BadgeCheck, ShieldCheck } from "lucide-react";
 
 // "Is this you?" for a doctor (or the clinic's staff) on an unclaimed profile. No sign-in and no number to type: the code goes on
 // WhatsApp to the clinic's own number that we already have, so only someone at the clinic can finish. Our team then checks the
-// registration and calls the clinic once before the "not yet claimed" notice comes off. Only a name is needed; the registration and
-// corrections are folded away as optional.
+// registration and calls the clinic once before the "not yet claimed" notice comes off. A name is needed, and the registration number
+// when the doctor fills it in (the API asks for it); clinic staff can leave it, and corrections are folded away as optional.
 
 type Step = "who" | "code" | "done" | "call";
 const post = async (url: string, body: unknown) => {
@@ -33,6 +33,7 @@ export default function ClaimClient({ doctorId, doctorName, clinicName, profileH
 
   const start = async () => {
     if (!name.trim()) return setError("Please write your name.");
+    if (role === "doctor" && !reg.trim()) return setError("Please give your registration number.");
     setBusy(true); setError(null);
     try {
       const r = await post(`/api/public/unclaimed/doctors/${doctorId}/claim`, {
@@ -81,13 +82,21 @@ export default function ClaimClient({ doctorId, doctorName, clinicName, profileH
             <label className="flex gap-2 text-sm"><input type="radio" name="role" checked={role === "clinic_staff"} onChange={() => setRole("clinic_staff")} /> I work at the clinic</label>
           </fieldset>
           <input className={field} maxLength={80} placeholder="Your name" aria-label="Your name" value={name} onChange={(e) => setName(e.target.value)} />
+          {role === "doctor" && (
+            <div className="grid grid-cols-2 gap-2">
+              <input className={field} maxLength={40} placeholder="Registration number" aria-label="Registration number" value={reg} onChange={(e) => setReg(e.target.value)} />
+              <input className={field} maxLength={80} placeholder="Medical council" aria-label="Medical council" value={council} onChange={(e) => setCouncil(e.target.value)} />
+            </div>
+          )}
           <details className="rounded-xl border border-slate-200 px-3 py-2">
-            <summary className="cursor-pointer text-sm font-semibold text-slate-700">Add registration or corrections (optional)</summary>
+            <summary className="cursor-pointer text-sm font-semibold text-slate-700">{role === "doctor" ? "Corrections (optional)" : "Registration or corrections (optional)"}</summary>
             <div className="mt-2 space-y-2">
-              <div className="grid grid-cols-2 gap-2">
-                <input className={field} maxLength={40} placeholder="Registration number" aria-label="Registration number" value={reg} onChange={(e) => setReg(e.target.value)} />
-                <input className={field} maxLength={80} placeholder="Medical council" aria-label="Medical council" value={council} onChange={(e) => setCouncil(e.target.value)} />
-              </div>
+              {role !== "doctor" && (
+                <div className="grid grid-cols-2 gap-2">
+                  <input className={field} maxLength={40} placeholder="Registration number" aria-label="Registration number" value={reg} onChange={(e) => setReg(e.target.value)} />
+                  <input className={field} maxLength={80} placeholder="Medical council" aria-label="Medical council" value={council} onChange={(e) => setCouncil(e.target.value)} />
+                </div>
+              )}
               <textarea className="w-full rounded-xl border border-slate-200 p-3 text-sm" rows={2} maxLength={500} placeholder="Anything to correct? Timings, fee, address (optional)" aria-label="Anything to correct" value={corrections} onChange={(e) => setCorrections(e.target.value)} />
             </div>
           </details>

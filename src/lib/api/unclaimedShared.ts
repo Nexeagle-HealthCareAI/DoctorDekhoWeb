@@ -87,12 +87,28 @@ export function nextOpdDates(days: ScheduleDay[], from: Date, count = 6): Date[]
   const names = new Set(days.map((d) => d.day));
   const out: Date[] = [];
   const ist = new Date(from.getTime() + 5.5 * 3600_000);
+  const minutes = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  const toMin = (t: string) => Number(t.split(":")[0]) * 60 + Number(t.split(":")[1] ?? 0);
   for (let i = 0; i < 31 && out.length < count; i++) {
     const d = new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate() + i));
     const name = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getUTCDay()];
-    if (names.has(name)) out.push(d);
+    if (!names.has(name)) continue;
+    // Today only while the doctor is still sitting (more than half an hour of the session left), as firstChoice picks.
+    if (i === 0 && !days.some((x) => x.day === name && toMin(x.to) - 30 > minutes)) continue;
+    out.push(d);
   }
   return out;
+}
+
+/**
+ * The times of day a patient can ask for on one day: only those the doctor's sessions that day overlap (morning before 12, afternoon
+ * 12–4, evening after 4). A 5–8 pm OPD offers only the evening; with no sessions known, all three.
+ */
+export function slotsFor(sessions: { from: string; to: string }[]): ("morning" | "afternoon" | "evening")[] {
+  if (sessions.length === 0) return ["morning", "afternoon", "evening"];
+  const toMin = (t: string) => Number(t.split(":")[0]) * 60 + Number(t.split(":")[1] ?? 0);
+  const windows: [("morning" | "afternoon" | "evening"), number, number][] = [["morning", 0, 720], ["afternoon", 720, 960], ["evening", 960, 1440]];
+  return windows.filter(([, a, b]) => sessions.some((s) => toMin(s.from) < b && toMin(s.to) > a)).map(([id]) => id);
 }
 
 export function directionsUrl(c: UnclaimedClinic): string {
