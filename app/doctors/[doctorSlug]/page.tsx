@@ -12,6 +12,7 @@ import { canonicalSlugFor, lookupDoctorSlug } from "@/lib/api/doctorSlugs";
 import { mapDoctors } from "@/lib/api/mappers";
 import { buildDoctorFaq, doctorFaqSchema, doctorWebPageSchema } from "@/lib/seo/doctorFaq";
 import { jsonLdString } from "@/lib/health-wiki/seo";
+import { hospitalEntityFields, hospitalMapUrl, physicianEntityFields } from "@/lib/seo/doctorEntity";
 import type { DoctorsResponseDto, ReviewsResponseDto } from "@/lib/api/types";
 import {
   doctors as mockDoctors,
@@ -252,6 +253,7 @@ export default async function DoctorDetailPage({ params }: PageProps) {
     "@context": "https://schema.org",
     "@type": "Physician",
     "@id": physicianId,
+    ...physicianEntityFields(doctor, pageUrl),
     name: doctor.name,
     description: doctor.about || undefined,
     image: doctor.photo || undefined,
@@ -268,6 +270,7 @@ export default async function DoctorDetailPage({ params }: PageProps) {
       ? {
           worksFor: {
             "@type": "MedicalOrganization",
+            ...hospitalEntityFields(doctor, SITE_URL),
             name: doctor.hospitalName,
             address: {
               "@type": "PostalAddress",
@@ -280,6 +283,7 @@ export default async function DoctorDetailPage({ params }: PageProps) {
             ...(doctor.latitude && doctor.longitude ? {
               location: {
                 "@type": "Place",
+                hasMap: hospitalMapUrl(doctor) ?? undefined,
                 geo: {
                   "@type": "GeoCoordinates",
                   latitude: doctor.latitude.toString(),
