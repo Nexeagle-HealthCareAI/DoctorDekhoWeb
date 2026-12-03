@@ -12,6 +12,10 @@ import { specialtyCityKeywords } from "@/lib/seo/keywords";
 import { localGuide } from "@/data/seo/localGuides";
 import LocalGuideSection from "@/components/patient/LocalGuideSection";
 import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
+import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
+import { buildSpecialtyAreaFaq } from "@/lib/seo/conditionCityFaq";
+import { doctorFaqSchema, type FaqItem } from "@/lib/seo/doctorFaq";
+import { jsonLdString } from "@/lib/health-wiki/seo";
 import MoreDoctorsNearby from "@/components/patient/unclaimed/MoreDoctorsNearby";
 import { getUnclaimedDoctors, type UnclaimedDoctor } from "@/lib/api/unclaimed";
 import { specialtyIdForCategory } from "@/lib/api/mappers";
@@ -88,33 +92,9 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
   const guide = localGuide(specialty.id, city.id);
   const unclaimed = await unclaimedHere(specialty.id, city.name);
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": `What is the consultation fee for a ${specialty.name} in ${cityLabel}?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `Consultation fees vary by doctor, experience, and hospital affiliation. NexEagle shows each ${specialty.name}'s actual fee upfront on their profile before you book, so there are no surprises.`
-        }
-      },
-      {
-        "@type": "Question",
-        "name": `How do I choose between ${plural} in ${cityLabel}?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `On NexEagle you can compare ${plural} in ${cityLabel} by experience, qualifications, fees, patient reviews and distance, and pick the one that suits your problem.`
-        }
-      },
-      ...(guide?.faqs ?? []).map((f) => ({
-        "@type": "Question",
-        "name": f.q,
-        "acceptedAnswer": { "@type": "Answer", "text": f.a },
-      })),
-    ]
-  };
+  // Answered from the doctors listed here. The written guide's own questions are shown by LocalGuideSection, so they join the markup.
+  const dataFaqs = buildSpecialtyAreaFaq({ specialty: specialty.name, plural, where: `${cityLabel}, ${city.state}`, doctors: initialDoctors });
+  const faqs: FaqItem[] = [...dataFaqs, ...(guide?.faqs ?? [])];
 
   const breadcrumbItems = [
     { label: "Home", href: "/" },
@@ -133,10 +113,9 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
+      {faqs.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -147,7 +126,12 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
         pageHeading={`${plural} in ${cityLabel}, ${city.state}`}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
-        guide={guide ? <LocalGuideSection guide={guide} /> : undefined}
+        guide={
+          <>
+            <ConditionFaqSection title={`About ${plural} in ${cityLabel}`} faqs={dataFaqs} />
+            {guide ? <LocalGuideSection guide={guide} /> : null}
+          </>
+        }
         moreDoctors={<MoreDoctorsNearby doctors={unclaimed} heading={initialDoctors.length > 0 ? "More doctors nearby" : `${plural} in ${cityLabel}`} />}
       />
     </>
