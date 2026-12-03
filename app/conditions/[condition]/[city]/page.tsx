@@ -9,6 +9,11 @@ import { placeLabel } from "@/lib/seo/placeAliases";
 import { robotsWhenEmpty } from "@/lib/seo/indexing";
 import { descriptions, titles } from "@/lib/seo/titles";
 import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
+import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
+import { buildConditionCityFaq } from "@/lib/seo/conditionCityFaq";
+import { doctorFaqSchema } from "@/lib/seo/doctorFaq";
+import { getPublishedArticles } from "@/lib/health-wiki/server";
+import { articlePath, jsonLdString } from "@/lib/health-wiki/seo";
 
 export const revalidate = 3600;
 
@@ -79,28 +84,16 @@ export default async function ConditionCityPage({ params }: PageProps) {
     state: city.state,
   });
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": `Which doctors treat ${conditionName} in ${cityLabel}?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `NexEagle lists the specialists for ${conditionName} in ${cityLabel}, ${city.state}. You can filter by patient reviews and experience to find the right doctor for you.`
-        }
-      },
-      {
-        "@type": "Question",
-        "name": `How quickly can I consult a doctor for ${conditionName} in ${cityLabel}?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `Many doctors in ${cityLabel} offer same-day appointments. You can view real-time availability and book your slot instantly on NexEagle.`
-        }
-      }
-    ]
-  };
+  const faqs = buildConditionCityFaq({ condition: conditionName, where: `${cityLabel}, ${city.state}`, doctors: initialDoctors });
+
+  // A Health Wiki article written for this condition, when one is published. A read failure just means no link.
+  let article: { href: string; title: string } | null = null;
+  try {
+    const match = (await getPublishedArticles()).find((a) => a.relatedConditionSlug === params.condition);
+    if (match) article = { href: articlePath(match.slug), title: match.title };
+  } catch {
+    article = null;
+  }
 
   // No /conditions/{condition} index route exists (only .../{city} and .../{city}/{area} are
   // real pages) — so unlike the specialty breadcrumb, the condition segment here isn't a link,
@@ -115,16 +108,15 @@ export default async function ConditionCityPage({ params }: PageProps) {
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": SITE_URL },
-      { "@type": "ListItem", "position": 2, "name": city.name, "item": `${SITE_URL}/conditions/${params.condition}/${city.id}` },
+      { "@type": "ListItem", "position": 2, "name": `${conditionName} in ${cityLabel}`, "item": `${SITE_URL}/conditions/${params.condition}/${city.id}` },
     ],
   };
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
+      {faqs.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -135,6 +127,7 @@ export default async function ConditionCityPage({ params }: PageProps) {
         pageHeading={`Doctors for ${conditionName} in ${cityLabel}, ${city.state}`}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
+        guide={<ConditionFaqSection title={`Common questions: ${conditionName} in ${cityLabel}`} faqs={faqs} article={article} />}
       />
     </>
   );
