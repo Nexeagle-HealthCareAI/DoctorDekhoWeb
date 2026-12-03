@@ -6,9 +6,9 @@ import type { FaqItem } from "@/lib/seo/doctorFaq";
 // markup, so the markup never says more than the page shows. With no doctor listed there is no FAQ (the page
 // itself is noindex then).
 
-const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-const unique = (xs: (string | undefined)[]) => Array.from(new Set(xs.filter((x): x is string => !!x && x.trim() !== "")));
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+export const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+export const unique = (xs: (string | undefined)[]) => Array.from(new Set(xs.filter((x): x is string => !!x && x.trim() !== "")));
+export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 interface Wording {
   /** Question that lists the doctors. */

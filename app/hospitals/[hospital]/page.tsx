@@ -8,6 +8,11 @@ import type { Doctor } from "@/data/patient";
 import { SITE_URL } from "@/lib/site";
 import { descriptions, titles } from "@/lib/seo/titles";
 import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
+import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
+import { buildHospitalFaq } from "@/lib/seo/hospitalFaq";
+import { hospitalMapUrl } from "@/lib/seo/doctorEntity";
+import { doctorFaqSchema } from "@/lib/seo/doctorFaq";
+import { jsonLdString } from "@/lib/health-wiki/seo";
 
 export const revalidate = 3600;
 
@@ -75,11 +80,16 @@ export default async function HospitalPage({ params }: PageProps) {
   // than NexEagle's HQ (see NEX-7 acceptance criteria).
   const locationSource = initialDoctors[0];
 
+  const hospitalUrl = `${SITE_URL}/hospitals/${params.hospital}`;
   const clinicSchema = locationSource
     ? {
         "@context": "https://schema.org",
         "@type": "MedicalClinic",
+        // The same id the doctor pages give this hospital (see hospitalEntityFields), so the two describe one entity.
+        "@id": `${hospitalUrl}#hospital`,
+        url: hospitalUrl,
         name: hospitalName,
+        telephone: locationSource.hospitalPhone || undefined,
         address: {
           "@type": "PostalAddress",
           streetAddress: locationSource.address || undefined,
@@ -95,33 +105,13 @@ export default async function HospitalPage({ params }: PageProps) {
                 latitude: locationSource.latitude.toString(),
                 longitude: locationSource.longitude.toString(),
               },
+              hasMap: hospitalMapUrl(locationSource) ?? undefined,
             }
           : {}),
       }
     : null;
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": `Which doctors are available at ${hospitalName}?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `NexEagle lists the specialists available at ${hospitalName}. You can filter by specialty, read patient reviews, and book online.`
-        }
-      },
-      {
-        "@type": "Question",
-        "name": `How can I book an appointment at ${hospitalName}?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `You can view the real-time availability of doctors at ${hospitalName} and book your slot instantly on NexEagle Doctor Dekho without any phone calls.`
-        }
-      }
-    ]
-  };
+  const faqs = buildHospitalFaq({ name: hospitalName, doctors: initialDoctors });
 
   const breadcrumbItems = [
     { label: "Home", href: "/" },
@@ -146,10 +136,9 @@ export default async function HospitalPage({ params }: PageProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(clinicSchema) }}
         />
       )}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
+      {faqs.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -158,7 +147,11 @@ export default async function HospitalPage({ params }: PageProps) {
           name/specialty/focusAreas, never hospitalName, so seeding it here would
           silently filter the correctly hospital-scoped initialDoctors back to zero. */}
       <HospitalPageViewTracker hospitalId={locationSource?.hospitalId} />
-      <HomeClient initialDoctors={initialDoctors} breadcrumb={<PageBreadcrumb items={breadcrumbItems} />} />
+      <HomeClient
+        initialDoctors={initialDoctors}
+        breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
+        guide={<ConditionFaqSection title={`Common questions about ${hospitalName}`} faqs={faqs} />}
+      />
     </>
   );
 }
