@@ -8,6 +8,8 @@ import type { FaqItem } from "@/lib/seo/doctorFaq";
 
 export const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 export const unique = (xs: (string | undefined)[]) => Array.from(new Set(xs.filter((x): x is string => !!x && x.trim() !== "")));
+// "an Andrologist", but "a Urologist": a word starting "u" is said "yoo".
+const article = (word: string) => (/^[aeio]/i.test(word) ? "an" : "a");
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 interface Wording {
@@ -90,9 +92,9 @@ export function buildSpecialtyAreaFaq(input: { specialty: string; plural: string
       subject: specialty,
       where,
       doctorsQ: `Which ${plural} are listed in ${where}?`,
-      hospitalsQ: `Where can I consult a ${specialty} in ${where}?`,
-      feeQ: `What is the consultation fee for a ${specialty} in ${where}?`,
-      bookQ: `How do I book a ${specialty} in ${where}?`,
+      hospitalsQ: `Where can I consult ${article(specialty)} ${specialty} in ${where}?`,
+      feeQ: `What is the consultation fee for ${article(specialty)} ${specialty} in ${where}?`,
+      bookQ: `How do I book ${article(specialty)} ${specialty} in ${where}?`,
     },
     doctors
   );
