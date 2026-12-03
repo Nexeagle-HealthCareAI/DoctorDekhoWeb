@@ -12,6 +12,15 @@ import { specialtyCityKeywords } from "@/lib/seo/keywords";
 import { localGuide } from "@/data/seo/localGuides";
 import LocalGuideSection from "@/components/patient/LocalGuideSection";
 import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
+import MoreDoctorsNearby from "@/components/patient/unclaimed/MoreDoctorsNearby";
+import { getUnclaimedDoctors, type UnclaimedDoctor } from "@/lib/api/unclaimed";
+import { specialtyIdForCategory } from "@/lib/api/mappers";
+
+/** Published unclaimed doctors of this specialty sitting in this town. */
+async function unclaimedHere(specialtyId: string, city: string): Promise<UnclaimedDoctor[]> {
+  const { items } = await getUnclaimedDoctors({ city, pageSize: 50 });
+  return items.filter((d) => specialtyIdForCategory(d.specialtyCategory) === specialtyId);
+}
 
 export const revalidate = 3600;
 
@@ -51,7 +60,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     keywords: specialtyCityKeywords(label, specialty.name, city.name),
     alternates: { canonical: `/specialties/${params.specialty}/${params.city}` },
     openGraph: { title, description, url: `/specialties/${params.specialty}/${params.city}` },
-    ...robotsWhenEmpty(listed.length),
+    // A page with only unclaimed doctors still has doctors on it, so it can be found in search.
+    ...robotsWhenEmpty(listed.length + (await unclaimedHere(specialty.id, city.name)).length),
   };
 }
 
@@ -76,6 +86,7 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
   });
 
   const guide = localGuide(specialty.id, city.id);
+  const unclaimed = await unclaimedHere(specialty.id, city.name);
 
   const faqSchema = {
     "@context": "https://schema.org",
@@ -91,10 +102,10 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
       },
       {
         "@type": "Question",
-        "name": `How can I find the best ${plural} in ${cityLabel}?`,
+        "name": `How do I choose between ${plural} in ${cityLabel}?`,
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": `You can use NexEagle to compare the top-rated ${plural} in ${cityLabel} based on patient reviews, experience, and proximity to your location.`
+          "text": `On NexEagle you can compare ${plural} in ${cityLabel} by experience, qualifications, fees, patient reviews and distance, and pick the one that suits your problem.`
         }
       },
       ...(guide?.faqs ?? []).map((f) => ({
@@ -137,6 +148,7 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
         guide={guide ? <LocalGuideSection guide={guide} /> : undefined}
+        moreDoctors={<MoreDoctorsNearby doctors={unclaimed} heading={initialDoctors.length > 0 ? "More doctors nearby" : `${plural} in ${cityLabel}`} />}
       />
     </>
   );

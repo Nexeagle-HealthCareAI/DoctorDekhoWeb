@@ -37,6 +37,8 @@ interface HomeClientProps {
   pageHeading?: string;
   /** Written guide shown under the doctor list (see LocalGuideSection). Omitted where none is written. */
   guide?: ReactNode;
+  /** Unclaimed doctors ("More doctors nearby · appointment by request"), shown after the partner doctors. */
+  moreDoctors?: ReactNode;
 }
 
 export default function HomeClient({
@@ -49,6 +51,7 @@ export default function HomeClient({
   breadcrumb,
   pageHeading,
   guide,
+  moreDoctors,
 }: HomeClientProps = {}) {
   const { t } = useTranslation();
   const { data: doctorsData } = useDoctors(
@@ -158,6 +161,8 @@ export default function HomeClient({
           initialDoctors={initialDoctors}
         />
       </main>
+
+      {moreDoctors}
 
       {guide}
 

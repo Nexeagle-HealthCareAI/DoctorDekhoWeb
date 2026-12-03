@@ -203,7 +203,12 @@ export type AnalyticsEventType =
   | "chat_widget_opened"
   | "chat_whatsapp_handoff"
   | "vita_feedback"
-  | "vita_wake_word";
+  | "vita_wake_word"
+  // Unclaimed doctors (appointment by request) and "Call me back". No personal data in these.
+  | "unclaimed_profile_viewed"
+  | "unclaimed_request_started"
+  | "unclaimed_request_sent"
+  | "help_call_requested";
 
 interface TrackEventPayload {
   mobile?: string;

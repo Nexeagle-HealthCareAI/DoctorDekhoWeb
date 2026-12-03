@@ -65,34 +65,37 @@ export function doctorLabelPlural(specialtyId: string, specialtyName: string): s
 
 // ── The wording of each kind of page ────────────────────────────────────────────────────────────────────────────
 
+// No "best" or "top": the NMC's rules for doctors do not allow claims of being the best, so the pages say what they list
+// ("Urologists in Purnea"). The singular label ("Urologist") is passed in and every label takes a plain "s".
 export const titles = {
-  specialty: (label: string) => fitTitle([`Best ${label} Near You | Book Appointment`, `Best ${label} Near You | Book Online`, `${label} Near You`]),
+  specialty: (label: string) => fitTitle([`${label}s Near You | Book Appointment`, `${label}s Near You | Book Online`, `${label}s Near You`]),
   specialtyCity: (label: string, city: string, state: string) =>
     fitTitle([
-      `Best ${label} in ${city}, ${state} | Book Appointment`,
-      `Best ${label} in ${city} | Book Appointment`,
-      `Best ${label} in ${city} | Book Online`,
-      `Best ${label} in ${city}`,
+      `${label}s in ${city}, ${state} | Book Appointment`,
+      `${label}s in ${city} | Book Appointment`,
+      `${label}s in ${city} | Book Online`,
+      `${label}s in ${city}`,
       `${label} in ${city}`,
     ]),
   specialtyArea: (label: string, area: string, city: string) =>
     fitTitle([
-      `Best ${label} in ${area}, ${city} | Book Appointment`,
-      `Best ${label} in ${area}, ${city} | Book Online`,
-      `${label} in ${area}, ${city}`,
+      `${label}s in ${area}, ${city} | Book Appointment`,
+      `${label}s in ${area}, ${city} | Book Online`,
+      `${label}s in ${area}, ${city}`,
+      `${label}s in ${area}`,
       `${label} in ${area}`,
     ]),
   conditionCity: (condition: string, city: string, state: string) =>
     fitTitle([
-      `Best Doctors for ${condition} in ${city}, ${state} | Book Appointment`,
-      `Best Doctors for ${condition} in ${city} | Book Appointment`,
+      `Doctors for ${condition} in ${city}, ${state} | Book Appointment`,
+      `Doctors for ${condition} in ${city} | Book Appointment`,
       `Doctors for ${condition} in ${city} | Book Online`,
       `Doctors for ${condition} in ${city}`,
       `${condition} in ${city}`,
     ]),
   conditionArea: (condition: string, area: string, city: string) =>
     fitTitle([
-      `Best Doctors for ${condition} in ${area}, ${city} | Book Appointment`,
+      `Doctors for ${condition} in ${area}, ${city} | Book Appointment`,
       `Doctors for ${condition} in ${area}, ${city} | Book Online`,
       `Doctors for ${condition} in ${area}, ${city}`,
       `Doctors for ${condition} in ${area}`,
@@ -102,7 +105,7 @@ export const titles = {
   hospital: (name: string, city?: string) =>
     fitTitle([
       ...(city ? [`Doctors at ${name}, ${city} | Book Online`, `Doctors at ${name}, ${city}`, `${name}, ${city}`] : []),
-      `Top Doctors in ${name} | Book Appointment Online`,
+      `Doctors at ${name} | Book Appointment Online`,
       `Doctors at ${name} | Book Online`,
       `Doctors at ${name}`,
     ]),
@@ -113,19 +116,19 @@ export const descriptions = {
   specialty: (plural: string, place?: string) => {
     const where = place ? `in ${place}` : "near you";
     return fitDescription([
-      `Find the best ${plural} ${where}. Compare experience, ratings, and book appointments online instantly on NexEagle Doctor Dekho.`,
-      `Find the best ${plural} ${where}. Compare experience and ratings, then book online instantly.`,
+      `Find ${plural} ${where}. Compare experience, fees and reviews, and book appointments online on NexEagle Doctor Dekho.`,
+      `Find ${plural} ${where}. Compare experience and fees, then book online.`,
     ]);
   },
   condition: (condition: string, where: string) =>
     fitDescription([
-      `Find the best doctors specializing in ${condition} in ${where}. Compare experience, ratings, and book appointments online instantly on NexEagle Doctor Dekho.`,
+      `Find doctors who treat ${condition} in ${where}. Compare experience, fees and reviews, and book appointments online on NexEagle Doctor Dekho.`,
       `Find doctors for ${condition} in ${where}. Compare experience and ratings, then book online instantly.`,
     ]),
   hospital: (name: string, city?: string) => {
     const at = city ? `${name}, ${city}` : name;
     return fitDescription([
-      `Find and book appointments with the best doctors practicing at ${at}. Compare verified reviews, experience, and book instantly on NexEagle Doctor Dekho.`,
+      `Find and book appointments with doctors practicing at ${at}. Compare reviews, experience and fees, and book online on NexEagle Doctor Dekho.`,
       `Book appointments with doctors at ${at}. Compare reviews and experience on NexEagle Doctor Dekho.`,
       `Book doctors at ${at} online on NexEagle Doctor Dekho.`,
     ]);

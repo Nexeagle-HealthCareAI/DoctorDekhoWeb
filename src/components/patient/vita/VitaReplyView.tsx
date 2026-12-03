@@ -214,10 +214,17 @@ export default function VitaReplyView({
       )}
 
       {deadEnd && (
-        <button type="button" disabled={off} onClick={actions.startOver}
-          className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-full border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
-          <RotateCcw className="h-4 w-4" aria-hidden="true" /> {t("vita.startOver")}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" disabled={off} onClick={actions.startOver}
+            className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-full border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+            <RotateCcw className="h-4 w-4" aria-hidden="true" /> {t("vita.startOver")}
+          </button>
+          {/* A person calls back to help choose a doctor (unclaimed doctors, option 5). */}
+          <a href="/call-me-back?from=vita"
+            className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-full border border-[#075E54]/40 bg-white px-3 text-sm font-semibold text-[#0B5E57] hover:bg-emerald-50">
+            Ask a person to call me
+          </a>
+        </div>
       )}
 
       {clarify && clarify.options.length > 0 && (
