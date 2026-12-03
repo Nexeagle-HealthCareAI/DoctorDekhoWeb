@@ -9,6 +9,10 @@ import { placeLabel } from "@/lib/seo/placeAliases";
 import { robotsWhenEmpty } from "@/lib/seo/indexing";
 import { descriptions, titles } from "@/lib/seo/titles";
 import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
+import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
+import { buildConditionCityFaq } from "@/lib/seo/conditionCityFaq";
+import { doctorFaqSchema } from "@/lib/seo/doctorFaq";
+import { jsonLdString } from "@/lib/health-wiki/seo";
 
 export const revalidate = 3600;
 
@@ -90,28 +94,7 @@ export default async function ConditionCityAreaPage({ params }: PageProps) {
     area: areaName,
   });
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": `Which doctors treat ${conditionName} in ${areaName}, ${cityLabel}?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `NexEagle lists the specialists for ${conditionName} in ${areaName}, ${cityLabel}. You can filter by patient reviews and experience to find the right doctor for you.`
-        }
-      },
-      {
-        "@type": "Question",
-        "name": `How quickly can I consult a doctor for ${conditionName} in ${areaName}?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `Many doctors in ${areaName} offer same-day appointments. You can view real-time availability and book your slot instantly on NexEagle.`
-        }
-      }
-    ]
-  };
+  const faqs = buildConditionCityFaq({ condition: conditionName, where: `${areaName}, ${cityLabel}`, doctors: initialDoctors });
 
   // No /conditions/{condition} or /conditions/{condition}/{city} link here for the condition/
   // city segments — city HAS a real page (.../{condition}/{city}), so it's linked; the
@@ -127,17 +110,16 @@ export default async function ConditionCityAreaPage({ params }: PageProps) {
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": SITE_URL },
-      { "@type": "ListItem", "position": 2, "name": city.name, "item": `${SITE_URL}/conditions/${params.condition}/${city.id}` },
+      { "@type": "ListItem", "position": 2, "name": `${conditionName} in ${cityLabel}`, "item": `${SITE_URL}/conditions/${params.condition}/${city.id}` },
       { "@type": "ListItem", "position": 3, "name": areaName, "item": `${SITE_URL}/conditions/${params.condition}/${city.id}/${params.area}` },
     ],
   };
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
+      {faqs.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -149,6 +131,7 @@ export default async function ConditionCityAreaPage({ params }: PageProps) {
         pageHeading={`Doctors for ${conditionName} in ${areaName}, ${cityLabel}`}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
+        guide={<ConditionFaqSection title={`Common questions: ${conditionName} in ${areaName}, ${cityLabel}`} faqs={faqs} />}
       />
     </>
   );
