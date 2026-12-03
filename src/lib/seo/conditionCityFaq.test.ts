@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Doctor } from "@/data/patient";
 import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
 import { doctorFaqSchema } from "@/lib/seo/doctorFaq";
-import { buildConditionCityFaq } from "./conditionCityFaq";
+import { buildConditionCityFaq, buildSpecialtyAreaFaq } from "./conditionCityFaq";
 
 const d = (o: Partial<Doctor>) => ({ name: "Dr A", specialty: "Urologist", languages: [], ...o }) as unknown as Doctor;
 const input = (doctors: Doctor[]) => ({ condition: "Kidney Stones", where: "Purnea, Bihar", doctors });
@@ -42,5 +42,22 @@ describe("buildConditionCityFaq", () => {
       expect(screen.getByText(item.name)).toBeTruthy();
       expect(screen.getByText(item.acceptedAnswer.text)).toBeTruthy();
     }
+  });
+});
+
+describe("buildSpecialtyAreaFaq", () => {
+  const sp = (doctors: Doctor[]) => ({ specialty: "Urologist", plural: "Urologists", where: "Line Bazaar, Purnea", doctors });
+  it("has no questions when no doctor is listed", () => {
+    expect(buildSpecialtyAreaFaq(sp([]))).toEqual([]);
+  });
+  it("asks and answers about the speciality in that part of town, from the listed doctors only", () => {
+    const faqs = buildSpecialtyAreaFaq(sp([d({ name: "Dr A", hospitalName: "Glisan", fee: 500 })]));
+    expect(faqs.map((f) => f.q)).toEqual([
+      "Which Urologists are listed in Line Bazaar, Purnea?",
+      "Where can I consult a Urologist in Line Bazaar, Purnea?",
+      "What is the consultation fee for a Urologist in Line Bazaar, Purnea?",
+      "How do I book a Urologist in Line Bazaar, Purnea?",
+    ]);
+    expect(faqs[0].a).toContain("1 doctor for Urologist in Line Bazaar, Purnea: Dr A (Urologist, Glisan)");
   });
 });

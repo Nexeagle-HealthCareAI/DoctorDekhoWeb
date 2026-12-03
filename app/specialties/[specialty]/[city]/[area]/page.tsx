@@ -9,6 +9,10 @@ import { placeLabel } from "@/lib/seo/placeAliases";
 import { robotsWhenEmpty } from "@/lib/seo/indexing";
 import { descriptions, doctorLabel, doctorLabelPlural, titles } from "@/lib/seo/titles";
 import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
+import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
+import { buildSpecialtyAreaFaq } from "@/lib/seo/conditionCityFaq";
+import { doctorFaqSchema } from "@/lib/seo/doctorFaq";
+import { jsonLdString } from "@/lib/health-wiki/seo";
 
 export const revalidate = 3600;
 
@@ -79,29 +83,7 @@ export default async function SpecialtyCityAreaPage({ params }: PageProps) {
     area: areaName,
   });
 
-  // Note: For FAQ, area-specific FAQs can also be injected here
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": `What is the consultation fee for a ${specialty.name} in ${areaName}, ${cityLabel}?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `Consultation fees vary by doctor, experience, and hospital affiliation. NexEagle shows each ${specialty.name}'s actual fee upfront on their profile before you book, so there are no surprises.`
-        }
-      },
-      {
-        "@type": "Question",
-        "name": `How do I choose between ${plural} in ${areaName}?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `On NexEagle you can compare ${plural} in ${areaName} by experience, qualifications, fees, patient reviews and distance, and pick the one that suits your problem.`
-        }
-      }
-    ]
-  };
+  const faqs = buildSpecialtyAreaFaq({ specialty: specialty.name, plural, where: `${areaName}, ${cityLabel}`, doctors: initialDoctors });
 
   const breadcrumbItems = [
     { label: "Home", href: "/" },
@@ -122,10 +104,9 @@ export default async function SpecialtyCityAreaPage({ params }: PageProps) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
+      {faqs.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -137,6 +118,7 @@ export default async function SpecialtyCityAreaPage({ params }: PageProps) {
         pageHeading={`${plural} in ${areaName}, ${cityLabel}`}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
+        guide={<ConditionFaqSection title={`Common questions: ${plural} in ${areaName}, ${cityLabel}`} faqs={faqs} />}
       />
     </>
   );
