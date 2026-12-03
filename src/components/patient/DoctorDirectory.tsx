@@ -435,6 +435,11 @@ export default function DoctorDirectory({
         specialtyId: loggedSpecialtyId,
         metadata: {
           query: q || undefined,
+          // The place the patient chose (not GPS), so 1HMS can tell hospitals where people
+          // look for care that nobody nearby is meeting. Live "near me" searches send nothing.
+          city: !coords && city ? city.name : undefined,
+          state: !coords && city ? city.state : undefined,
+          area: !coords && city && area ? area : undefined,
           resultsCount: filtered.length,
           aiUsed: usingAiResults,
           method: usingAiResults ? aiIntent?.method ?? undefined : undefined,
