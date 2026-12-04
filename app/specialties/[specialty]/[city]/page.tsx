@@ -13,6 +13,8 @@ import { localGuide } from "@/data/seo/localGuides";
 import LocalGuideSection from "@/components/patient/LocalGuideSection";
 import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
 import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
+import { getPublishedArticles } from "@/lib/health-wiki/server";
+import { articleForListing } from "@/lib/health-wiki/conditionSpecialty";
 import { buildSpecialtyAreaFaq } from "@/lib/seo/conditionCityFaq";
 import { doctorFaqSchema, type FaqItem } from "@/lib/seo/doctorFaq";
 import { jsonLdString } from "@/lib/health-wiki/seo";
@@ -96,6 +98,14 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
   const dataFaqs = buildSpecialtyAreaFaq({ specialty: specialty.name, plural, where: `${cityLabel}, ${city.state}`, doctors: initialDoctors });
   const faqs: FaqItem[] = [...dataFaqs, ...(guide?.faqs ?? [])];
 
+  // A Health Wiki article for this speciality, when one is published. A read failure just means no link.
+  let article: { href: string; title: string } | null = null;
+  try {
+    article = articleForListing({ articles: await getPublishedArticles(), specialtyIds: [specialty.id], knownSpecialtyIds: specialties.map((s) => s.id) });
+  } catch {
+    article = null;
+  }
+
   const breadcrumbItems = [
     { label: "Home", href: "/" },
     { label: `${plural}`, href: `/specialties/${specialty.id}` },
@@ -128,7 +138,7 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
         guide={
           <>
-            <ConditionFaqSection title={`About ${plural} in ${cityLabel}`} faqs={dataFaqs} />
+            <ConditionFaqSection title={`About ${plural} in ${cityLabel}`} faqs={dataFaqs} article={article} />
             {guide ? <LocalGuideSection guide={guide} /> : null}
           </>
         }
