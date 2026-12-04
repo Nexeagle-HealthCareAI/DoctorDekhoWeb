@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CITIES } from "@/data/patient";
+import { CITIES, specialties } from "@/data/patient";
 import HomeClient from "@/app/home-client";
 import { getAllDoctors } from "@/lib/api/server";
 import { filterDoctorsByCondition, filterDoctorsByLocation } from "@/lib/filters/doctorLocation";
@@ -13,7 +13,8 @@ import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
 import { buildFocusAreaFaq, focusAreaDescription, focusAreaHeading, focusAreaTitleCity, resolveFocusArea } from "@/lib/seo/focusArea";
 import { doctorFaqSchema } from "@/lib/seo/doctorFaq";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
-import { articlePath, jsonLdString } from "@/lib/health-wiki/seo";
+import { articleForListing } from "@/lib/health-wiki/conditionSpecialty";
+import { jsonLdString } from "@/lib/health-wiki/seo";
 
 export const revalidate = 3600;
 
@@ -93,8 +94,12 @@ export default async function ConditionCityPage({ params }: PageProps) {
   // A Health Wiki article written for this condition, when one is published. A read failure just means no link.
   let article: { href: string; title: string } | null = null;
   try {
-    const match = (await getPublishedArticles()).find((a) => a.relatedConditionSlug === params.condition);
-    if (match) article = { href: articlePath(match.slug), title: match.title };
+    article = articleForListing({
+      articles: await getPublishedArticles(),
+      specialtyIds: Array.from(new Set(initialDoctors.map((d) => d.specialtyId))),
+      knownSpecialtyIds: specialties.map((s) => s.id),
+      conditionSlug: params.condition,
+    });
   } catch {
     article = null;
   }
