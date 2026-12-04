@@ -9,6 +9,7 @@ import RequestPanel from "./RequestPanel";
 import HelpCallForm from "./HelpCallForm";
 import { getOrCreateSessionId, trackEvent } from "@/lib/analytics";
 import { clock, directionsUrl, opdText, type PartnerAlternative, type UnclaimedDoctor } from "@/lib/api/unclaimedShared";
+import { joinAddress } from "@/lib/address";
 
 // An unclaimed doctor's page: the visit guide (when and where they sit, the clinic's number, directions), a request the team confirms
 // with the clinic, one nearby partner doctor who can be booked now, and "Call me back". Never a "Book" button, rating, "Verified" or
@@ -78,7 +79,7 @@ export default function UnclaimedDoctorView({ doctor, partner, partnerHref }: { 
             <section key={ch.chamberId} className="rounded-[28px] border border-slate-100 bg-white shadow-sm p-5 space-y-3" aria-label={`Visit guide: ${ch.clinic.name}`}>
               <span className="block text-[10px] font-bold text-brand-teal uppercase tracking-widest">Visit guide</span>
               <h2 className="font-display text-lg font-bold text-slate-900">{ch.clinic.name}</h2>
-              <p className="flex gap-2 text-sm text-slate-700"><MapPin className="w-4 h-4 mt-0.5 text-slate-400 shrink-0" />{[ch.clinic.landmark, ch.clinic.address, ch.clinic.city].filter(Boolean).join(", ")}</p>
+              <p className="flex gap-2 text-sm text-slate-700"><MapPin className="w-4 h-4 mt-0.5 text-slate-400 shrink-0" />{joinAddress([ch.clinic.landmark, ch.clinic.address, ch.clinic.city])}</p>
               <p className="flex gap-2 text-sm text-slate-700"><Clock className="w-4 h-4 mt-0.5 text-slate-400 shrink-0" />
                 <span>OPD {opdText(ch.days)}{ch.tokenStartTime ? ` · tokens from ${clock(ch.tokenStartTime)}` : ""}{ch.walkInMode === "call_first" ? " · call before going" : ""}</span>
               </p>
