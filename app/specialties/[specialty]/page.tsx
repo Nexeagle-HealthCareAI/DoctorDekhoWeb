@@ -9,6 +9,8 @@ import { robotsWhenEmpty } from "@/lib/seo/indexing";
 import { descriptions, doctorLabel, doctorLabelPlural, titles } from "@/lib/seo/titles";
 import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
 import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
+import { getPublishedArticles } from "@/lib/health-wiki/server";
+import { articleForListing } from "@/lib/health-wiki/conditionSpecialty";
 import { buildSpecialtyAreaFaq } from "@/lib/seo/conditionCityFaq";
 import { doctorFaqSchema, type FaqItem } from "@/lib/seo/doctorFaq";
 import { jsonLdString } from "@/lib/health-wiki/seo";
@@ -65,6 +67,15 @@ export default async function SpecialtyPage({ params }: PageProps) {
     ...buildSpecialtyAreaFaq({ specialty: specialty.name, plural, where: "India", doctors: initialDoctors }),
   ];
 
+
+  // A Health Wiki article for this speciality, when one is published. A read failure just means no link.
+  let article: { href: string; title: string } | null = null;
+  try {
+    article = articleForListing({ articles: await getPublishedArticles(), specialtyIds: [specialty.id], knownSpecialtyIds: specialties.map((s) => s.id) });
+  } catch {
+    article = null;
+  }
+
   const breadcrumbItems = [
     { label: "Home", href: "/" },
     { label: `${plural}` },
@@ -92,7 +103,7 @@ export default async function SpecialtyPage({ params }: PageProps) {
         pageHeading={`Top ${plural} near you`}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
-        guide={<ConditionFaqSection title={`Common questions about ${plural}`} faqs={faqs} />}
+        guide={<ConditionFaqSection title={`Common questions about ${plural}`} faqs={faqs} article={article} />}
       />
     </>
   );

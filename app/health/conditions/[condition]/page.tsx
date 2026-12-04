@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight, ShieldCheck, Stethoscope } from "lucide-react";
 import { SITE_URL } from "@/lib/site";
-import { CITIES, cityId } from "@/data/patient";
+import { CITIES, cityId, specialties } from "@/data/patient";
+import { getAllDoctors } from "@/lib/api/server";
+import { doctorsLinkForCondition } from "@/lib/health-wiki/conditionSpecialty";
 import { getPublishedArticle, getPublishedArticles } from "@/lib/health-wiki/server";
 import { articleDescription, articlePath, buildArticleJsonLd, buildBreadcrumbJsonLd, jsonLdString } from "@/lib/health-wiki/seo";
 import PatientTopBar from "@/components/patient/PatientTopBar";
@@ -65,9 +67,15 @@ export default async function HealthArticlePage({ params }: PageProps) {
   // Links into the site's real, currently served coverage area (see CITIES in data/patient.ts)
   // until location-based city detection replaces this.
   const primaryCity = CITIES.find((c) => c.name === "Purnea") ?? CITIES[0];
-  const specialistHref = article.relatedConditionSlug
-    ? `/conditions/${article.relatedConditionSlug}/${cityId(primaryCity.name, primaryCity.state)}`
-    : "/";
+  // Only to a page that really lists doctors for this condition (see conditionSpecialty.ts); else the home page.
+  const { doctors } = await getAllDoctors();
+  const conditionLink = doctorsLinkForCondition({
+      slug: article.relatedConditionSlug,
+      doctors,
+      city: { id: cityId(primaryCity.name, primaryCity.state), name: primaryCity.name, state: primaryCity.state },
+      specialtyIds: specialties.map((s) => s.id),
+    });
+  const specialistHref = conditionLink ?? "/";
 
   // Other articles, same type first, so each page leads on to related content.
   const others = (await getPublishedArticles()).filter((a) => a.slug !== article.slug);
@@ -126,9 +134,9 @@ export default async function HealthArticlePage({ params }: PageProps) {
               <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-md mb-5 border border-white/20">
                 <Stethoscope className="w-6 h-6 text-white" aria-hidden="true" />
               </div>
-              <h2 className="font-display text-2xl font-extrabold mb-2">{article.relatedConditionSlug ? "Need a Specialist?" : "Looking for a doctor?"}</h2>
+              <h2 className="font-display text-2xl font-extrabold mb-2">{conditionLink ? "Need a Specialist?" : "Looking for a doctor?"}</h2>
               <p className="text-teal-50 text-sm mb-6 leading-relaxed">
-                {article.relatedConditionSlug
+                {conditionLink && article.relatedConditionSlug
                   ? <>Don&apos;t wait if you are experiencing symptoms of {article.relatedConditionSlug.replace(/-/g, " ")}. Find a doctor near you.</>
                   : <>Find verified doctors near you and book a visit in under a minute.</>}
               </p>
