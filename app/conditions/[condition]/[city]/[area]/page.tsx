@@ -10,7 +10,7 @@ import { robotsWhenEmpty } from "@/lib/seo/indexing";
 import { descriptions, titles } from "@/lib/seo/titles";
 import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
 import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
-import { buildConditionCityFaq } from "@/lib/seo/conditionCityFaq";
+import { buildFocusAreaFaq, focusAreaDescription, focusAreaHeading, focusAreaTitleArea, resolveFocusArea } from "@/lib/seo/focusArea";
 import { doctorFaqSchema } from "@/lib/seo/doctorFaq";
 import { jsonLdString } from "@/lib/health-wiki/seo";
 
@@ -59,13 +59,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!city) return { title: "Not Found" };
   const cityLabel = placeLabel(city.name);
 
-  const conditionName = unslugify(params.condition);
   const areaName = unslugify(params.area);
   const { doctors } = await getAllDoctors();
+  const focus = resolveFocusArea(doctors, params.condition);
   const listed = filterDoctorsByLocation(filterDoctorsByCondition(doctors, params.condition), { city: city.name, state: city.state, area: areaName });
 
-  const title = titles.conditionArea(conditionName, areaName, cityLabel);
-  const description = descriptions.condition(conditionName, `${areaName}, ${cityLabel}`);
+  const title = focusAreaTitleArea(focus, areaName, cityLabel);
+  const description = focusAreaDescription(focus, `${areaName}, ${cityLabel}`);
 
   return {
     title,
@@ -81,12 +81,16 @@ export default async function ConditionCityAreaPage({ params }: PageProps) {
   if (!city) notFound();
   const cityLabel = placeLabel(city.name);
 
-  const conditionName = unslugify(params.condition);
+  // The text search below keeps the address's own spelling (that is what the doctors' records say); every other
+  // word on the page uses the corrected name.
+  const searchText = unslugify(params.condition);
   const areaName = unslugify(params.area);
 
   // Server-fetched + pre-filtered so this page ships real doctor content in the
   // raw HTML — see src/lib/api/server.ts's getAllDoctors.
   const { doctors } = await getAllDoctors();
+  const focus = resolveFocusArea(doctors, params.condition);
+  const conditionName = focus.label;
   const conditionMatched = filterDoctorsByCondition(doctors, params.condition);
   const initialDoctors = filterDoctorsByLocation(conditionMatched, {
     city: city.name,
@@ -94,7 +98,7 @@ export default async function ConditionCityAreaPage({ params }: PageProps) {
     area: areaName,
   });
 
-  const faqs = buildConditionCityFaq({ condition: conditionName, where: `${areaName}, ${cityLabel}`, doctors: initialDoctors });
+  const faqs = buildFocusAreaFaq(focus, `${areaName}, ${cityLabel}`, initialDoctors);
 
   // No /conditions/{condition} or /conditions/{condition}/{city} link here for the condition/
   // city segments — city HAS a real page (.../{condition}/{city}), so it's linked; the
@@ -125,13 +129,13 @@ export default async function ConditionCityAreaPage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
       <HomeClient
-        initialQuery={conditionName}
+        initialQuery={searchText}
         initialCityId={city.id}
         initialArea={areaName}
-        pageHeading={`Doctors for ${conditionName} in ${areaName}, ${cityLabel}`}
+        pageHeading={focusAreaHeading(focus, `${areaName}, ${cityLabel}`)}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
-        guide={<ConditionFaqSection title={`Common questions: ${conditionName} in ${areaName}, ${cityLabel}`} faqs={faqs} />}
+        guide={<ConditionFaqSection title={`Common questions: ${focus.plural} in ${areaName}, ${cityLabel}`} faqs={faqs} />}
       />
     </>
   );
