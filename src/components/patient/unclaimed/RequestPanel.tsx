@@ -14,6 +14,8 @@ import RequestTracker from "./RequestTracker";
 // can be picked. The next day the doctor sits, and the time of day of that sitting, are picked already, and the name used last time on
 // this device is filled in, so most patients only tap one button. That button says "Agree and send": the patient sees what is shared
 // right above it, and pressing it is their agreement. After sending, a tracker shows where the request is.
+// A patient who isn't signed in gives a name and mobile number instead of a WhatsApp code: the team calls them before the clinic, and
+// nothing goes to that number on WhatsApp until then. Verifying on WhatsApp stays on offer for those who want updates there.
 
 const NAME_KEY = "dd.patientName";
 
@@ -26,7 +28,15 @@ const SLOTS = [
   { id: "evening", label: "Evening", icon: Moon },
 ] as const;
 
-interface Sent { reference: string; promise: string }
+interface Sent { reference: string; promise: string; byPhone?: string }
+
+/** A 10-digit Indian mobile from what was typed (spaces, +91 or a leading 0 allowed), or null. */
+export function cleanMobile(typed: string): string | null {
+  let d = typed.replace(/\D/g, "");
+  if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+  else if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+  return /^[6-9]\d{9}$/.test(d) ? d : null;
+}
 
 export default function RequestPanel({ doctorId, doctorName, chambers }: { doctorId: string; doctorName: string; chambers: UnclaimedChamber[] }) {
   const { isLoggedIn, isLoading, refetch } = usePatientAuth();
@@ -46,6 +56,8 @@ export default function RequestPanel({ doctorId, doctorName, chambers }: { docto
   // The name used last time on this device (read after the first render, so the server and browser agree).
   useEffect(() => { try { const n = localStorage.getItem(NAME_KEY); if (n) setName((cur) => cur || n); } catch { /* fine */ } }, []);
   const [age, setAge] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [useWhatsApp, setUseWhatsApp] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<Sent | null>(null);
@@ -53,28 +65,43 @@ export default function RequestPanel({ doctorId, doctorName, chambers }: { docto
   const send = async () => {
     if (!date || !slot) return setError("Choose a day and a time of day.");
     if (!name.trim()) return setError("Add the patient's name.");
+    const byPhone = !isLoggedIn;
+    const number = byPhone ? cleanMobile(mobile) : null;
+    if (byPhone && !number) return setError("Add a 10-digit mobile number we can call.");
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch("/api/public/unclaimed/requests", {
+      const res = await fetch(byPhone ? "/api/public/unclaimed/requests/by-phone" : "/api/public/unclaimed/requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           doctorId, chamberId, preferredDate: date, preferredSlot: slot, patientName: name.trim(), patientAge: age ? Number(age) : null,
           consent: true, consentText: CONSENT_TEXT, language: locale === "hi" || locale === "hinglish" ? locale : "en", source: "web",
+          ...(byPhone ? { mobile: number } : {}),
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) { await refetch(); return setError("Please verify your number again."); }
       if (!res.ok) return setError(data?.message ?? "Could not send the request. Please try again.");
-      trackEvent("unclaimed_request_sent");
+      trackEvent("unclaimed_request_sent", { doctorId, metadata: { verified: !byPhone } });
       try { localStorage.setItem(NAME_KEY, name.trim()); } catch { /* fine */ }
-      setSent({ reference: data.reference, promise: data.promise });
+      setSent({ reference: data.reference, promise: data.promise, byPhone: number ?? undefined });
     } finally {
       setBusy(false);
     }
   };
 
+  if (sent?.byPhone) return (
+    <div role="status" aria-label={`Request ${sent.reference}`} className="rounded-3xl border border-slate-200/80 bg-white shadow-sm p-5 space-y-2">
+      <span className="block text-[10px] font-bold text-brand-teal uppercase tracking-widest">Request sent</span>
+      <h3 className="text-base font-extrabold text-slate-900">Reference {sent.reference}</h3>
+      <p className="text-sm text-slate-600 leading-relaxed">
+        The Doctor Dekho team will call you on <b>{sent.byPhone.replace(/(\d{5})(\d{5})/, "$1 $2")}</b> {sent.promise} to confirm your visit to {doctorName}.
+        Please keep your phone close.
+      </p>
+      <p className="text-xs text-slate-500">Wrong number? Send the request again with the right one.</p>
+    </div>
+  );
   if (sent) return <RequestTracker reference={sent.reference} doctorName={doctorName} promise={sent.promise} />;
 
   return (
@@ -127,10 +154,11 @@ export default function RequestPanel({ doctorId, doctorName, chambers }: { docto
         </fieldset>
 
         {isLoading ? <div className="flex justify-center py-4"><Loader2 className="w-5 h-5 animate-spin text-brand-teal" /></div>
-          : !isLoggedIn ? (
+          : !isLoggedIn && useWhatsApp ? (
             <div className="space-y-2">
-              <p className="text-sm text-slate-600">Verify your WhatsApp number so we can send you the confirmation.</p>
+              <p className="text-sm text-slate-600">Verify your WhatsApp number so we can send you the confirmation there.</p>
               <PhoneVerification onVerified={() => { void refetch(); }} />
+              <button type="button" className="text-xs font-semibold text-brand-teal underline" onClick={() => setUseWhatsApp(false)}>Send without WhatsApp</button>
             </div>
           ) : (
             <div className="space-y-3">
@@ -140,12 +168,23 @@ export default function RequestPanel({ doctorId, doctorName, chambers }: { docto
                 <label className="block"><span className="block text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-1">Age</span>
                   <input className="w-full h-12 rounded-2xl border border-slate-200 px-3 text-sm" inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, "").slice(0, 3))} /></label>
               </div>
+              {!isLoggedIn && (
+                <label className="block"><span className="block text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-1">Mobile number</span>
+                  <input className="w-full h-12 rounded-2xl border border-slate-200 px-3 text-sm" type="tel" inputMode="tel" autoComplete="tel" placeholder="10-digit mobile"
+                    value={mobile} onChange={(e) => setMobile(e.target.value.replace(/[^\d+ ]/g, "").slice(0, 16))} required />
+                  <span className="block text-xs text-slate-500 mt-1">The Doctor Dekho team calls this number to confirm.</span></label>
+              )}
               <p className="text-[13px] text-slate-600 leading-relaxed">{CONSENT_TEXT}</p>
               {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
               <button type="button" disabled={busy} onClick={send}
                 className="w-full h-[52px] rounded-2xl bg-slate-900 text-white font-bold text-[15px] disabled:opacity-60">
                 {busy ? "Sending…" : "Agree and send request"}
               </button>
+              {!isLoggedIn && (
+                <button type="button" className="block w-full text-center text-xs font-semibold text-brand-teal underline" onClick={() => setUseWhatsApp(true)}>
+                  Prefer updates on WhatsApp? Verify your number instead
+                </button>
+              )}
             </div>
           )}
       </div>
