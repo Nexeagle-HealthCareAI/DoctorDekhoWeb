@@ -93,7 +93,7 @@ export default function RequestPanel({ doctorId, doctorName, chambers }: { docto
 
   if (sent?.byPhone) return (
     <div role="status" aria-label={`Request ${sent.reference}`} className="rounded-3xl border border-slate-200/80 bg-white shadow-sm p-5 space-y-2">
-      <span className="block text-[10px] font-bold text-brand-teal uppercase tracking-widest">Request sent</span>
+      <span className="block text-[10px] font-bold text-brand-teal-ink uppercase tracking-widest">Request sent</span>
       <h3 className="text-base font-extrabold text-slate-900">Reference {sent.reference}</h3>
       <p className="text-sm text-slate-600 leading-relaxed">
         The Doctor Dekho team will call you on <b>{sent.byPhone.replace(/(\d{5})(\d{5})/, "$1 $2")}</b> {sent.promise} to confirm your visit to {doctorName}.
@@ -107,21 +107,21 @@ export default function RequestPanel({ doctorId, doctorName, chambers }: { docto
   return (
     <div className="rounded-3xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
       <div className="p-5 border-b border-slate-100 bg-gradient-to-r from-teal-50/60 to-white">
-        <span className="block text-[10px] font-bold text-brand-teal uppercase tracking-widest">Appointment request</span>
+        <span className="block text-[10px] font-bold text-brand-teal-ink uppercase tracking-widest">Appointment request</span>
         <h3 className="text-base font-extrabold text-slate-900">Reserve your visit</h3>
         <p className="text-xs text-slate-500 mt-0.5">We confirm with the clinic within 2 hours, 9 am–7 pm. Requests after 6 pm are confirmed by 10 am.</p>
       </div>
       <div className="p-5 space-y-5">
         {chambers.length > 1 && (
           <label className="block">
-            <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-2">Where</span>
+            <span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-2">Where</span>
             <select className="w-full h-12 rounded-2xl border border-slate-200 px-3 text-sm" value={chamberId} onChange={(e) => { setChamberId(e.target.value); setPicked({}); }}>
               {chambers.map((c) => <option key={c.chamberId} value={c.chamberId}>{c.clinic.name}, {c.clinic.city}</option>)}
             </select>
           </label>
         )}
         <fieldset>
-          <legend className="block text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-2">Day (OPD days only)</legend>
+          <legend className="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-2">Day (OPD days only)</legend>
           {dates.length === 0 ? <p className="text-sm text-slate-500">The OPD days aren’t known. Please call the clinic.</p> : (
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {dates.map((d) => {
@@ -142,7 +142,7 @@ export default function RequestPanel({ doctorId, doctorName, chambers }: { docto
           )}
         </fieldset>
         <fieldset>
-          <legend className="block text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-2">Time of day</legend>
+          <legend className="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-2">Time of day</legend>
           <div className={cn("grid gap-2", offered.length === 1 ? "grid-cols-1" : offered.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
             {SLOTS.filter((s) => offered.includes(s.id)).map((s) => (
               <button key={s.id} type="button" aria-pressed={slot === s.id} onClick={() => setPicked({ ...picked, slot: s.id })}
@@ -153,23 +153,23 @@ export default function RequestPanel({ doctorId, doctorName, chambers }: { docto
           </div>
         </fieldset>
 
-        {isLoading ? <div className="flex justify-center py-4"><Loader2 className="w-5 h-5 animate-spin text-brand-teal" /></div>
+        {isLoading ? <div className="flex justify-center py-4"><Loader2 className="w-5 h-5 animate-spin text-brand-teal-ink" /></div>
           : !isLoggedIn && useWhatsApp ? (
             <div className="space-y-2">
               <p className="text-sm text-slate-600">Verify your WhatsApp number so we can send you the confirmation there.</p>
               <PhoneVerification onVerified={() => { void refetch(); }} />
-              <button type="button" className="text-xs font-semibold text-brand-teal underline" onClick={() => setUseWhatsApp(false)}>Send without WhatsApp</button>
+              <button type="button" className="text-xs font-semibold text-brand-teal-ink underline" onClick={() => setUseWhatsApp(false)}>Send without WhatsApp</button>
             </div>
           ) : (
             <div className="space-y-3">
               <div className="grid grid-cols-3 gap-2">
-                <label className="col-span-2 block"><span className="block text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-1">Patient’s name</span>
+                <label className="col-span-2 block"><span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">Patient’s name</span>
                   <input className="w-full h-12 rounded-2xl border border-slate-200 px-3 text-sm" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
-                <label className="block"><span className="block text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-1">Age</span>
+                <label className="block"><span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">Age</span>
                   <input className="w-full h-12 rounded-2xl border border-slate-200 px-3 text-sm" inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, "").slice(0, 3))} /></label>
               </div>
               {!isLoggedIn && (
-                <label className="block"><span className="block text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-1">Mobile number</span>
+                <label className="block"><span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">Mobile number</span>
                   <input className="w-full h-12 rounded-2xl border border-slate-200 px-3 text-sm" type="tel" inputMode="tel" autoComplete="tel" placeholder="10-digit mobile"
                     value={mobile} onChange={(e) => setMobile(e.target.value.replace(/[^\d+ ]/g, "").slice(0, 16))} required />
                   <span className="block text-xs text-slate-500 mt-1">The Doctor Dekho team calls this number to confirm.</span></label>
@@ -181,7 +181,7 @@ export default function RequestPanel({ doctorId, doctorName, chambers }: { docto
                 {busy ? "Sending…" : "Agree and send request"}
               </button>
               {!isLoggedIn && (
-                <button type="button" className="block w-full text-center text-xs font-semibold text-brand-teal underline" onClick={() => setUseWhatsApp(true)}>
+                <button type="button" className="block w-full text-center text-xs font-semibold text-brand-teal-ink underline" onClick={() => setUseWhatsApp(true)}>
                   Prefer updates on WhatsApp? Verify your number instead
                 </button>
               )}

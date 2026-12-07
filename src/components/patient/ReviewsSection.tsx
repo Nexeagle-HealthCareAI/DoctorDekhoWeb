@@ -102,11 +102,11 @@ export default function ReviewsSection({
       {/* ── Section header ── */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <MessageCircle className="w-5 h-5 text-brand-teal" />
+          <MessageCircle className="w-5 h-5 text-brand-teal-ink" />
           <h2 className="text-lg font-extrabold text-slate-900">
             {t("reviews.title")}
           </h2>
-          <span className="text-sm text-slate-400 font-medium">
+          <span className="text-sm text-slate-500 font-medium">
             ({reviews.length})
           </span>
         </div>
@@ -117,7 +117,7 @@ export default function ReviewsSection({
             </span>
             <div>
               <StarRating value={avg} size="sm" />
-              <span className="text-xs text-slate-400">{t("reviews.reviewsCount", { n: reviews.length })}</span>
+              <span className="text-xs text-slate-500">{t("reviews.reviewsCount", { n: reviews.length })}</span>
             </div>
           </div>
         )}
@@ -134,11 +134,11 @@ export default function ReviewsSection({
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-full bg-teal-50 border border-brand-teal/20 flex items-center justify-center shrink-0">
-                    <UserCircle2 className="w-5 h-5 text-brand-teal" />
+                    <UserCircle2 className="w-5 h-5 text-brand-teal-ink" />
                   </div>
                   <div>
                     <p className="text-sm font-bold text-slate-800">{r.authorName || t("reviews.anonymous")}</p>
-                    <p className="text-[11px] text-slate-400">{timeAgo(r.createdAt)}</p>
+                    <p className="text-[11px] text-slate-500">{timeAgo(r.createdAt)}</p>
                   </div>
                 </div>
                 <StarRating value={r.rating} size="sm" />
@@ -149,7 +149,7 @@ export default function ReviewsSection({
               <div className="pl-10">
                 <button
                   onClick={() => markHelpful(r.reviewId)}
-                  className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-brand-teal transition"
+                  className="inline-flex items-center gap-1 text-[11px] text-slate-500 hover:text-brand-teal transition"
                 >
                   <ThumbsUp className="w-3 h-3" />
                   {t("reviews.helpful")} {r.helpfulCount > 0 && `(${r.helpfulCount})`}
@@ -171,7 +171,7 @@ export default function ReviewsSection({
       <div className="bg-gradient-to-br from-teal-50/60 to-white rounded-2xl border border-teal-100 p-5">
         {commentSaved ? (
           <div className="text-center py-4">
-            <div className="w-10 h-10 rounded-full bg-teal-100 text-brand-teal flex items-center justify-center mx-auto mb-2">
+            <div className="w-10 h-10 rounded-full bg-teal-100 text-brand-teal-ink flex items-center justify-center mx-auto mb-2">
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <p className="text-sm font-bold text-teal-700">{t("reviews.thanksExtra")}</p>
@@ -179,14 +179,14 @@ export default function ReviewsSection({
         ) : savedReviewId ? (
           <>
             <div className="flex items-center gap-2 mb-4">
-              <CheckCircle2 className="w-5 h-5 text-brand-teal shrink-0" />
+              <CheckCircle2 className="w-5 h-5 text-brand-teal-ink shrink-0" />
               <div>
                 <p className="text-sm font-bold text-teal-700">{t("reviews.ratingSaved")}</p>
                 <StarRating value={newRating} size="sm" />
               </div>
             </div>
             <div className="space-y-2">
-              <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wide">
+              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wide">
                 {t("reviews.addCommentLabel")}
               </label>
               <textarea
@@ -211,7 +211,7 @@ export default function ReviewsSection({
           </>
         ) : priorRating ? (
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-brand-teal shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-brand-teal-ink shrink-0" />
             <div>
               <p className="text-sm font-bold text-teal-700">{t("reviews.alreadyRated")}</p>
               <StarRating value={priorRating} size="sm" />

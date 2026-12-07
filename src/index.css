@@ -20,6 +20,7 @@
   /* Brand palette (HSL numbers only for Tailwind compatibility) */
     --brand-navy: 219 65% 16%;
     --brand-teal: 174 70% 39%;
+    --brand-teal-ink: 174 70% 28%;
     --brand-sky: 198 82% 47%;
     --brand-iris: 257 64% 64%;
     --brand-blush: 14 84% 63%;

@@ -25,8 +25,8 @@ export default function MoreDoctorsNearby({ doctors, heading }: { doctors: Uncla
               </div>
               {ch && (
                 <>
-                  <p className="flex gap-2 text-sm text-slate-700"><MapPin className="w-4 h-4 mt-0.5 text-slate-400 shrink-0" />{ch.clinic.name}, {ch.clinic.city}</p>
-                  <p className="flex gap-2 text-sm text-slate-700"><Clock className="w-4 h-4 mt-0.5 text-slate-400 shrink-0" />{opdText(ch.days)}</p>
+                  <p className="flex gap-2 text-sm text-slate-700"><MapPin className="w-4 h-4 mt-0.5 text-slate-500 shrink-0" />{ch.clinic.name}, {ch.clinic.city}</p>
+                  <p className="flex gap-2 text-sm text-slate-700"><Clock className="w-4 h-4 mt-0.5 text-slate-500 shrink-0" />{opdText(ch.days)}</p>
                 </>
               )}
               <Link href={`/doctors/${d.slug}`} className="mt-auto h-11 rounded-2xl border border-slate-900 text-slate-900 font-bold text-sm flex items-center justify-center">Request Appointment</Link>
