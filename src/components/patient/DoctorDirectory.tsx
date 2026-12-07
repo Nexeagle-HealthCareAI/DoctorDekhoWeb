@@ -521,9 +521,9 @@ export default function DoctorDirectory({
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               {specialtyName ? `${specialtyName} ${t("directory.specialists")}` : t("directory.topSpecialists")}
               {city ? (
-                <span className="text-brand-teal"> {t("directory.inCity", { city: cityLabel(city) })}</span>
+                <span className="text-brand-teal-ink"> {t("directory.inCity", { city: cityLabel(city) })}</span>
               ) : (
-                <span className="text-slate-400 font-medium"> {t("directory.allIndiaSuffix")}</span>
+                <span className="text-slate-500 font-medium"> {t("directory.allIndiaSuffix")}</span>
               )}
             </h2>
             <p className="text-base text-slate-500 mt-2 font-medium">
@@ -560,7 +560,7 @@ export default function DoctorDirectory({
             {coords && (
               <div className="relative group">
                 <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200/80 shadow-sm hover:border-brand-teal/40 transition-colors cursor-pointer">
-                  <MapPin className="w-4 h-4 text-brand-teal" />
+                  <MapPin className="w-4 h-4 text-brand-teal-ink" />
                   <select
                     value={radius}
                     onChange={(e) => setRadius(Number(e.target.value))}
@@ -573,7 +573,7 @@ export default function DoctorDirectory({
                     ))}
                   </select>
                   <div className="absolute right-3 pointer-events-none">
-                    <ChevronDown className="w-4 h-4 text-slate-400" />
+                    <ChevronDown className="w-4 h-4 text-slate-500" />
                   </div>
                 </div>
               </div>
@@ -582,7 +582,7 @@ export default function DoctorDirectory({
             {/* Premium Sort Dropdown */}
             <div className="relative group">
               <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200/80 shadow-sm hover:border-brand-teal/40 transition-colors cursor-pointer">
-                <SlidersHorizontal className="w-4 h-4 text-brand-teal" />
+                <SlidersHorizontal className="w-4 h-4 text-brand-teal-ink" />
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value as SortKey)}
@@ -595,7 +595,7 @@ export default function DoctorDirectory({
                   ))}
                 </select>
                 <div className="absolute right-3 pointer-events-none">
-                  <ChevronDown className="w-4 h-4 text-slate-400" />
+                  <ChevronDown className="w-4 h-4 text-slate-500" />
                 </div>
               </div>
             </div>
@@ -608,7 +608,7 @@ export default function DoctorDirectory({
 
         {/* ── AI-enhanced results hint ── */}
         {usingAiResults && !emergency && (
-          <div className="flex items-center gap-2 mb-6 -mt-4 text-sm text-brand-teal font-semibold">
+          <div className="flex items-center gap-2 mb-6 -mt-4 text-sm text-brand-teal-ink font-semibold">
             <Sparkles className="w-4 h-4 shrink-0" />
             <span>
               {aiSpecialtyName
@@ -631,12 +631,12 @@ export default function DoctorDirectory({
 
         {/* ── Grid ── */}
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-32 text-slate-400">
+          <div className="flex flex-col items-center justify-center py-32 text-slate-500">
             <Loader2 className="w-10 h-10 animate-spin text-brand-teal/50 mb-4" />
             <p className="text-base font-semibold">{t("directory.findingSpecialists")}</p>
           </div>
         ) : filtered.length === 0 && smartSearch.isPending ? (
-          <div className="flex flex-col items-center justify-center py-32 text-slate-400">
+          <div className="flex flex-col items-center justify-center py-32 text-slate-500">
             <Sparkles className="w-10 h-10 animate-pulse text-brand-teal/50 mb-4" />
             <p className="text-base font-semibold">{t("directory.lookingBroadly")}</p>
           </div>
@@ -654,8 +654,8 @@ export default function DoctorDirectory({
             </div>
 
             {isFetchingNextPage && (
-              <div className="flex items-center justify-center gap-2 py-4 text-slate-400 text-sm">
-                <Loader2 className="w-4 h-4 animate-spin text-brand-teal" />
+              <div className="flex items-center justify-center gap-2 py-4 text-slate-500 text-sm">
+                <Loader2 className="w-4 h-4 animate-spin text-brand-teal-ink" />
                 {t("directory.loading")}
               </div>
             )}
@@ -674,7 +674,7 @@ export default function DoctorDirectory({
 
                 {paginationItems(clampedPage, pageCount).map((item, i) =>
                   item === "ellipsis" ? (
-                    <span key={`e-${i}`} className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-slate-400 text-sm">
+                    <span key={`e-${i}`} className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-slate-500 text-sm">
                       …
                     </span>
                   ) : (

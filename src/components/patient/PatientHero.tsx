@@ -342,7 +342,7 @@ export default function PatientHero({
               the sm:+ row layout needs this capsule to grow into the row's leftover width. */}
           <div className="sm:flex-1 h-14 sm:h-16 rounded-full bg-white/80 backdrop-blur-2xl border border-white/60 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05),0_0_40px_-10px_rgba(20,184,166,0.1)] ring-1 ring-black/5 hover:bg-white/90 focus-within:bg-white transition-colors w-full group relative">
             <div className="absolute left-5 sm:left-6 top-1/2 -translate-y-1/2 pointer-events-none">
-              <Search className="w-5 h-5 text-slate-400 group-focus-within:text-brand-teal transition-colors" />
+              <Search className="w-5 h-5 text-slate-500 group-focus-within:text-brand-teal transition-colors" />
             </div>
             <input
               id="doctor-search"
@@ -395,19 +395,19 @@ export default function PatientHero({
                 {detecting ? (
                   <>
                     <span className="w-2 h-2 rounded-full bg-brand-teal animate-pulse shadow-[0_0_8px_rgba(20,184,166,0.6)] shrink-0" />
-                    <span className="text-base font-medium text-brand-teal truncate">{t("topbar.detecting")}</span>
+                    <span className="text-base font-medium text-brand-teal-ink truncate">{t("topbar.detecting")}</span>
                   </>
                 ) : city ? (
                   <>
-                    <MapPin className="w-5 h-5 text-brand-teal shrink-0" />
+                    <MapPin className="w-5 h-5 text-brand-teal-ink shrink-0" />
                     <span className="text-base font-medium text-slate-800 truncate">{cityLabel(city)}</span>
-                    <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 ml-auto" />
+                    <ChevronDown className="w-4 h-4 text-slate-500 shrink-0 ml-auto" />
                   </>
                 ) : (
                   <>
-                    <MapPin className="w-5 h-5 text-slate-400 group-hover:text-brand-teal transition-colors shrink-0" />
+                    <MapPin className="w-5 h-5 text-slate-500 group-hover:text-brand-teal transition-colors shrink-0" />
                     <span className="text-base font-medium text-slate-500 truncate">{t("topbar.allIndia")}</span>
-                    <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 ml-auto" />
+                    <ChevronDown className="w-4 h-4 text-slate-500 shrink-0 ml-auto" />
                   </>
                 )}
               </button>
@@ -429,7 +429,7 @@ export default function PatientHero({
             separate panel below. Matches the reference pattern: quick scan of a few names
             inline, full directory only one click away instead of always-visible. */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-sm">
-          <span className="text-slate-400 font-semibold">{t("hero.popularSearches")}</span>
+          <span className="text-slate-500 font-semibold">{t("hero.popularSearches")}</span>
           {popularTags.map((s) => {
             const isActive = specialtyId === s.id;
             return (
@@ -438,7 +438,7 @@ export default function PatientHero({
                 onClick={() => handleSpecialtyPick(s.id)}
                 className={cn(
                   "font-semibold underline-offset-4 decoration-2 hover:underline transition-colors",
-                  isActive ? "text-brand-teal underline" : "text-slate-600 hover:text-brand-teal"
+                  isActive ? "text-brand-teal-ink underline" : "text-slate-600 hover:text-brand-teal"
                 )}
               >
                 {translateSpecialty(s.id, s.name, locale)}
@@ -448,7 +448,7 @@ export default function PatientHero({
           <button
             ref={specialtyAnchorRef}
             onClick={toggleSpecialtyPanel}
-            className="inline-flex items-center gap-1 font-bold text-brand-teal hover:underline underline-offset-4 decoration-2"
+            className="inline-flex items-center gap-1 font-bold text-brand-teal-ink hover:underline underline-offset-4 decoration-2"
           >
             {t("hero.others")}
             <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", showSpecialtyPanel && "rotate-180")} />
@@ -478,7 +478,7 @@ export default function PatientHero({
           onClick={() => handleCitySelect(null)}
           className={cn(
             "w-full text-left px-5 py-3 text-sm transition-colors duration-200 border-b border-slate-100",
-            !city ? "text-brand-teal bg-teal-50/50 font-bold" : "text-slate-600 font-medium hover:bg-slate-50"
+            !city ? "text-brand-teal-ink bg-teal-50/50 font-bold" : "text-slate-600 font-medium hover:bg-slate-50"
           )}
         >
           🌍 {t("topbar.allIndia")}
@@ -493,11 +493,11 @@ export default function PatientHero({
               className={cn(
                 "w-full text-left px-5 py-3 text-sm transition-colors duration-200 flex items-center gap-3",
                 city?.id === c.id
-                  ? "text-brand-teal bg-teal-50/50 font-bold"
+                  ? "text-brand-teal-ink bg-teal-50/50 font-bold"
                   : "text-slate-600 font-medium hover:bg-slate-50"
               )}
             >
-              <MapPin className={cn("w-4 h-4 shrink-0", city?.id === c.id ? "text-brand-teal" : "text-slate-400")} />
+              <MapPin className={cn("w-4 h-4 shrink-0", city?.id === c.id ? "text-brand-teal-ink" : "text-slate-500")} />
               {cityLabel(c)}
             </button>
           ))}
@@ -525,7 +525,7 @@ export default function PatientHero({
                   onClick={() => handleSpecialtyPick(s.id)}
                   className={cn(
                     "text-left text-sm py-1 font-medium transition-colors truncate",
-                    isActive ? "text-brand-teal font-bold" : "text-slate-600 hover:text-brand-teal"
+                    isActive ? "text-brand-teal-ink font-bold" : "text-slate-600 hover:text-brand-teal"
                   )}
                 >
                   {translateSpecialty(s.id, s.name, locale)}
@@ -543,11 +543,11 @@ export default function PatientHero({
         <div className="w-full max-w-sm bg-white rounded-[2rem] p-8 shadow-2xl space-y-5 animate-in slide-in-from-bottom-8 sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-300">
           <div className="flex items-start justify-between">
             <div className="w-14 h-14 rounded-2xl bg-teal-50 border border-teal-100/50 flex items-center justify-center shadow-inner">
-              <MapPin className="w-7 h-7 text-brand-teal" />
+              <MapPin className="w-7 h-7 text-brand-teal-ink" />
             </div>
             <button
               onClick={() => setShowLocationPrompt(false)}
-              className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+              className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
             >
               <X className="w-4 h-4" />
             </button>

@@ -31,6 +31,8 @@ const config: Config = {
                 brand: {
                     navy: 'hsl(var(--brand-navy))',
                     teal: 'hsl(var(--brand-teal))',
+                    // Darker teal for text on light backgrounds (4.5:1 contrast); --brand-teal itself stays for fills.
+                    'teal-ink': 'hsl(var(--brand-teal-ink))',
                     sky: 'hsl(var(--brand-sky))',
                     iris: 'hsl(var(--brand-iris))',
                 }
