@@ -123,7 +123,7 @@ export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, 
                       <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2 flex-wrap">
                         {doctor.name}
                         {doctor.verified && (
-                          <BadgeCheck className="w-5 h-5 text-brand-teal shrink-0" />
+                          <BadgeCheck className="w-5 h-5 text-brand-teal-ink shrink-0" />
                         )}
                       </h1>
                       <ShareButton
@@ -132,7 +132,7 @@ export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, 
                         url={`${SITE_URL}/doctors/${canonicalSlug}`}
                       />
                     </div>
-                    <p className="text-sm font-bold text-brand-teal mt-1">{doctor.specialty}</p>
+                    <p className="text-sm font-bold text-brand-teal-ink mt-1">{doctor.specialty}</p>
                     {doctor.qualifications && (
                       <p className="text-sm text-slate-500 mt-0.5">{doctor.qualifications}</p>
                     )}
@@ -148,13 +148,13 @@ export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, 
                     <div className="flex flex-wrap items-center gap-4 mt-3">
                       {doctor.experienceYears > 0 && (
                         <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-                          <Award className="w-3.5 h-3.5 text-brand-teal" />
+                          <Award className="w-3.5 h-3.5 text-brand-teal-ink" />
                           <b className="text-slate-800">{doctor.experienceYears}</b> {t("doctorDetail.yearsExperience")}
                         </span>
                       )}
                       {doctor.patientsServed !== undefined && (
                         <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-                          <Users2 className="w-3.5 h-3.5 text-brand-teal" />
+                          <Users2 className="w-3.5 h-3.5 text-brand-teal-ink" />
                           <b className="text-slate-800">{formatCount(doctor.patientsServed)}</b> {t("doctorDetail.patients")}
                         </span>
                       )}
@@ -174,7 +174,7 @@ export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, 
                         href="/about#verification"
                         className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-brand-teal transition-colors"
                       >
-                        <ShieldCheck className="w-3.5 h-3.5 text-brand-teal" />
+                        <ShieldCheck className="w-3.5 h-3.5 text-brand-teal-ink" />
                         {t("doctorDetail.verifiedProfile")}
                       </Link>
                     </div>
@@ -182,7 +182,7 @@ export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, 
                     {/* Languages */}
                     {doctor.languages && doctor.languages.length > 0 && (
                       <div className="flex items-center gap-2 mt-3">
-                        <Languages className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <Languages className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                         <div className="flex flex-wrap gap-1.5">
                           {doctor.languages.map((lang) => (
                             <span
@@ -215,7 +215,7 @@ export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, 
                 const navName = doctor.hospitalName || doctor.name;
                 return (
                   <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5">
-                    <h2 className="text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-3">
+                    <h2 className="text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-3">
                       {t("doctorDetail.practicesAt")}
                     </h2>
                     {doctor.latitude != null && doctor.longitude != null && (
@@ -229,7 +229,7 @@ export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, 
                       </div>
                     )}
                     <div className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-4">
-                      <div className="w-10 h-10 rounded-xl bg-teal-50 text-brand-teal flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-teal-50 text-brand-teal-ink flex items-center justify-center shrink-0">
                         <MapPin className="w-5 h-5" />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -268,7 +268,7 @@ export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, 
               {/* About */}
               {doctor.about && (
                 <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5">
-                  <h2 className="text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-3">{t("doctorDetail.about")}</h2>
+                  <h2 className="text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-3">{t("doctorDetail.about")}</h2>
                   <p className="text-sm text-slate-600 leading-relaxed">{doctor.about}</p>
                 </div>
               )}
@@ -276,7 +276,7 @@ export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, 
               {/* Focus areas */}
               {doctor.focusAreas.length > 0 && (
                 <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5">
-                  <h2 className="text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-3">{t("doctorDetail.focusAreas")}</h2>
+                  <h2 className="text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-3">{t("doctorDetail.focusAreas")}</h2>
                   <div className="flex flex-wrap gap-2">
                     {doctor.focusAreas.map((area) => (
                       <span
@@ -361,7 +361,7 @@ export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, 
               <div className="mt-8">
                 <Link
                   href={viewAllHref}
-                  className="inline-flex items-center text-brand-teal font-bold hover:underline"
+                  className="inline-flex items-center text-brand-teal-ink font-bold hover:underline"
                 >
                   {t("doctorDetail.viewAllIn", { specialty: doctor.specialty, city: doctor.city })} &rarr;
                 </Link>
