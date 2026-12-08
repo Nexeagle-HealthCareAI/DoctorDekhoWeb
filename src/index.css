@@ -662,3 +662,7 @@
 }
 
 /* stylelint-enable */
+/* The server-rendered consent banner stays hidden for visitors who already chose (src/lib/consentPrepaint.ts). */
+html[data-consent-settled] [data-consent-pending] {
+  display: none;
+}

@@ -2,6 +2,7 @@
 
 import { isAutomatedBrowser } from "./botUserAgent";
 import { googleEventFor, sendGoogleEvent } from "./googleTag";
+import { CONSENT_KEY, GOOGLE_CONSENT_KEY, GOOGLE_CONSENT_VERSION } from "./consentKeys";
 
 // Website analytics for the CMS Insights tab and the hospitals' Lead Generation page.
 //
@@ -17,14 +18,7 @@ import { googleEventFor, sendGoogleEvent } from "./googleTag";
 
 const SESSION_KEY = "neg_visit_session";        // { id, last } JSON
 const LEGACY_SESSION_KEY = "neg_visit_session_id"; // pre-2026-10 permanent id, removed on sight
-const CONSENT_KEY = "neg_analytics_consent";     // "accepted" | "declined"
-const GOOGLE_CONSENT_KEY = "neg_google_consent"; // GOOGLE_CONSENT_VERSION the visitor accepted under
-/**
- * Google Analytics (src/lib/googleTag.ts) loads only for a visitor who accepted while the banner already said
- * Google Analytics counts visits too. Visitors who accepted before that wording existed said yes to something
- * else, so they are asked once more. Bump this when the banner's wording about Google changes.
- */
-export const GOOGLE_CONSENT_VERSION = "1";
+export { GOOGLE_CONSENT_VERSION };
 const SESSION_IDLE_MS = 30 * 60 * 1000;
 const FLUSH_DELAY_MS = 300;
 
