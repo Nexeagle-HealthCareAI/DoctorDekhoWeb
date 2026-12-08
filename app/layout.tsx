@@ -9,6 +9,8 @@ import ConnectionStatusBanner from "@/components/patient/ConnectionStatusBanner"
 import InstallAppPrompt from "@/components/patient/InstallAppPrompt";
 import LaunchSplash from "@/components/patient/LaunchSplash";
 import { SITE_URL, BUSINESS_URL, IS_PRODUCTION_SITE } from "@/lib/site";
+import { consentPrepaintScript } from "@/lib/consentPrepaint";
+import { GOOGLE_TAG_ENABLED } from "@/lib/googleTag";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -146,8 +148,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en-IN" className={`${inter.variable} ${poppins.variable}`}>
+    // suppressHydrationWarning: the pre-paint script below may add an attribute to <html> before React starts.
+    <html lang="en-IN" className={`${inter.variable} ${poppins.variable}`} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: consentPrepaintScript(GOOGLE_TAG_ENABLED) }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
