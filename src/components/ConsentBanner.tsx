@@ -9,9 +9,14 @@ import { BUSINESS_URL } from "@/lib/site";
 // Notice + opt-out (decided 2026-10-19): tracking runs unless the visitor declines. Shown until the
 // visitor makes a choice, and again from the footer's "Tracking choices" link. Both buttons are
 // equally prominent on purpose.
+//
+// It is part of the server HTML so it paints with the page: rendered only after hydration, its text was the
+// largest paint on a first visit and held LCP back by seconds. Until the stored choice has been read
+// (open === null) it carries data-consent-pending, which the pre-paint script hides for visitors who have
+// already chosen (src/lib/consentPrepaint.ts).
 export default function ConsentBanner() {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<boolean | null>(null);
 
   useEffect(() => {
     // Also once more for visitors who accepted before the banner mentioned Google Analytics, but only where
@@ -22,7 +27,7 @@ export default function ConsentBanner() {
     return () => window.removeEventListener(OPEN_CONSENT_EVENT, reopen);
   }, []);
 
-  if (!open) return null;
+  if (open === false) return null;
 
   const choose = (choice: ConsentChoice) => {
     setConsentChoice(choice);
@@ -32,6 +37,9 @@ export default function ConsentBanner() {
   return (
     <div
       role="region"
+      data-consent-pending={open === null ? "" : undefined}
+      // Keeps the notice out of search result snippets now that crawlers see it in the HTML.
+      data-nosnippet=""
       aria-label={t("footer.trackingChoices")}
       className="fixed inset-x-3 bottom-20 z-[60] rounded-2xl border border-slate-200 bg-white p-4 text-[13px] leading-relaxed text-slate-700 shadow-lg sm:bottom-4 sm:left-4 sm:right-auto sm:max-w-md"
     >
