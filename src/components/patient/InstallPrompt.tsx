@@ -76,6 +76,7 @@ export default function InstallPrompt() {
             {/* Close Button */}
             <button 
               onClick={handleDismiss}
+              aria-label="Dismiss install prompt"
               className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-800/90 backdrop-blur-sm border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 shadow-lg z-10 touch-auto active:scale-90 transition-all cursor-pointer"
             >
               <X className="w-2.5 h-2.5" />

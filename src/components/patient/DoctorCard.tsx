@@ -107,7 +107,7 @@ const DoctorCard = forwardRef<HTMLDivElement, DoctorCardProps>(function DoctorCa
               />
               {doctor.verified && (
                 <span className="absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-white border-2 border-white shadow flex items-center justify-center">
-                  <BadgeCheck className="w-3.5 h-3.5 text-brand-teal" />
+                  <BadgeCheck className="w-3.5 h-3.5 text-brand-teal-ink" />
                 </span>
               )}
               {/* "Online now" — manual, doctor/staff-set presence signal, distinct from the
@@ -127,9 +127,9 @@ const DoctorCard = forwardRef<HTMLDivElement, DoctorCardProps>(function DoctorCa
               <h3 className="font-display font-bold text-slate-900 text-base leading-snug group-hover:text-brand-teal transition-colors duration-300 line-clamp-1">
                 {doctor.name}
               </h3>
-              <p className="text-[11px] font-bold text-brand-teal mt-0.5 tracking-wide">{doctor.specialty}</p>
+              <p className="text-[11px] font-bold text-brand-teal-ink mt-0.5 tracking-wide">{doctor.specialty}</p>
               {doctor.qualifications && (
-                <p className="text-[10px] text-slate-400 mt-0.5 truncate">{doctor.qualifications}</p>
+                <p className="text-[10px] text-slate-500 mt-0.5 truncate">{doctor.qualifications}</p>
               )}
               {/* Rating */}
               {doctor.rating !== undefined && (
@@ -139,7 +139,7 @@ const DoctorCard = forwardRef<HTMLDivElement, DoctorCardProps>(function DoctorCa
                     <span className="font-bold text-amber-700 text-[11px]">{doctor.rating.toFixed(1)}</span>
                   </div>
                   {doctor.reviewCount !== undefined && (
-                    <span className="text-[10px] text-slate-400">({doctor.reviewCount.toLocaleString()})</span>
+                    <span className="text-[10px] text-slate-500">({doctor.reviewCount.toLocaleString()})</span>
                   )}
                 </div>
               )}
@@ -153,7 +153,7 @@ const DoctorCard = forwardRef<HTMLDivElement, DoctorCardProps>(function DoctorCa
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-4">
             {doctor.experienceYears > 0 && (
               <span className="flex items-center gap-1 text-[11px] text-slate-500 font-medium">
-                <Award className="w-3.5 h-3.5 text-brand-teal" />
+                <Award className="w-3.5 h-3.5 text-brand-teal-ink" />
                 <b className="text-slate-800">{doctor.experienceYears}+</b> yrs exp
               </span>
             )}
@@ -171,7 +171,7 @@ const DoctorCard = forwardRef<HTMLDivElement, DoctorCardProps>(function DoctorCa
           ───────────────────────────────────── */}
           {(clinicLabel || doctor.address || doctor.area || doctor.city || hospitalPhone) && (
             <div className="mt-3 mb-1 flex items-start gap-2 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5">
-              <MapPin className="w-3.5 h-3.5 text-brand-teal shrink-0 mt-0.5" />
+              <MapPin className="w-3.5 h-3.5 text-brand-teal-ink shrink-0 mt-0.5" />
               <div className="min-w-0 flex-1">
                 {/* Line 1 — clinic / hospital name */}
                 {clinicLabel && (
@@ -190,7 +190,7 @@ const DoctorCard = forwardRef<HTMLDivElement, DoctorCardProps>(function DoctorCa
                   <p className="text-[11px] text-slate-500 mt-0.5 leading-snug flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span>{[doctor.area, doctor.city, doctor.state, doctor.pincode].filter(Boolean).join(", ")}</span>
                     {doctor.distanceKm !== undefined && doctor.distanceKm < 999999 && (
-                      <span className="inline-flex items-center font-bold text-brand-teal bg-teal-50 px-1.5 py-0.5 rounded-md border border-teal-100">
+                      <span className="inline-flex items-center font-bold text-brand-teal-ink bg-teal-50 px-1.5 py-0.5 rounded-md border border-teal-100">
                         🚗 {doctor.distanceKm < 1 ? "< 1" : doctor.distanceKm.toFixed(1)} km {doctor.drivingDurationMin !== undefined ? `• ${doctor.drivingDurationMin} min drive` : 'away'}
                       </span>
                     )}
@@ -210,7 +210,7 @@ const DoctorCard = forwardRef<HTMLDivElement, DoctorCardProps>(function DoctorCa
                     aria-label={t("doctorCard.callHospital", { hospital: clinicLabel || doctor.name, number: hospitalPhone.display })}
                     title={t("doctorCard.callHospital", { hospital: clinicLabel || doctor.name, number: hospitalPhone.display })}
                   >
-                    <Phone className="w-3 h-3 text-brand-teal shrink-0" aria-hidden="true" />
+                    <Phone className="w-3 h-3 text-brand-teal-ink shrink-0" aria-hidden="true" />
                     <span className="tabular-nums">{hospitalPhone.display}</span>
                   </button>
                 )}
@@ -231,14 +231,14 @@ const DoctorCard = forwardRef<HTMLDivElement, DoctorCardProps>(function DoctorCa
                       address: joinAddress(doctor.address, doctor.area, doctor.city, doctor.state, doctor.pincode),
                     });
                   }}
-                  className="shrink-0 text-[10px] font-bold text-brand-teal hover:text-teal-700 underline underline-offset-2 mt-0.5 whitespace-nowrap cursor-pointer"
+                  className="shrink-0 text-[10px] font-bold text-brand-teal-ink hover:text-teal-700 underline underline-offset-2 mt-0.5 whitespace-nowrap cursor-pointer"
                   title={t("doctorCard.directions")}
                 >
                   {t("doctorCard.directions")}
                 </button>
               ) : (
                 <span
-                  className="shrink-0 text-[10px] font-semibold text-slate-400 mt-0.5 whitespace-nowrap cursor-not-allowed"
+                  className="shrink-0 text-[10px] font-semibold text-slate-500 mt-0.5 whitespace-nowrap cursor-not-allowed"
                   title="GPS location not provided by the hospital"
                 >
                   Map not set
@@ -256,7 +256,7 @@ const DoctorCard = forwardRef<HTMLDivElement, DoctorCardProps>(function DoctorCa
             <div className="mt-4 space-y-2.5">
               {doctor.patientsServed !== undefined && (
                 <div className="flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-brand-teal shrink-0" />
+                  <Users className="w-3.5 h-3.5 text-brand-teal-ink shrink-0" />
                   <span className="text-[11px] text-slate-500">
                     <b className="text-slate-800">{formatCount(doctor.patientsServed)}</b> patients treated
                   </span>
@@ -308,7 +308,7 @@ const DoctorCard = forwardRef<HTMLDivElement, DoctorCardProps>(function DoctorCa
                   </span>
                 ))}
                 {doctor.focusAreas.length > 3 && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-400 text-[10px] font-semibold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-500 text-[10px] font-semibold">
                     +{doctor.focusAreas.length - 3}
                   </span>
                 )}
@@ -317,7 +317,7 @@ const DoctorCard = forwardRef<HTMLDivElement, DoctorCardProps>(function DoctorCa
             {doctor.languages && doctor.languages.length > 0 && (
               <div className="flex items-center gap-1.5 flex-wrap">
                 <Languages className="w-3 h-3 text-slate-300 shrink-0" />
-                <span className="text-[10px] text-slate-400 font-medium">
+                <span className="text-[10px] text-slate-500 font-medium">
                   {doctor.languages.join(" · ")}
                 </span>
               </div>
@@ -369,10 +369,10 @@ const DoctorCard = forwardRef<HTMLDivElement, DoctorCardProps>(function DoctorCa
               )}
 
               <div className="text-right shrink-0">
-                <span className="block text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-0.5">Fee</span>
+                <span className="block text-[9px] font-bold text-slate-500 uppercase tracking-widest leading-none mb-0.5">Fee</span>
                 {doctor.discountedFee !== undefined && doctor.fee !== undefined ? (
                   <span className="inline-flex items-baseline gap-1.5 flex-wrap justify-end">
-                    <span className="text-[11px] font-semibold text-slate-400 line-through">₹{doctor.fee}</span>
+                    <span className="text-[11px] font-semibold text-slate-500 line-through">₹{doctor.fee}</span>
                     {doctor.discountPercent !== undefined && (
                       <span className="text-[10px] font-extrabold text-rose-500 bg-rose-50 px-1 rounded-sm">
                         (-{doctor.discountPercent}%)
@@ -383,7 +383,7 @@ const DoctorCard = forwardRef<HTMLDivElement, DoctorCardProps>(function DoctorCa
                 ) : doctor.fee !== undefined ? (
                   <span className="font-display text-base font-bold text-slate-900">₹{doctor.fee}</span>
                 ) : (
-                  <span className="text-xs text-slate-400 font-medium">—</span>
+                  <span className="text-xs text-slate-500 font-medium">—</span>
                 )}
               </div>
             </div>

@@ -8,6 +8,12 @@ import { SITE_URL } from "@/lib/site";
 import { robotsWhenEmpty } from "@/lib/seo/indexing";
 import { descriptions, doctorLabel, doctorLabelPlural, titles } from "@/lib/seo/titles";
 import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
+import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
+import { getPublishedArticles } from "@/lib/health-wiki/server";
+import { articleForListing } from "@/lib/health-wiki/conditionSpecialty";
+import { buildSpecialtyAreaFaq } from "@/lib/seo/conditionCityFaq";
+import { doctorFaqSchema, type FaqItem } from "@/lib/seo/doctorFaq";
+import { jsonLdString } from "@/lib/health-wiki/seo";
 
 export const revalidate = 3600;
 
@@ -52,28 +58,23 @@ export default async function SpecialtyPage({ params }: PageProps) {
   const { doctors } = await getAllDoctors();
   const initialDoctors = filterDoctorsByLocation(doctors, { specialtyId: specialty.id });
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": `What does a ${specialty.name} do?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `A ${specialty.name} specializes in ${specialty.blurb.toLowerCase()}. They diagnose, treat, and help manage conditions related to this field.`
-        }
-      },
-      {
-        "@type": "Question",
-        "name": `How do I book an appointment with a ${specialty.name}?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `You can book an appointment instantly through NexEagle. Simply select your location, compare top ${plural}, and choose a time slot that works for you.`
-        }
-      }
-    ]
-  };
+  // What the speciality is (from its description), then answers from the doctors listed for it.
+  const faqs: FaqItem[] = [
+    {
+      q: `What does a ${specialty.name} do?`,
+      a: `A ${specialty.name} specializes in ${specialty.blurb.toLowerCase()}. They diagnose, treat, and help manage conditions related to this field.`,
+    },
+    ...buildSpecialtyAreaFaq({ specialty: specialty.name, plural, where: "India", doctors: initialDoctors }),
+  ];
+
+
+  // A Health Wiki article for this speciality, when one is published. A read failure just means no link.
+  let article: { href: string; title: string } | null = null;
+  try {
+    article = articleForListing({ articles: await getPublishedArticles(), specialtyIds: [specialty.id], knownSpecialtyIds: specialties.map((s) => s.id) });
+  } catch {
+    article = null;
+  }
 
   const breadcrumbItems = [
     { label: "Home", href: "/" },
@@ -90,10 +91,9 @@ export default async function SpecialtyPage({ params }: PageProps) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
+      {faqs.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -103,6 +103,7 @@ export default async function SpecialtyPage({ params }: PageProps) {
         pageHeading={`Top ${plural} near you`}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
+        guide={<ConditionFaqSection title={`Common questions about ${plural}`} faqs={faqs} article={article} />}
       />
     </>
   );

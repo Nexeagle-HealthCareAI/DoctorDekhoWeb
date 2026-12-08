@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CITIES } from "@/data/patient";
+import { CITIES, specialties } from "@/data/patient";
 import HomeClient from "@/app/home-client";
 import { getAllDoctors } from "@/lib/api/server";
 import { filterDoctorsByCondition, filterDoctorsByLocation } from "@/lib/filters/doctorLocation";
@@ -9,6 +9,12 @@ import { placeLabel } from "@/lib/seo/placeAliases";
 import { robotsWhenEmpty } from "@/lib/seo/indexing";
 import { descriptions, titles } from "@/lib/seo/titles";
 import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
+import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
+import { buildFocusAreaFaq, focusAreaDescription, focusAreaHeading, focusAreaTitleCity, resolveFocusArea } from "@/lib/seo/focusArea";
+import { doctorFaqSchema } from "@/lib/seo/doctorFaq";
+import { getPublishedArticles } from "@/lib/health-wiki/server";
+import { articleForListing } from "@/lib/health-wiki/conditionSpecialty";
+import { jsonLdString } from "@/lib/health-wiki/seo";
 
 export const revalidate = 3600;
 
@@ -48,11 +54,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!city) return { title: "Not Found" };
   const cityLabel = placeLabel(city.name);
 
-  const conditionName = unslugify(params.condition);
   const { doctors } = await getAllDoctors();
+  const focus = resolveFocusArea(doctors, params.condition);
   const listed = filterDoctorsByLocation(filterDoctorsByCondition(doctors, params.condition), { city: city.name, state: city.state });
-  const title = titles.conditionCity(conditionName, cityLabel, city.state);
-  const description = descriptions.condition(conditionName, `${cityLabel}, ${city.state}`);
+  const title = focusAreaTitleCity(focus, cityLabel, city.state);
+  const description = focusAreaDescription(focus, `${cityLabel}, ${city.state}`);
 
   return {
     title,
@@ -68,39 +74,35 @@ export default async function ConditionCityPage({ params }: PageProps) {
   if (!city) notFound();
   const cityLabel = placeLabel(city.name);
 
-  const conditionName = unslugify(params.condition);
+  // The text search below keeps the address's own spelling (that is what the doctors' records say); every other
+  // word on the page uses the corrected name.
+  const searchText = unslugify(params.condition);
 
   // Server-fetched + pre-filtered so this page ships real doctor content in the
   // raw HTML — see src/lib/api/server.ts's getAllDoctors.
   const { doctors } = await getAllDoctors();
+  const focus = resolveFocusArea(doctors, params.condition);
+  const conditionName = focus.label;
   const conditionMatched = filterDoctorsByCondition(doctors, params.condition);
   const initialDoctors = filterDoctorsByLocation(conditionMatched, {
     city: city.name,
     state: city.state,
   });
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": `Which doctors treat ${conditionName} in ${cityLabel}?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `NexEagle lists the specialists for ${conditionName} in ${cityLabel}, ${city.state}. You can filter by patient reviews and experience to find the right doctor for you.`
-        }
-      },
-      {
-        "@type": "Question",
-        "name": `How quickly can I consult a doctor for ${conditionName} in ${cityLabel}?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `Many doctors in ${cityLabel} offer same-day appointments. You can view real-time availability and book your slot instantly on NexEagle.`
-        }
-      }
-    ]
-  };
+  const faqs = buildFocusAreaFaq(focus, `${cityLabel}, ${city.state}`, initialDoctors);
+
+  // A Health Wiki article written for this condition, when one is published. A read failure just means no link.
+  let article: { href: string; title: string } | null = null;
+  try {
+    article = articleForListing({
+      articles: await getPublishedArticles(),
+      specialtyIds: Array.from(new Set(initialDoctors.map((d) => d.specialtyId))),
+      knownSpecialtyIds: specialties.map((s) => s.id),
+      conditionSlug: params.condition,
+    });
+  } catch {
+    article = null;
+  }
 
   // No /conditions/{condition} index route exists (only .../{city} and .../{city}/{area} are
   // real pages) — so unlike the specialty breadcrumb, the condition segment here isn't a link,
@@ -115,26 +117,26 @@ export default async function ConditionCityPage({ params }: PageProps) {
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": SITE_URL },
-      { "@type": "ListItem", "position": 2, "name": city.name, "item": `${SITE_URL}/conditions/${params.condition}/${city.id}` },
+      { "@type": "ListItem", "position": 2, "name": `${conditionName} in ${cityLabel}`, "item": `${SITE_URL}/conditions/${params.condition}/${city.id}` },
     ],
   };
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
+      {faqs.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
       <HomeClient
-        initialQuery={conditionName}
+        initialQuery={searchText}
         initialCityId={city.id}
-        pageHeading={`Doctors for ${conditionName} in ${cityLabel}, ${city.state}`}
+        pageHeading={focusAreaHeading(focus, `${cityLabel}, ${city.state}`)}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
+        guide={<ConditionFaqSection title={`Common questions: ${focus.plural} in ${cityLabel}`} faqs={faqs} article={article} />}
       />
     </>
   );

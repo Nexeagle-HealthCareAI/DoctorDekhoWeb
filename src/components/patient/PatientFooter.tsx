@@ -8,7 +8,7 @@ import { Logo } from "@/components/Logo";
 import { useTranslation } from "@/lib/i18n/I18nContext";
 
 const LINK = "text-sm font-medium text-slate-500 hover:text-brand-teal transition-colors";
-const HEAD = "text-[11px] font-extrabold text-slate-400 uppercase tracking-wider mb-3";
+const HEAD = "text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-3";
 
 /**
  * Site footer on the wide page width (the same as the top bar): the brand at the left, the link columns lined up beside it, and the
@@ -49,12 +49,12 @@ export default function PatientFooter() {
             <ul className="space-y-2.5">
               <li>
                 <a href="tel:+918074906808" className={`${LINK} inline-flex items-center gap-2`}>
-                  <Phone className="w-4 h-4 text-slate-400" aria-hidden="true" /> Support: +91 80749 06808
+                  <Phone className="w-4 h-4 text-slate-500" aria-hidden="true" /> Support: +91 80749 06808
                 </a>
               </li>
               <li>
                 <a href="mailto:info@nexeagle.com" className={`${LINK} inline-flex items-center gap-2`}>
-                  <Mail className="w-4 h-4 text-slate-400" aria-hidden="true" /> info@nexeagle.com
+                  <Mail className="w-4 h-4 text-slate-500" aria-hidden="true" /> info@nexeagle.com
                 </a>
               </li>
               <li>
@@ -66,7 +66,7 @@ export default function PatientFooter() {
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs font-medium text-slate-400">
+        <div className="mt-10 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs font-medium text-slate-500">
           <span>© {new Date().getFullYear()} NexEagle. All rights reserved.</span>
           <span className="flex items-center gap-4">
             <Link href={`${BUSINESS_URL}/privacy`} className="hover:text-slate-900 transition-colors">{t("footer.privacy")}</Link>

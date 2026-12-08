@@ -50,7 +50,7 @@ export default function UnclaimedDoctorView({ doctor, partner, partnerHref }: { 
                 <p className="text-sm text-slate-600">{[doctor.specialty, doctor.qualifications].filter(Boolean).join(" · ")}</p>
                 {doctor.experienceYears ? <p className="text-sm text-slate-500">{doctor.experienceYears}+ years experience</p> : null}
                 {doctor.ownerVerified
-                  ? <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-brand-teal"><BadgeCheck className="w-3.5 h-3.5" /> Claimed by the clinic</span>
+                  ? <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-brand-teal-ink"><BadgeCheck className="w-3.5 h-3.5" /> Claimed by the clinic</span>
                   : <span className="mt-2 inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">Profile not yet claimed</span>}
               </div>
             </div>
@@ -76,13 +76,13 @@ export default function UnclaimedDoctorView({ doctor, partner, partnerHref }: { 
 
           {doctor.chambers.map((ch) => (
             <section key={ch.chamberId} className="rounded-[28px] border border-slate-100 bg-white shadow-sm p-5 space-y-3" aria-label={`Visit guide: ${ch.clinic.name}`}>
-              <span className="block text-[10px] font-bold text-brand-teal uppercase tracking-widest">Visit guide</span>
+              <span className="block text-[10px] font-bold text-brand-teal-ink uppercase tracking-widest">Visit guide</span>
               <h2 className="font-display text-lg font-bold text-slate-900">{ch.clinic.name}</h2>
-              <p className="flex gap-2 text-sm text-slate-700"><MapPin className="w-4 h-4 mt-0.5 text-slate-400 shrink-0" />{[ch.clinic.landmark, ch.clinic.address, ch.clinic.city].filter(Boolean).join(", ")}</p>
-              <p className="flex gap-2 text-sm text-slate-700"><Clock className="w-4 h-4 mt-0.5 text-slate-400 shrink-0" />
+              <p className="flex gap-2 text-sm text-slate-700"><MapPin className="w-4 h-4 mt-0.5 text-slate-500 shrink-0" />{[ch.clinic.landmark, ch.clinic.address, ch.clinic.city].filter(Boolean).join(", ")}</p>
+              <p className="flex gap-2 text-sm text-slate-700"><Clock className="w-4 h-4 mt-0.5 text-slate-500 shrink-0" />
                 <span>OPD {opdText(ch.days)}{ch.tokenStartTime ? ` · tokens from ${clock(ch.tokenStartTime)}` : ""}{ch.walkInMode === "call_first" ? " · call before going" : ""}</span>
               </p>
-              {ch.fee != null && <p className="flex gap-2 text-sm text-slate-700"><IndianRupee className="w-4 h-4 mt-0.5 text-slate-400 shrink-0" />₹{ch.fee} (may change){ch.freeFollowUpDays ? ` · free follow-up within ${ch.freeFollowUpDays} days` : ""}</p>}
+              {ch.fee != null && <p className="flex gap-2 text-sm text-slate-700"><IndianRupee className="w-4 h-4 mt-0.5 text-slate-500 shrink-0" />₹{ch.fee} (may change){ch.freeFollowUpDays ? ` · free follow-up within ${ch.freeFollowUpDays} days` : ""}</p>}
               <div className="flex gap-2 pt-1">
                 {ch.clinic.receptionPhone && (
                   <a href={`tel:${ch.clinic.receptionPhone}`} onClick={() => lead(doctor.id, ch.clinic.clinicId, "call")}
@@ -101,7 +101,7 @@ export default function UnclaimedDoctorView({ doctor, partner, partnerHref }: { 
             : <p className="rounded-[28px] border border-slate-100 bg-white p-5 text-sm text-slate-600">This clinic takes patients directly. Call the clinic or just go during OPD hours.</p>}
           {partner && partnerHref && (
             <section className="rounded-[28px] border border-teal-100 bg-teal-50/40 p-5 space-y-2" aria-label="Book now instead">
-              <span className="block text-[10px] font-bold text-brand-teal uppercase tracking-widest">Book instantly instead</span>
+              <span className="block text-[10px] font-bold text-brand-teal-ink uppercase tracking-widest">Book instantly instead</span>
               <p className="text-sm text-slate-700"><b>{partner.name}</b>, {partner.specialty} at {partner.hospitalName}, {partner.city}</p>
               <Link href={partnerHref} className="inline-flex h-10 items-center rounded-2xl bg-slate-900 px-4 text-sm font-bold text-white">Book Appointment</Link>
             </section>

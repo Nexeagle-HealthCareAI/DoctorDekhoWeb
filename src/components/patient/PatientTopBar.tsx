@@ -61,13 +61,13 @@ export default function PatientTopBar({
           <div className="flex items-center gap-1.5 sm:gap-5">
 
             {/* Provider CTA */}
-            <Link href={BUSINESS_URL} className="shrink-0">
+            <Link href={BUSINESS_URL} className="shrink-0" aria-label={t("topbar.forHospitals")}>
               <button className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand-teal hover:bg-teal-500 text-white text-sm font-bold transition-all duration-300 shadow-[0_4px_14px_0_rgba(20,184,166,0.3)] hover:shadow-[0_6px_20px_rgba(20,184,166,0.4)] hover:-translate-y-0.5">
                 <span>{t("topbar.forHospitals")}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-              <button className="sm:hidden inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-teal-50 text-brand-teal border border-teal-100 hover:bg-teal-100 transition-colors">
-                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <button aria-label={t("topbar.forHospitals")} className="sm:hidden inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-teal-50 text-brand-teal border border-teal-100 hover:bg-teal-100 transition-colors">
+                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
               </button>
             </Link>
 
