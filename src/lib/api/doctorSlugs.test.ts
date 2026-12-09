@@ -63,4 +63,42 @@ describe("canonicalSlugFor", () => {
   it("is the clean slug", async () => {
     expect(await canonicalSlugFor(state.doctors[0])).toBe("dr-md-taquedis-noori-urology-purnea");
   });
+
+  describe("an address from before the speciality was corrected", () => {
+    const SAURABH = "5b9d1c1e-0000-4000-8000-000000000001";
+    beforeEach(() => {
+      state.doctors = [
+        { id: SAURABH, name: "Dr Saurabh Kumar", specialty: "General Surgeon", city: "Kishanganj" } as Doctor,
+        doc("a2", "Dr. Other", "Kishanganj"),
+      ];
+    });
+
+    it("moves to the current address when only the words between name and town differ", async () => {
+      const r = await lookupDoctorSlug("dr-saurabh-kumar-general-physician-kishanganj");
+      expect(r).toMatchObject({ kind: "doctor", canonical: "dr-saurabh-kumar-general-surgeon-kishanganj" });
+      expect(r && r.kind === "doctor" && r.doctor.id).toBe(SAURABH);
+    });
+
+    it("does not move an address in another town", async () => {
+      expect(await lookupDoctorSlug("dr-saurabh-kumar-general-physician-purnea")).toBeNull();
+    });
+
+    it("does not move when two doctors fit equally", async () => {
+      state.doctors.push({ id: "b3", name: "Dr Saurabh Kumar", specialty: "Urology", city: "Kishanganj" } as Doctor);
+      expect(await lookupDoctorSlug("dr-saurabh-kumar-dermatology-kishanganj")).toBeNull();
+    });
+
+    it("prefers the doctor with the longer name", async () => {
+      state.doctors = [
+        { id: "c1", name: "Dr Anil", specialty: "Urology", city: "Purnea" } as Doctor,
+        { id: "c2", name: "Dr Anil Kapoor", specialty: "Urology", city: "Purnea" } as Doctor,
+      ];
+      const r = await lookupDoctorSlug("dr-anil-kapoor-neurology-purnea");
+      expect(r && r.kind === "doctor" && r.doctor.id).toBe("c2");
+    });
+
+    it("still finds nobody for a name that is not listed", async () => {
+      expect(await lookupDoctorSlug("dr-nobody-general-physician-kishanganj")).toBeNull();
+    });
+  });
 });

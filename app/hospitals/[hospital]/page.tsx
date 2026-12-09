@@ -4,7 +4,7 @@ import HomeClient from "@/app/home-client";
 import HospitalPageViewTracker from "@/components/patient/HospitalPageViewTracker";
 import { getAllDoctors } from "@/lib/api/server";
 import { filterDoctorsByHospital } from "@/lib/filters/doctorLocation";
-import type { Doctor } from "@/data/patient";
+import { cityId, type Doctor } from "@/data/patient";
 import { SITE_URL } from "@/lib/site";
 import { descriptions, titles } from "@/lib/seo/titles";
 import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
@@ -36,7 +36,8 @@ function unslugify(slug: string) {
  * unslugify() guess, which can't reconstruct acronyms/casing lost by slugification. */
 function resolveHospitalName(slug: string, doctors: Doctor[]): string {
   const match = doctors.find((d) => d.hospitalName && slugify(d.hospitalName) === slug);
-  return match?.hospitalName || unslugify(slug);
+  // Trimmed: a stray space typed into the name would otherwise show up as "Sparsh Hospital , Kishanganj".
+  return match?.hospitalName?.trim() || unslugify(slug);
 }
 
 export async function generateStaticParams() {
@@ -113,6 +114,11 @@ export default async function HospitalPage({ params }: PageProps) {
 
   const faqs = buildHospitalFaq({ name: hospitalName, doctors: initialDoctors });
 
+  const hospitalCity = locationSource?.city?.trim();
+  // Same words as the page title ("Doctors at Sparsh Hospital, Kishanganj").
+  const pageHeading = `Doctors at ${hospitalName}${hospitalCity ? `, ${hospitalCity}` : ""}`;
+  const hospitalCityId = hospitalCity && locationSource?.state ? cityId(hospitalCity, locationSource.state) : undefined;
+
   const breadcrumbItems = [
     { label: "Home", href: "/" },
     { label: "Hospitals", href: "/hospitals" },
@@ -148,6 +154,10 @@ export default async function HospitalPage({ params }: PageProps) {
           silently filter the correctly hospital-scoped initialDoctors back to zero. */}
       <HospitalPageViewTracker hospitalId={locationSource?.hospitalId} />
       <HomeClient
+        // The page is about one hospital: say so in the heading, and show that hospital's own town rather than
+        // whichever town the visitor's location resolves to (a Kishanganj hospital was headed "Purnea").
+        pageHeading={pageHeading}
+        initialCityId={hospitalCityId}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
         guide={<ConditionFaqSection title={`Common questions about ${hospitalName}`} faqs={faqs} />}
