@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MessageCircle, ThumbsUp, Send, UserCircle2, CheckCircle2 } from "lucide-react";
 import StarRating from "./StarRating";
-import { useDoctorReviews, useMarkReviewHelpful, useSubmitReview, useUpdateReviewComment } from "@/lib/api/hooks";
+import { useDoctorReviews, useMarkReviewHelpful, useSubmitReview, useUpdateReviewComment, type ReviewsResult } from "@/lib/api/hooks";
 import { getSavedRating, markRated } from "@/lib/ratingGuard";
 import { useTranslation } from "@/lib/i18n/I18nContext";
 import type { Locale } from "@/lib/i18n/types";
@@ -11,6 +11,8 @@ import type { Locale } from "@/lib/i18n/types";
 interface ReviewsSectionProps {
   doctorId: string;
   doctorName: string;
+  /** Reviews already fetched on the server; shown in the page HTML, then refreshed in the browser. */
+  initialReviews?: ReviewsResult;
 }
 
 // bn/hi don't have a widely-supported Intl locale distinction worth the risk here — Hinglish
@@ -20,6 +22,7 @@ const DATE_LOCALE: Record<Locale, string> = { en: "en-IN", hi: "hi-IN", bn: "bn-
 export default function ReviewsSection({
   doctorId,
   doctorName,
+  initialReviews,
 }: ReviewsSectionProps) {
   const { t, locale } = useTranslation();
 
@@ -35,7 +38,7 @@ export default function ReviewsSection({
     return new Date(iso).toLocaleDateString(DATE_LOCALE[locale], { day: "numeric", month: "short" });
   }
 
-  const { data } = useDoctorReviews(doctorId);
+  const { data } = useDoctorReviews(doctorId, initialReviews);
   const submitMutation = useSubmitReview(doctorId);
   const updateCommentMutation = useUpdateReviewComment(doctorId);
   const helpfulMutation = useMarkReviewHelpful(doctorId);

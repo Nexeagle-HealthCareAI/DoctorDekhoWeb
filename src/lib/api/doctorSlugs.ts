@@ -39,5 +39,19 @@ export async function lookupDoctorSlug(rawSlug: string): Promise<DoctorSlugLooku
   const sameWords = doctors.filter((d) => doctorSlug(d, d.city) === slug);
   if (sameWords.length > 1) return { kind: "ambiguous", doctors: sameWords.map((doctor) => ({ doctor, slug: slugs.get(doctor.id)! })) };
   if (sameWords.length === 1) return { kind: "doctor", doctor: sameWords[0], canonical: slugs.get(sameWords[0].id)! };
+
+  // An address from before the doctor's speciality (or the way it is worded) was corrected: the name and the town
+  // are still the doctor's, only the words between them differ. Move it to the current address, so links and
+  // search rankings carry over instead of ending in "not found". Only when exactly one doctor fits.
+  const moved = doctors.filter((d) => {
+    const words = doctorSlug({ name: d.name, specialty: "" }, d.city);
+    const name = doctorSlug({ name: d.name, specialty: "" });
+    const town = words.slice(name.length).replace(/^-/, "");
+    return name !== "" && slug.startsWith(`${name}-`) && town !== "" && slug.endsWith(`-${town}`);
+  });
+  // "Dr Anil" and "Dr Anil Kapoor" both start "dr-anil-": the doctor with the longer name is the better fit.
+  const longest = Math.max(0, ...moved.map((d) => doctorSlug({ name: d.name, specialty: "" }).length));
+  const best = moved.filter((d) => doctorSlug({ name: d.name, specialty: "" }).length === longest);
+  if (best.length === 1) return { kind: "doctor", doctor: best[0], canonical: slugs.get(best[0].id)! };
   return null;
 }
