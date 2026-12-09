@@ -22,6 +22,7 @@ import PatientTopBar from "@/components/patient/PatientTopBar";
 import PatientFooter from "@/components/patient/PatientFooter";
 import BookingPanel from "@/components/patient/BookingPanel";
 import ReviewsSection from "@/components/patient/ReviewsSection";
+import type { ReviewsResult } from "@/lib/api/hooks";
 import DoctorCard from "@/components/patient/DoctorCard";
 import DoctorFaqSection from "@/components/patient/DoctorFaqSection";
 import type { FaqItem } from "@/lib/seo/doctorFaq";
@@ -45,9 +46,11 @@ interface DoctorDetailClientProps {
    * bot's DRBOOK trigger) -- null when the backend QR endpoint is unreachable/unconfigured,
    * in which case the card below is simply omitted rather than showing a broken image. */
   whatsAppQrCodeDataUrl?: string | null;
+  /** The reviews the server already fetched for this doctor, so the page's own HTML shows them (and agrees with its AggregateRating markup). */
+  initialReviews?: ReviewsResult;
 }
 
-export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, canonicalSlug, locationLine, whatsAppQrCodeDataUrl }: DoctorDetailClientProps) {
+export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, canonicalSlug, locationLine, whatsAppQrCodeDataUrl, initialReviews }: DoctorDetailClientProps) {
   const { t } = useTranslation();
   const { openNavigation } = useNavigation();
 
@@ -295,6 +298,7 @@ export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, 
                 <ReviewsSection
                   doctorId={doctor.id}
                   doctorName={doctor.name}
+                  initialReviews={initialReviews}
                 />
               </div>
             </div>

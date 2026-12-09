@@ -262,10 +262,12 @@ export interface ReviewsResult {
   notConfigured: boolean;
 }
 
-export function useDoctorReviews(doctorId: string | undefined) {
+export function useDoctorReviews(doctorId: string | undefined, initialData?: ReviewsResult) {
   return useQuery<ReviewsResult>({
     queryKey: ["public", "reviews", doctorId],
     enabled: Boolean(doctorId),
+    // Server-fetched reviews fill the page HTML; updatedAt 0 marks them stale, so the browser still refreshes them at once.
+    ...(initialData ? { initialData, initialDataUpdatedAt: 0 } : {}),
     queryFn: async () => {
       const json = await getJson(`/api/public/doctors/${doctorId}/reviews`);
       if (json?.notConfigured) return { reviews: [], averageRating: 0, reviewCount: 0, notConfigured: true };
