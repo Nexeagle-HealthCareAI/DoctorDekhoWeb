@@ -44,6 +44,16 @@ export function articleDescription(a: Pick<HealthArticle, "description" | "conte
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:.\-–—]+$/, "")}…`;
 }
 
+/** One reference line as a cited work: the words, and the first web address when the line has one. */
+function citation(line: string) {
+  const link = line.match(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/);
+  if (link) return { "@type": "CreativeWork", name: link[1], url: link[2] };
+  const bare = line.match(/https?:\/\/[^\s<>"]+/);
+  return bare
+    ? { "@type": "CreativeWork", name: line.replace(bare[0], "").replace(/[\s,;:.\-–—]+$/, "").trim() || bare[0], url: bare[0] }
+    : { "@type": "CreativeWork", name: line };
+}
+
 /**
  * JSON-LD for an article page.
  * A MEDICAL article is a MedicalWebPage and names its reviewer. A SECTOR_UPDATE is a plain
@@ -58,6 +68,7 @@ export function buildArticleJsonLd(a: HealthArticle) {
     dateModified: a.updatedAt,
     mainEntityOfPage: `${SITE_URL}${articlePath(a.slug)}`,
     ...(a.coverImageUrl ? { image: absolute(a.coverImageUrl) } : {}),
+    ...(a.references.length ? { citation: a.references.map(citation) } : {}),
     ...(a.author ? { author: person(a.author, a.type === "MEDICAL" && a.author.kind !== "WRITER" && a.author.kind !== "HEALTH_WORKER" && a.author.kind !== "STAFF") } : {}),
   };
 

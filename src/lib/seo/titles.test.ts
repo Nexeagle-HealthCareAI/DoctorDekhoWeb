@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AREAS_BY_CITY, CITIES, specialties } from "@/data/patient";
-import { DESCRIPTION_MAX, TITLE_BRAND, TITLE_MAX, descriptions, doctorLabel, doctorLabelPlural, fitDescription, fitTitle, titles } from "./titles";
+import { DESCRIPTION_MAX, TITLE_BRAND, TITLE_MAX, clipAtWord, descriptions, doctorLabel, doctorLabelPlural, fitDescription, fitTitle, titles } from "./titles";
 
 describe("fitTitle / fitDescription", () => {
   it("uses the fullest wording that fits, with the brand the layout adds", () => {
@@ -66,5 +66,15 @@ describe("doctor labels", () => {
   });
   it("never produces 'Cardiologys'", () => {
     expect(titles.specialtyCity(doctorLabel("cardiology", "Cardiology"), "Purnea", "Bihar")).toBe("Cardiologists in Purnea | Book Appointment");
+  });
+});
+
+describe("clipAtWord", () => {
+  it("leaves text that fits, and cuts longer text at a word with an ellipsis within the limit", () => {
+    expect(clipAtWord("short text", 40)).toBe("short text");
+    const out = clipAtWord("Ultrasound findings that are common in India and what to do next", 30);
+    expect(out.length).toBeLessThanOrEqual(30);
+    expect(out.endsWith("…")).toBe(true);
+    expect(out).not.toMatch(/\s…$/);
   });
 });

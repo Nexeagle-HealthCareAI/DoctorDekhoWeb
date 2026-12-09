@@ -132,7 +132,7 @@ const organizationSchema = {
     name: "NexEagle",
     url: BUSINESS_URL,
   },
-  sameAs: ["https://linkedin.com/company/nexeagle"],
+  sameAs: ["https://linkedin.com/company/nexeagle", BUSINESS_URL],
   contactPoint: {
     "@type": "ContactPoint",
     telephone: "+91-8074906808",

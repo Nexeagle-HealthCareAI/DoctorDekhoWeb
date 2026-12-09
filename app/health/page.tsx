@@ -9,6 +9,7 @@ import PatientFooter from "@/components/patient/PatientFooter";
 import ArticleCard from "@/components/health-wiki/ArticleCard";
 import JoinCallout from "@/components/health-wiki/JoinCallout";
 import TypeFilter, { type TypeFilterValue } from "@/components/health-wiki/TypeFilter";
+import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
 
 // The root layout's title template appends "| Doctor Dekho"; do not repeat the brand here.
 export const metadata: Metadata = {
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
     "Medically reviewed health guides written with verified doctors, plus updates on what is happening in the health sector, on Doctor Dekho.",
   // Filtered views share the main page's address for search engines.
   alternates: { canonical: "/health" },
-  openGraph: { title: "Health Wiki", description: "Medically reviewed health guides and health-sector updates.", url: "/health", type: "website" },
+  openGraph: { title: "Health Wiki", description: "Medically reviewed health guides and health-sector updates.", url: "/health", type: "website", images: DEFAULT_OG_IMAGES },
 };
 
 export const revalidate = 300;
