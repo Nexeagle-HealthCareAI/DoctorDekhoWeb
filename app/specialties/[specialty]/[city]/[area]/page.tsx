@@ -13,6 +13,7 @@ import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
 import { buildSpecialtyAreaFaq } from "@/lib/seo/conditionCityFaq";
 import { doctorFaqSchema } from "@/lib/seo/doctorFaq";
 import { jsonLdString } from "@/lib/health-wiki/seo";
+import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
 
 export const revalidate = 3600;
 
@@ -59,7 +60,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: `/specialties/${params.specialty}/${params.city}/${params.area}` },
-    openGraph: { title, description, url: `/specialties/${params.specialty}/${params.city}/${params.area}` },
+    openGraph: { title, description, url: `/specialties/${params.specialty}/${params.city}/${params.area}`, images: DEFAULT_OG_IMAGES },
     ...robotsWhenEmpty(listed.length),
   };
 }

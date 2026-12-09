@@ -21,6 +21,7 @@ import { jsonLdString } from "@/lib/health-wiki/seo";
 import MoreDoctorsNearby from "@/components/patient/unclaimed/MoreDoctorsNearby";
 import { getUnclaimedDoctors, type UnclaimedDoctor } from "@/lib/api/unclaimed";
 import { specialtyIdForCategory } from "@/lib/api/mappers";
+import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
 
 /** Published unclaimed doctors of this specialty sitting in this town. */
 async function unclaimedHere(specialtyId: string, city: string): Promise<UnclaimedDoctor[]> {
@@ -65,7 +66,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description,
     keywords: specialtyCityKeywords(label, specialty.name, city.name),
     alternates: { canonical: `/specialties/${params.specialty}/${params.city}` },
-    openGraph: { title, description, url: `/specialties/${params.specialty}/${params.city}` },
+    openGraph: { title, description, url: `/specialties/${params.specialty}/${params.city}`, images: DEFAULT_OG_IMAGES },
     // A page with only unclaimed doctors still has doctors on it, so it can be found in search.
     ...robotsWhenEmpty(listed.length + (await unclaimedHere(specialty.id, city.name)).length),
   };
