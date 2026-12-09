@@ -13,6 +13,7 @@ import { buildHospitalFaq } from "@/lib/seo/hospitalFaq";
 import { hospitalMapUrl } from "@/lib/seo/doctorEntity";
 import { doctorFaqSchema } from "@/lib/seo/doctorFaq";
 import { jsonLdString } from "@/lib/health-wiki/seo";
+import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
 
 export const revalidate = 3600;
 
@@ -65,7 +66,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: `/hospitals/${params.hospital}` },
-    openGraph: { title, description, url: `/hospitals/${params.hospital}` },
+    openGraph: { title, description, url: `/hospitals/${params.hospital}`, images: DEFAULT_OG_IMAGES },
   };
 }
 

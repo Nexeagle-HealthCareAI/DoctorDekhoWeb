@@ -15,6 +15,7 @@ import { jsonLdString } from "@/lib/health-wiki/seo";
 import { hospitalEntityFields, hospitalMapUrl, physicianEntityFields } from "@/lib/seo/doctorEntity";
 import type { DoctorsResponseDto, ReviewsResponseDto } from "@/lib/api/types";
 import type { ReviewsResult } from "@/lib/api/hooks";
+import { fitDescription } from "@/lib/seo/titles";
 import {
   doctors as mockDoctors,
   isLegacyDoctorSlug,
@@ -117,14 +118,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // top of "Doctor Dekho" here, pushing longer name/specialty combinations well past 60-70
   // chars and into Google's truncation range. Brand is included directly instead.
   const title = `${doctor.name} — ${doctor.specialty}${place ? ` in ${doctor.city}` : ""} | Doctor Dekho`;
-  const description = [
-    `Book an appointment with ${doctor.name}`,
-    doctor.qualifications ? ` (${doctor.qualifications})` : "",
-    `, ${doctor.specialty}`,
-    doctor.experienceYears ? ` — ${doctor.experienceYears}+ years experience` : "",
-    descPlace ? ` at ${descPlace}` : "",
-    ". Verify by OTP. No login required.",
-  ].filter(Boolean).join("");
+  // Fullest wording first; the first that fits a search result's ~155 characters is used.
+  const descLead = (tail: string) =>
+    [
+      `Book an appointment with ${doctor.name}`,
+      doctor.qualifications ? ` (${doctor.qualifications})` : "",
+      `, ${doctor.specialty}`,
+      doctor.experienceYears ? ` — ${doctor.experienceYears}+ years experience` : "",
+      descPlace ? ` at ${descPlace}` : "",
+      tail,
+    ].filter(Boolean).join("");
+  const description = fitDescription([
+    descLead(". Verify by OTP. No login required."),
+    descLead(". No login required."),
+    descLead("."),
+    `Book ${doctor.name}, ${doctor.specialty}${doctor.city ? ` in ${doctor.city}` : ""}.`,
+  ]);
   const canonicalSlug = found.canonical;
   // Omit &rating entirely when there's no rating yet, rather than appending an empty value
   // (`&rating=`) — a dangling empty query param served no purpose and just left every unrated
