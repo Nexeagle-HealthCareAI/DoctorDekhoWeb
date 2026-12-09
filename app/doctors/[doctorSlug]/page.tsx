@@ -14,6 +14,7 @@ import { buildDoctorFaq, doctorFaqSchema, doctorWebPageSchema } from "@/lib/seo/
 import { jsonLdString } from "@/lib/health-wiki/seo";
 import { hospitalEntityFields, hospitalMapUrl, physicianEntityFields } from "@/lib/seo/doctorEntity";
 import type { DoctorsResponseDto, ReviewsResponseDto } from "@/lib/api/types";
+import type { ReviewsResult } from "@/lib/api/hooks";
 import {
   doctors as mockDoctors,
   isLegacyDoctorSlug,
@@ -30,14 +31,20 @@ import {
 // AggregateRating JSON-LD match what a visitor (and a search-result rich snippet) actually
 // sees on this page, instead of a possibly-stale aggregate number — see NEX-10's original
 // review-count gate, which this replaces the source for.
-async function getLiveReviewSummary(doctorId: string): Promise<{ rating: number; reviewCount: number } | null> {
+async function getLiveReviews(doctorId: string): Promise<{ rating: number; reviewCount: number; initial: ReviewsResult } | null> {
   try {
     const r = await easyhmsFetch<ReviewsResponseDto>(`/public/doctors/${encodeURIComponent(doctorId)}/reviews`);
     if (r.notConfigured || !r.data) return null;
     // reviews.length (not the DTO's own reviewCount field) — matches exactly what
     // ReviewsSection.tsx renders as "(N)" via the same endpoint, so JSON-LD and visible
     // content can never disagree.
-    return { rating: r.data.averageRating ?? 0, reviewCount: r.data.reviews?.length ?? 0 };
+    const reviews = r.data.reviews ?? [];
+    // The same answer, in the shape ReviewsSection's own query returns, so the server HTML can show it too.
+    return {
+      rating: r.data.averageRating ?? 0,
+      reviewCount: reviews.length,
+      initial: { reviews, averageRating: r.data.averageRating ?? 0, reviewCount: r.data.reviewCount ?? 0, notConfigured: false },
+    };
   } catch {
     return null;
   }
@@ -240,7 +247,7 @@ export default async function DoctorDetailPage({ params }: PageProps) {
 
   const similarDoctors = await getSimilarDoctors(doctor);
   const whatsAppQrCodeDataUrl = await getDoctorQrCodeDataUrl(doctor.id);
-  const liveReviews = await getLiveReviewSummary(doctor.id);
+  const liveReviews = await getLiveReviews(doctor.id);
 
   const locationLine =
     [doctor.hospitalName, doctor.city].filter(Boolean).join(", ") || doctor.clinic;
@@ -375,6 +382,7 @@ export default async function DoctorDetailPage({ params }: PageProps) {
         canonicalSlug={canonicalSlug}
         locationLine={locationLine}
         whatsAppQrCodeDataUrl={whatsAppQrCodeDataUrl}
+        initialReviews={liveReviews?.initial}
       />
     </>
   );
