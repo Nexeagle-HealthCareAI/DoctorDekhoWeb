@@ -143,3 +143,37 @@ export const descriptions = {
     ]);
   },
 };
+
+/**
+ * A doctor page's description: the fullest wording that fits a search result. A long hospital name is the first thing
+ * to go (the town stays), so qualifications and experience are kept; the bare name and speciality come last.
+ */
+export function doctorDescription(d: {
+  name: string;
+  qualifications?: string | null;
+  specialty: string;
+  experienceYears?: number | null;
+  /** "Hospital, Town (Alias)", or just the town when there is no hospital. */
+  place: string;
+  /** The town alone, "Purnea (Purnia)"; used when the hospital name does not fit. */
+  town: string;
+  city?: string | null;
+}): string {
+  const lead = (where: string, tail: string) =>
+    [
+      `Book an appointment with ${d.name}`,
+      d.qualifications ? ` (${d.qualifications})` : "",
+      `, ${d.specialty}`,
+      d.experienceYears ? ` — ${d.experienceYears}+ years experience` : "",
+      where ? ` at ${where}` : "",
+      tail,
+    ].join("");
+  return fitDescription([
+    lead(d.place, ". Verify by OTP. No login required."),
+    lead(d.place, ". No login required."),
+    lead(d.place, "."),
+    ...(d.town && d.town !== d.place ? [lead(d.town, ". No login required."), lead(d.town, ".")] : []),
+    lead("", "."),
+    `Book ${d.name}, ${d.specialty}${d.city ? ` in ${d.city}` : ""}.`,
+  ]);
+}
