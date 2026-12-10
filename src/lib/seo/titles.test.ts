@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AREAS_BY_CITY, CITIES, specialties } from "@/data/patient";
-import { DESCRIPTION_MAX, TITLE_BRAND, TITLE_MAX, clipAtWord, descriptions, doctorLabel, doctorLabelPlural, fitDescription, fitTitle, titles } from "./titles";
+import { DESCRIPTION_MAX, TITLE_BRAND, TITLE_MAX, clipAtWord, descriptions, doctorDescription, doctorLabel, doctorLabelPlural, fitDescription, fitTitle, titles } from "./titles";
 
 describe("fitTitle / fitDescription", () => {
   it("uses the fullest wording that fits, with the brand the layout adds", () => {
@@ -76,5 +76,22 @@ describe("clipAtWord", () => {
     expect(out.length).toBeLessThanOrEqual(30);
     expect(out.endsWith("…")).toBe(true);
     expect(out).not.toMatch(/\s…$/);
+  });
+});
+
+describe("doctorDescription", () => {
+  const base = { name: "Dr Aziz Ahmed", qualifications: "MBBS, MD", specialty: "Anesthesiology", experienceYears: 10, city: "Purnea", town: "Purnea (Purnia)" };
+  it("keeps the full wording when it fits", () => {
+    const d = doctorDescription({ ...base, name: "Dr Ali", qualifications: "MBBS", place: "City Hospital, Purnea" });
+    expect(d).toContain("Verify by OTP");
+    expect(d.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
+  });
+  it("drops a long hospital name before it drops qualifications and experience", () => {
+    const d = doctorDescription({ ...base, place: "Bengaluru General Super Speciality Hospital and Research Centre (QA Dev Seed), Purnea (Purnia)" });
+    expect(d.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
+    expect(d).toContain("(MBBS, MD)");
+    expect(d).toContain("10+ years experience");
+    expect(d).toContain("Purnea (Purnia)");
+    expect(d).not.toContain("Bengaluru General");
   });
 });

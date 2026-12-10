@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   // the Play Store. The NexEagle relationship is stated in the description below instead.
   title: { absolute: "Doctor Dekho – Book Doctors in Purnea (Purnia) & Kishanganj" },
   description:
-    "Find and book verified doctors in Purnea (Purnia) & Kishanganj on Doctor Dekho by NexEagle. Compare experience and specialities, then book online in a minute.",
+    "Find and book verified doctors in Purnea (Purnia) & Kishanganj on Doctor Dekho by NexEagle. Compare experience and specialities, book online in a minute.",
   keywords: [
     "find doctor near me",
     "book doctor appointment online",
