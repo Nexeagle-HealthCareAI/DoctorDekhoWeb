@@ -18,6 +18,8 @@ import { Disclosure, ReferencesList, SectorNotice } from "@/components/health-wi
 import ArticleReactions from "@/components/health-wiki/ArticleReactions";
 import RelatedArticles from "@/components/health-wiki/RelatedArticles";
 import TypeBadge from "@/components/health-wiki/TypeBadge";
+import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
+import { clipAtWord, DESCRIPTION_MAX, TITLE_BRAND, TITLE_MAX } from "@/lib/seo/titles";
 
 interface PageProps {
   params: { condition: string };
@@ -42,19 +44,26 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!article) return { title: "Not Found", robots: { index: false } };
 
   const url = articlePath(article.slug);
+  // A search result shows about 60 characters of title (the layout adds " | Doctor Dekho") and 155 of description;
+  // the page's own headline stays in full.
+  const room = TITLE_MAX - TITLE_BRAND.length;
+  const withLabel = `${article.title} | Health Wiki`;
+  const metaTitle = withLabel.length <= room ? withLabel : clipAtWord(article.title, room);
+  const metaDescription = clipAtWord(articleDescription(article), DESCRIPTION_MAX);
   return {
-    // The root layout's title template already appends "| Doctor Dekho".
-    title: `${article.title} | Health Wiki`,
-    description: articleDescription(article),
+    title: metaTitle,
+    description: metaDescription,
     alternates: { canonical: url },
     openGraph: {
       title: article.title,
-      description: articleDescription(article),
+      description: metaDescription,
       url,
       type: "article",
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt,
-      ...(article.coverImageUrl ? { images: [{ url: article.coverImageUrl, alt: article.coverImageAlt || article.title }] } : {}),
+      images: article.coverImageUrl
+        ? [{ url: article.coverImageUrl, alt: article.coverImageAlt || article.title }]
+        : DEFAULT_OG_IMAGES,
     },
     twitter: { card: article.coverImageUrl ? "summary_large_image" : "summary" },
   };

@@ -126,7 +126,14 @@ export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, 
                       <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2 flex-wrap">
                         {doctor.name}
                         {doctor.verified && (
-                          <BadgeCheck className="w-5 h-5 text-brand-teal-ink shrink-0" />
+                          <Link
+                            href="/about"
+                            title="Registration checked by Doctor Dekho. See how we verify doctors."
+                            aria-label="Registration verified by Doctor Dekho. How we verify doctors"
+                            className="inline-flex"
+                          >
+                            <BadgeCheck className="w-5 h-5 text-brand-teal-ink shrink-0" aria-hidden="true" />
+                          </Link>
                         )}
                       </h1>
                       <ShareButton

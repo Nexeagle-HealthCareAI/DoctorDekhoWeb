@@ -13,6 +13,7 @@ import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
 import { buildFocusAreaFaq, focusAreaDescription, focusAreaHeading, focusAreaTitleArea, resolveFocusArea } from "@/lib/seo/focusArea";
 import { doctorFaqSchema } from "@/lib/seo/doctorFaq";
 import { jsonLdString } from "@/lib/health-wiki/seo";
+import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
 
 export const revalidate = 3600;
 
@@ -71,7 +72,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: `/conditions/${params.condition}/${params.city}/${params.area}` },
-    openGraph: { title, description, url: `/conditions/${params.condition}/${params.city}/${params.area}` },
+    openGraph: { title, description, url: `/conditions/${params.condition}/${params.city}/${params.area}`, images: DEFAULT_OG_IMAGES },
     ...robotsWhenEmpty(listed.length),
   };
 }

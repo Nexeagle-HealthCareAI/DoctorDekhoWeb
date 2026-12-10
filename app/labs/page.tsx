@@ -4,6 +4,7 @@ import PatientFooter from "@/components/patient/PatientFooter";
 import PatientBottomNav from "@/components/patient/PatientBottomNav";
 import LabDirectory from "@/components/labs/LabDirectory";
 import { getAllLabs } from "@/lib/api/server";
+import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
 
 export const revalidate = 3600;
 
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
     description: "Find diagnostic and pathology labs near you across every NexEagle-powered hospital.",
     url: "/labs",
     type: "website",
+    images: DEFAULT_OG_IMAGES,
   },
 };
 

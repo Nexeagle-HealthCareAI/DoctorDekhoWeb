@@ -15,6 +15,21 @@ describe("buildArticleJsonLd", () => {
     expect(ld.about.name).toBe("heart disease");
   });
 
+  it("lists the article's references as citations, with the web address when a line has one", () => {
+    const ld: any = buildArticleJsonLd(
+      article({ references: "[WHO factsheet](https://www.who.int/x)\nICMR guidance https://icmr.gov.in/y\nA textbook chapter" }),
+    );
+    expect(ld.citation).toEqual([
+      { "@type": "CreativeWork", name: "WHO factsheet", url: "https://www.who.int/x" },
+      { "@type": "CreativeWork", name: "ICMR guidance", url: "https://icmr.gov.in/y" },
+      { "@type": "CreativeWork", name: "A textbook chapter" },
+    ]);
+  });
+
+  it("has no citation when the article lists no references", () => {
+    expect((buildArticleJsonLd(article()) as any).citation).toBeUndefined();
+  });
+
   it("omits reviewedBy when there is no verified reviewer", () => {
     const ld: any = buildArticleJsonLd(article({ reviewer: { ...reviewer, isRegistrationVerified: false } }));
     expect(ld.reviewedBy).toBeUndefined();

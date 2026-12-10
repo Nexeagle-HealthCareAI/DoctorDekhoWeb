@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import LabDetailClient from "@/components/labs/LabDetailClient";
 import { getLabById, getAllLabs } from "@/lib/api/server";
 import { labSlug, parseLabIdFromSlug, type Lab } from "@/data/labs";
+import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
 
 interface PageProps {
   params: { labSlug: string };
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: `/labs/${canonicalSlug}` },
-    openGraph: { title, description, url: `/labs/${canonicalSlug}`, type: "website" },
+    openGraph: { title, description, url: `/labs/${canonicalSlug}`, type: "website", images: DEFAULT_OG_IMAGES },
   };
 }
 

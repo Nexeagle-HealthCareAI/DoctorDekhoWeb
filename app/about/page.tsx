@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ChevronRight, ShieldCheck, Phone, Mail, BadgeCheck } from "lucide-react";
 import PatientTopBar from "@/components/patient/PatientTopBar";
 import PatientFooter from "@/components/patient/PatientFooter";
+import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
 
 // New route — the audit found no About/verification-policy page anywhere on the site, which
 // hurts both E-E-A-T (Google's trust signal for YMYL/health content) and GEO (AI engines have
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
   description:
     "Who runs Doctor Dekho, and how every doctor profile is verified before it goes live — registration checks, degree verification and our escalation process.",
   alternates: { canonical: "/about" },
-  openGraph: { title: "About Us", description: "Who we are and how we verify doctors.", url: "/about", type: "website" },
+  openGraph: { title: "About Us", description: "Who we are and how we verify doctors.", url: "/about", type: "website", images: DEFAULT_OG_IMAGES },
 };
 
 export default function AboutPage() {

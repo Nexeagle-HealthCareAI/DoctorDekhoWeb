@@ -15,6 +15,7 @@ import { doctorFaqSchema } from "@/lib/seo/doctorFaq";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
 import { articleForListing } from "@/lib/health-wiki/conditionSpecialty";
 import { jsonLdString } from "@/lib/health-wiki/seo";
+import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
 
 export const revalidate = 3600;
 
@@ -64,7 +65,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: `/conditions/${params.condition}/${params.city}` },
-    openGraph: { title, description, url: `/conditions/${params.condition}/${params.city}` },
+    openGraph: { title, description, url: `/conditions/${params.condition}/${params.city}`, images: DEFAULT_OG_IMAGES },
     ...robotsWhenEmpty(listed.length),
   };
 }
