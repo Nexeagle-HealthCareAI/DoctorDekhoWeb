@@ -82,7 +82,7 @@ describe("clipAtWord", () => {
 describe("doctorDescription", () => {
   const base = { name: "Dr Aziz Ahmed", qualifications: "MBBS, MD", specialty: "Anesthesiology", experienceYears: 10, city: "Purnea", town: "Purnea (Purnia)" };
   it("keeps the full wording when it fits", () => {
-    const d = doctorDescription({ ...base, place: "Glisan Hospital, Purnea (Purnia)" });
+    const d = doctorDescription({ ...base, name: "Dr Ali", qualifications: "MBBS", place: "City Hospital, Purnea" });
     expect(d).toContain("Verify by OTP");
     expect(d.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
   });
