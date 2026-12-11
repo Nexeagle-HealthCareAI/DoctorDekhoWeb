@@ -65,7 +65,7 @@ export default async function SpecialtyPage({ params }: PageProps) {
       q: `What does a ${specialty.name} do?`,
       a: `A ${specialty.name} specializes in ${specialty.blurb.toLowerCase()}. They diagnose, treat, and help manage conditions related to this field.`,
     },
-    ...buildSpecialtyAreaFaq({ specialty: specialty.name, plural, where: "India", doctors: initialDoctors }),
+    ...buildSpecialtyAreaFaq({ specialty: doctorLabel(specialty.id, specialty.name), plural, where: "India", doctors: initialDoctors }),
   ];
 
 
