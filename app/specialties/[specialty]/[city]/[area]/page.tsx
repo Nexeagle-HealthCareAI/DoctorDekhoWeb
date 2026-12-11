@@ -84,7 +84,7 @@ export default async function SpecialtyCityAreaPage({ params }: PageProps) {
     area: areaName,
   });
 
-  const faqs = buildSpecialtyAreaFaq({ specialty: specialty.name, plural, where: `${areaName}, ${cityLabel}`, doctors: initialDoctors });
+  const faqs = buildSpecialtyAreaFaq({ specialty: doctorLabel(specialty.id, specialty.name), plural, where: `${areaName}, ${cityLabel}`, doctors: initialDoctors });
 
   const breadcrumbItems = [
     { label: "Home", href: "/" },
