@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { specialties, CITIES, resolveCity } from "@/data/patient";
+import { specialties, CITIES, resolveCity, uniqueDoctorSlugs } from "@/data/patient";
 import HomeClient from "@/app/home-client";
 import { getAllDoctors } from "@/lib/api/server";
 import { filterDoctorsByLocation } from "@/lib/filters/doctorLocation";
@@ -14,7 +14,7 @@ import LocalGuideSection from "@/components/patient/LocalGuideSection";
 import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
 import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
-import { articleForListing } from "@/lib/health-wiki/conditionSpecialty";
+import { articleForListing, specialtyIdForCondition } from "@/lib/health-wiki/conditionSpecialty";
 import { buildSpecialtyAreaFaq } from "@/lib/seo/conditionCityFaq";
 import { doctorFaqSchema, type FaqItem } from "@/lib/seo/doctorFaq";
 import { jsonLdString } from "@/lib/health-wiki/seo";
@@ -22,6 +22,9 @@ import MoreDoctorsNearby from "@/components/patient/unclaimed/MoreDoctorsNearby"
 import { getUnclaimedDoctors, type UnclaimedDoctor } from "@/lib/api/unclaimed";
 import { specialtyIdForCategory } from "@/lib/api/mappers";
 import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
+import RelatedLinksSection from "@/components/patient/RelatedLinksSection";
+import { doctorListSchema, relatedLinks } from "@/lib/seo/specialtyListing";
+import { articlePath } from "@/lib/health-wiki/seo";
 
 /** Published unclaimed doctors of this specialty sitting in this town. */
 async function unclaimedHere(specialtyId: string, city: string): Promise<UnclaimedDoctor[]> {
@@ -96,16 +99,26 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
   const unclaimed = await unclaimedHere(specialty.id, city.name);
 
   // Answered from the doctors listed here. The written guide's own questions are shown by LocalGuideSection, so they join the markup.
-  const dataFaqs = buildSpecialtyAreaFaq({ specialty: specialty.name, plural, where: `${cityLabel}, ${city.state}`, doctors: initialDoctors });
+  const dataFaqs = buildSpecialtyAreaFaq({ specialty: doctorLabel(specialty.id, specialty.name), plural, where: `${cityLabel}, ${city.state}`, doctors: initialDoctors });
   const faqs: FaqItem[] = [...dataFaqs, ...(guide?.faqs ?? [])];
 
-  // A Health Wiki article for this speciality, when one is published. A read failure just means no link.
+  // Health Wiki articles for this speciality, when published. A read failure just means no link.
   let article: { href: string; title: string } | null = null;
+  let moreGuides: { label: string; href: string }[] = [];
   try {
-    article = articleForListing({ articles: await getPublishedArticles(), specialtyIds: [specialty.id], knownSpecialtyIds: specialties.map((s) => s.id) });
+    const published = await getPublishedArticles();
+    const known = specialties.map((s) => s.id);
+    article = articleForListing({ articles: published, specialtyIds: [specialty.id], knownSpecialtyIds: known });
+    moreGuides = published
+      .filter((a) => specialtyIdForCondition(a.relatedConditionSlug, known) === specialty.id && articlePath(a.slug) !== article?.href)
+      .slice(0, 4)
+      .map((a) => ({ label: a.title, href: articlePath(a.slug) }));
   } catch {
     article = null;
   }
+
+  const related = relatedLinks({ doctors: initialDoctors, cityId: city.id, cityLabel });
+  const listSchema = doctorListSchema({ name: `${plural} in ${cityLabel}, ${city.state}`, doctors: initialDoctors, slugs: uniqueDoctorSlugs(doctors), siteUrl: SITE_URL });
 
   const breadcrumbItems = [
     { label: "Home", href: "/" },
@@ -127,6 +140,7 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
       {faqs.length > 0 && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
       )}
+      {listSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(listSchema) }} />}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -141,6 +155,7 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
           <>
             <ConditionFaqSection title={`About ${plural} in ${cityLabel}`} faqs={dataFaqs} article={article} />
             {guide ? <LocalGuideSection guide={guide} /> : null}
+            <RelatedLinksSection hospitals={related.hospitals} conditions={related.conditions} guides={moreGuides} />
           </>
         }
         moreDoctors={<MoreDoctorsNearby doctors={unclaimed} heading={initialDoctors.length > 0 ? "More doctors nearby" : `${plural} in ${cityLabel}`} />}
