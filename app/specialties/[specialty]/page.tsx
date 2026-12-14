@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { languageAlternates } from "@/lib/seo/hindi";
 import { notFound } from "next/navigation";
 import { specialties } from "@/data/patient";
 import HomeClient from "@/app/home-client";
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title,
     description,
-    alternates: { canonical: `/specialties/${params.specialty}` },
+    alternates: languageAlternates(`/specialties/${params.specialty}`, "en", true),
     openGraph: { title, description, url: `/specialties/${params.specialty}`, images: DEFAULT_OG_IMAGES },
     ...robotsWhenEmpty(listed.length),
   };

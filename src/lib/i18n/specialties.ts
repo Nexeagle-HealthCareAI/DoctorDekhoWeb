@@ -112,3 +112,6 @@ export function translateSpecialty(id: string, englishName: string, locale: Loca
   if (locale === "en") return englishName;
   return SPECIALTY_NAMES[locale]?.[id] ?? englishName;
 }
+
+/** The Hindi names, for the Hindi pages (src/lib/seo/hindi.ts). */
+export const SPECIALTY_NAME_HI: Record<string, string> = SPECIALTY_NAMES.hi;

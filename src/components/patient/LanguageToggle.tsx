@@ -1,7 +1,9 @@
 "use client";
 
 import { Check, Globe, ChevronDown } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useTranslation } from "@/lib/i18n/I18nContext";
+import type { Locale } from "@/lib/i18n/types";
 import { LOCALES } from "@/lib/i18n/types";
 import { cn } from "@/lib/utils";
 import {
@@ -16,9 +18,29 @@ import {
 // English labels describing them, since someone who can't read Devanagari or
 // Bangla still needs to recognize their own language by sight, not by reading
 // an English word about it. Switching is instant — just swaps which dictionary
-// t() reads from, no page reload/navigation (see I18nContext.tsx).
+// t() reads from, no page reload/navigation (see I18nContext.tsx). Where the page has its own Hindi address (the
+// hreflang links in the page head), choosing Hindi opens it, and leaving Hindi opens the English address.
+
+/** The address of this page in a language, from the page's own hreflang links; null when there is none. */
+function alternateFor(lang: "hi-IN" | "en-IN"): string | null {
+  if (typeof document === "undefined") return null;
+  const href = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${lang}"]`)?.getAttribute("href");
+  if (!href) return null;
+  try { return new URL(href, window.location.href).pathname; } catch { return null; }
+}
+
 export default function LanguageToggle() {
   const { locale, setLocale, t } = useTranslation();
+  const router = useRouter();
+
+  const choose = (code: Locale) => {
+    setLocale(code);
+    const target = alternateFor(code === "hi" ? "hi-IN" : "en-IN");
+    const here = window.location.pathname;
+    const onHindi = here === "/hi" || here.startsWith("/hi/");
+    if (code === "hi" && !onHindi && target) router.push(target);
+    else if (code !== "hi" && onHindi) router.push(target ?? (here.slice(3) || "/"));
+  };
   const current = LOCALES.find((l) => l.code === locale) ?? LOCALES[0];
 
   return (
@@ -42,7 +64,7 @@ export default function LanguageToggle() {
         {LOCALES.map((l) => (
           <DropdownMenuItem
             key={l.code}
-            onClick={() => setLocale(l.code)}
+            onClick={() => choose(l.code)}
             className={cn(
               "w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm transition-all cursor-pointer",
               l.code === locale

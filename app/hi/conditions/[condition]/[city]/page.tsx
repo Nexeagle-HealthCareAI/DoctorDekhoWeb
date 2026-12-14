@@ -1,0 +1,76 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { findCity, getPageText, withPageText } from "@/lib/cms/site";
+import { CITIES } from "@/data/patient";
+import HomeClient from "@/app/home-client";
+import { getAllDoctors } from "@/lib/api/server";
+import { filterDoctorsByCondition, filterDoctorsByLocation } from "@/lib/filters/doctorLocation";
+import { robotsWhenEmpty } from "@/lib/seo/indexing";
+import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
+import HindiGuideSection from "@/components/patient/HindiGuideSection";
+import { breadcrumbSchema, jsonLd } from "@/lib/seo/breadcrumbs";
+import {
+  HI_HOME, hasHindi, hiCondition, hiConditionGuide, hiDescriptions, hiHeadings, hiPath, hiPlace, hiState, hiTitles, languageAlternates,
+} from "@/lib/seo/hindi";
+
+// Hindi version of /conditions/{condition}/{city}: only for conditions with a Hindi name (hiCondition) in towns of
+// Hindi-speaking states.
+
+export const revalidate = 3600;
+
+interface PageProps { params: { condition: string; city: string } }
+
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+const unslugify = (slug: string) => slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+
+export async function generateStaticParams() {
+  const { doctors } = await getAllDoctors();
+  const conditions = new Set(doctors.flatMap((d) => d.focusAreas.map(slugify)).filter((c) => hiCondition(c)));
+  return Array.from(conditions).flatMap((condition) => CITIES.filter((c) => hasHindi(c.state)).map((c) => ({ condition, city: c.id })));
+}
+
+async function load(params: PageProps["params"]) {
+  const name = hiCondition(params.condition);
+  const city = await findCity(params.city);
+  if (!name || !city || !hasHindi(city.state)) return null;
+  const { doctors } = await getAllDoctors();
+  const listed = filterDoctorsByLocation(filterDoctorsByCondition(doctors, params.condition), { city: city.name, state: city.state });
+  return { name, city, listed, place: hiPlace(city.name), state: hiState(city.state) };
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const x = await load(params);
+  if (!x) return { title: "Not Found" };
+  const path = `/conditions/${params.condition}/${params.city}`;
+  const title = hiTitles.conditionCity(x.name, x.place);
+  const description = hiDescriptions.condition(x.name, `${x.place}, ${x.state}`);
+  const meta: Metadata = {
+    title,
+    description,
+    alternates: languageAlternates(path, "hi", true),
+    openGraph: { title, description, url: hiPath(path), locale: "hi_IN" },
+    ...robotsWhenEmpty(x.listed.length),
+  };
+  return withPageText(meta, await getPageText(hiPath(path)));
+}
+
+export default async function HindiConditionCityPage({ params }: PageProps) {
+  const x = await load(params);
+  if (!x) notFound();
+  const path = `/conditions/${params.condition}/${params.city}`;
+  const pageText = await getPageText(hiPath(path));
+  const crumbs = [{ label: HI_HOME, href: "/hi" }, { label: x.name }, { label: x.place }];
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema([crumbs[0], crumbs[2]], hiPath(path))) }} />
+      <HomeClient
+        initialQuery={unslugify(params.condition)}
+        initialCityId={x.city.id}
+        pageHeading={hiHeadings.conditionCity(x.name, x.place, x.state)}
+        initialDoctors={x.listed}
+        breadcrumb={<PageBreadcrumb items={crumbs} />}
+        guide={<HindiGuideSection guide={hiConditionGuide(x.name, x.listed.length, x.place)} cms={pageText} />}
+      />
+    </>
+  );
+}

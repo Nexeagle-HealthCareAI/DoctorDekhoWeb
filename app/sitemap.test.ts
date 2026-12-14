@@ -58,4 +58,19 @@ describe("sitemap", () => {
     expect(entries.find((e) => e.url.includes("/doctors/"))?.lastModified).toBeUndefined();
     expect(entries.find((e) => e.url.includes("/specialties/urology/purnea-bihar"))?.lastModified).toBeUndefined();
   });
+
+  it("adds the Hindi address of each page in a Hindi-speaking state, each naming the other", async () => {
+    const sitemap = (await import("./sitemap")).default;
+    const entries = await sitemap();
+    const path = (u: string) => u.replace(/^https?:\/\/[^/]+/, "");
+    const urls = entries.map((e) => path(e.url));
+    expect(urls).toContain("/hi");
+    expect(urls).toContain("/hi/specialties/urology");
+    expect(urls).toContain("/hi/specialties/urology/purnea-bihar");
+    expect(urls).not.toContain("/hi/hospitals");
+    const en = entries.find((e) => path(e.url) === "/specialties/urology/purnea-bihar")!;
+    const hi = entries.find((e) => path(e.url) === "/hi/specialties/urology/purnea-bihar")!;
+    expect(en.alternates?.languages).toEqual(hi.alternates?.languages);
+    expect(path(String((en.alternates?.languages as Record<string, string>)["hi-IN"]))).toBe("/hi/specialties/urology/purnea-bihar");
+  });
 });

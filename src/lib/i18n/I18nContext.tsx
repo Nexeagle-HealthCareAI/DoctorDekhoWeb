@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import { en, type TranslationKey } from "./dictionaries/en";
 import { hi } from "./dictionaries/hi";
 import { bn } from "./dictionaries/bn";
@@ -28,7 +29,16 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   // accepted "flash to English then swap" trade-off of doing this without full
   // server-side locale routing (which would mean restructuring every one of the
   // 1000+ SEO pages behind a [locale] segment — a much bigger, separate project).
-  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+  const [chosen, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+  // A Hindi address (/hi/...) is Hindi from the server render on, whatever was chosen before: that page exists for
+  // people searching in Hindi, and the server and the browser agree on it, so there is no flash and no mismatch.
+  const pathname = usePathname() ?? "";
+  const fromAddress: Locale | null = pathname === "/hi" || pathname.startsWith("/hi/") ? "hi" : null;
+  const locale = fromAddress ?? chosen;
+
+  useEffect(() => {
+    document.documentElement.lang = locale === "hi" ? "hi-IN" : locale === "bn" ? "bn-IN" : "en-IN";
+  }, [locale]);
 
   useEffect(() => {
     try {

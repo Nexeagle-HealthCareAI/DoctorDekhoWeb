@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { hasHindi, languageAlternates } from "@/lib/seo/hindi";
 import { findCity, getPageText, withPageText } from "@/lib/cms/site";
 import CmsPageTextSection from "@/components/patient/CmsPageTextSection";
 import { notFound } from "next/navigation";
@@ -70,7 +71,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     keywords: specialtyCityKeywords(label, specialty.name, city.name),
-    alternates: { canonical: `/specialties/${params.specialty}/${params.city}` },
+    alternates: languageAlternates(`/specialties/${params.specialty}/${params.city}`, "en", hasHindi(city.state)),
     openGraph: { title, description, url: `/specialties/${params.specialty}/${params.city}`, images: DEFAULT_OG_IMAGES },
     // A page with only unclaimed doctors still has doctors on it, so it can be found in search.
     ...robotsWhenEmpty(listed.length + (await unclaimedHere(specialty.id, city.name)).length),

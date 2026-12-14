@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { hasHindi, hiCondition, languageAlternates } from "@/lib/seo/hindi";
 import { findCity, getPageText, withPageText } from "@/lib/cms/site";
 import CmsPageTextSection from "@/components/patient/CmsPageTextSection";
 import { notFound } from "next/navigation";
@@ -66,7 +67,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const meta: Metadata = {
     title,
     description,
-    alternates: { canonical: `/conditions/${params.condition}/${params.city}` },
+    alternates: languageAlternates(`/conditions/${params.condition}/${params.city}`, "en", hasHindi(city.state) && !!hiCondition(params.condition)),
     openGraph: { title, description, url: `/conditions/${params.condition}/${params.city}`, images: DEFAULT_OG_IMAGES },
     ...robotsWhenEmpty(listed.length),
   };
