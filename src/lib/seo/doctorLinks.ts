@@ -38,6 +38,11 @@ export interface DoctorProfileSummary {
   city: string | null;
   gaps: ProfileGap[];
   shareKit: string;
+  /** What the page shows for the clinic, so the CMS can compare it with JustDial, Practo and Google listings. */
+  clinic?: string | null;
+  address?: string | null;
+  pincode?: string | null;
+  phone?: string | null;
 }
 
 /** What a partner (1HMS) doctor's page lacks, as far as the public data shows (booking slots are kept in 1HMS). */
