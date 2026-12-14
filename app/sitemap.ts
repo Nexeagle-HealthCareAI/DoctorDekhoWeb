@@ -1,7 +1,8 @@
 import { SITE_URL } from "@/lib/site";
 import type { MetadataRoute } from "next";
 import { getAllDoctors, getAllLabs } from "@/lib/api/server";
-import { uniqueDoctorSlugs, specialties, CITIES, AREAS_BY_CITY } from "@/data/patient";
+import { uniqueDoctorSlugs, specialties } from "@/data/patient";
+import { getPlaces } from "@/lib/cms/site";
 import { labSlug } from "@/data/labs";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
 import { articlePath } from "@/lib/health-wiki/seo";
@@ -28,6 +29,8 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // The curated towns and markets, and those added in the CMS (Marketing → Manage Website → Places).
+  const { cities, areasByCity } = await getPlaces();
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((r) => ({
     url: `${BASE_URL}${r.path}`,
     changeFrequency: r.changeFrequency,
@@ -64,7 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "weekly",
         priority: 0.8,
       });
-      for (const c of CITIES) {
+      for (const c of cities) {
         if (filterDoctorsByLocation(doctors, { specialtyId: s.id, city: c.name, state: c.state }).length === 0) continue;
         pseoEntries.push({
           url: `${BASE_URL}/specialties/${s.id}/${c.id}`,
@@ -72,7 +75,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           priority: 0.8,
         });
 
-        const areas = AREAS_BY_CITY[c.id] || [];
+        const areas = areasByCity[c.id] || [];
         for (const a of areas) {
           const areaSlug = a.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
           if (filterDoctorsByLocation(doctors, { specialtyId: s.id, city: c.name, state: c.state, area: unslugify(areaSlug) }).length === 0) continue;
@@ -87,7 +90,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     for (const cond of conditions) {
       const withCondition = filterDoctorsByCondition(doctors, cond);
-      for (const c of CITIES) {
+      for (const c of cities) {
         if (filterDoctorsByLocation(withCondition, { city: c.name, state: c.state }).length === 0) continue;
         pseoEntries.push({
           url: `${BASE_URL}/conditions/${cond}/${c.id}`,
@@ -95,7 +98,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           priority: 0.8,
         });
         
-        const areas = AREAS_BY_CITY[c.id] || [];
+        const areas = areasByCity[c.id] || [];
         for (const a of areas) {
           const areaSlug = a.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
           if (filterDoctorsByLocation(withCondition, { city: c.name, state: c.state, area: unslugify(areaSlug) }).length === 0) continue;
@@ -141,7 +144,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const d of unclaimed) {
       const sid = specialtyIdForCategory(d.specialtyCategory);
       for (const ch of d.chambers) {
-        const c = CITIES.find((x) => x.name.toLowerCase() === ch.clinic.city.toLowerCase());
+        const c = cities.find((x) => x.name.toLowerCase() === ch.clinic.city.toLowerCase());
         if (!sid || !c) continue;
         const url = `${BASE_URL}/specialties/${sid}/${c.id}`;
         if (have.has(url)) continue;

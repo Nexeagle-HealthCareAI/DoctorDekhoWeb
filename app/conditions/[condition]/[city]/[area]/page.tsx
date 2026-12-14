@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { findCity, getPageText, withPageText } from "@/lib/cms/site";
+import CmsPageTextSection from "@/components/patient/CmsPageTextSection";
 import { notFound } from "next/navigation";
 import { CITIES, AREAS_BY_CITY } from "@/data/patient";
 import HomeClient from "@/app/home-client";
@@ -56,7 +58,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const city = CITIES.find((c) => c.id === params.city);
+  const city = await findCity(params.city);
   if (!city) return { title: "Not Found" };
   const cityLabel = placeLabel(city.name);
 
@@ -68,17 +70,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = focusAreaTitleArea(focus, areaName, cityLabel);
   const description = focusAreaDescription(focus, `${areaName}, ${cityLabel}`);
 
-  return {
+  const meta: Metadata = {
     title,
     description,
     alternates: { canonical: `/conditions/${params.condition}/${params.city}/${params.area}` },
     openGraph: { title, description, url: `/conditions/${params.condition}/${params.city}/${params.area}`, images: DEFAULT_OG_IMAGES },
     ...robotsWhenEmpty(listed.length),
   };
+  return withPageText(meta, await getPageText(`/conditions/${params.condition}/${params.city}/${params.area}`));
 }
 
 export default async function ConditionCityAreaPage({ params }: PageProps) {
-  const city = CITIES.find((c) => c.id === params.city);
+  const pageText = await getPageText(`/conditions/${params.condition}/${params.city}/${params.area}`);
+  const city = await findCity(params.city);
   if (!city) notFound();
   const cityLabel = placeLabel(city.name);
 
@@ -122,7 +126,7 @@ export default async function ConditionCityAreaPage({ params }: PageProps) {
 
   return (
     <>
-      {faqs.length > 0 && (
+      {!pageText?.faq.length && faqs.length > 0 && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
       )}
       <script
@@ -136,7 +140,7 @@ export default async function ConditionCityAreaPage({ params }: PageProps) {
         pageHeading={focusAreaHeading(focus, `${areaName}, ${cityLabel}`)}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
-        guide={<ConditionFaqSection title={`Common questions: ${focus.plural} in ${areaName}, ${cityLabel}`} faqs={faqs} />}
+        guide={pageText ? <CmsPageTextSection text={pageText} /> : undefined}
       />
     </>
   );

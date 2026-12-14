@@ -14,6 +14,11 @@ vi.mock("@/lib/api/unclaimed", () => ({
     registrationChecked: false, acceptsRequests: true, chambers: [{ chamberId: "c1", isPrimary: true, days: [], walkInMode: "both", clinic: { clinicId: "k1", name: "Heart Care", kind: "clinic", city: "Purnea" } }],
   }],
 }));
+vi.mock("@/lib/cms/site", async () => {
+  const real = await vi.importActual<typeof import("@/lib/cms/site")>("@/lib/cms/site");
+  // Katihar, added in the CMS with one market; no doctor is there yet, so it gets no pages.
+  return { ...real, getPlaces: async () => real.mergePlaces([{ city: "Katihar", state: "Bihar", cityId: "katihar-bihar", areas: ["Mirchaibari"], alsoKnownAs: [] }]) };
+});
 vi.mock("@/lib/health-wiki/server", () => ({
   getPublishedArticles: async () => [{ slug: "kidney-stones", updatedAt: "2026-11-17T04:00:02.271Z" }],
 }));

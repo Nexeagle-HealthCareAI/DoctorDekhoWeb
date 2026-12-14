@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { findCity, getPageText, withPageText } from "@/lib/cms/site";
+import CmsPageTextSection from "@/components/patient/CmsPageTextSection";
 import { notFound } from "next/navigation";
 import { specialties, CITIES, AREAS_BY_CITY } from "@/data/patient";
 import HomeClient from "@/app/home-client";
@@ -44,7 +46,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const specialty = specialties.find((s) => s.id === params.specialty);
-  const city = CITIES.find((c) => c.id === params.city);
+  const city = await findCity(params.city);
   if (!specialty || !city) return { title: "Not Found" };
   const cityLabel = placeLabel(city.name);
   const label = doctorLabel(specialty.id, specialty.name);
@@ -56,18 +58,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = titles.specialtyArea(label, areaName, cityLabel);
   const description = descriptions.specialty(plural, `${areaName}, ${cityLabel}`);
 
-  return {
+  const meta: Metadata = {
     title,
     description,
     alternates: { canonical: `/specialties/${params.specialty}/${params.city}/${params.area}` },
     openGraph: { title, description, url: `/specialties/${params.specialty}/${params.city}/${params.area}`, images: DEFAULT_OG_IMAGES },
     ...robotsWhenEmpty(listed.length),
   };
+  return withPageText(meta, await getPageText(`/specialties/${params.specialty}/${params.city}/${params.area}`));
 }
 
 export default async function SpecialtyCityAreaPage({ params }: PageProps) {
+  const pageText = await getPageText(`/specialties/${params.specialty}/${params.city}/${params.area}`);
   const specialty = specialties.find((s) => s.id === params.specialty);
-  const city = CITIES.find((c) => c.id === params.city);
+  const city = await findCity(params.city);
   if (!specialty || !city) notFound();
   const cityLabel = placeLabel(city.name);
   const plural = doctorLabelPlural(specialty.id, specialty.name);
@@ -105,7 +109,7 @@ export default async function SpecialtyCityAreaPage({ params }: PageProps) {
 
   return (
     <>
-      {faqs.length > 0 && (
+      {!pageText?.faq.length && faqs.length > 0 && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
       )}
       <script
@@ -119,7 +123,7 @@ export default async function SpecialtyCityAreaPage({ params }: PageProps) {
         pageHeading={`${plural} in ${areaName}, ${cityLabel}`}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
-        guide={<ConditionFaqSection title={`Common questions: ${plural} in ${areaName}, ${cityLabel}`} faqs={faqs} />}
+        guide={pageText ? <CmsPageTextSection text={pageText} /> : undefined}
       />
     </>
   );

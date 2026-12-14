@@ -3,6 +3,7 @@ import { placeSpellings } from "@/lib/seo/keywords";
 import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { getPageText, withPageText } from "@/lib/cms/site";
 import DoctorDetailClient from "@/components/patient/DoctorDetailClient";
 import UnclaimedDoctorView from "@/components/patient/unclaimed/UnclaimedDoctorView";
 import { getPartnerAlternatives, getUnclaimedDoctor, type UnclaimedDoctor } from "@/lib/api/unclaimed";
@@ -135,7 +136,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (doctor.rating) ogImageParams.set("rating", doctor.rating.toString());
   const ogImageUrl = `${SITE_URL}/api/og?${ogImageParams.toString()}`;
 
-  return {
+  const meta: Metadata = {
     title: { absolute: title },
     description,
     // Doctor pages don't need the root layout's site-wide keyword list (which includes
@@ -156,6 +157,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       images: [ogImageUrl]
     },
   };
+  return withPageText(meta, await getPageText(`/doctors/${canonicalSlug}`));
 }
 
 /** An unclaimed doctor's page title and description: "appointment by request", never "book" or "best". */

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { findCity, getPageText, withPageText } from "@/lib/cms/site";
+import CmsPageTextSection from "@/components/patient/CmsPageTextSection";
 import { notFound } from "next/navigation";
 import { CITIES, specialties } from "@/data/patient";
 import HomeClient from "@/app/home-client";
@@ -51,7 +53,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const city = CITIES.find((c) => c.id === params.city);
+  const city = await findCity(params.city);
   if (!city) return { title: "Not Found" };
   const cityLabel = placeLabel(city.name);
 
@@ -61,17 +63,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = focusAreaTitleCity(focus, cityLabel, city.state);
   const description = focusAreaDescription(focus, `${cityLabel}, ${city.state}`);
 
-  return {
+  const meta: Metadata = {
     title,
     description,
     alternates: { canonical: `/conditions/${params.condition}/${params.city}` },
     openGraph: { title, description, url: `/conditions/${params.condition}/${params.city}`, images: DEFAULT_OG_IMAGES },
     ...robotsWhenEmpty(listed.length),
   };
+  return withPageText(meta, await getPageText(`/conditions/${params.condition}/${params.city}`));
 }
 
 export default async function ConditionCityPage({ params }: PageProps) {
-  const city = CITIES.find((c) => c.id === params.city);
+  const pageText = await getPageText(`/conditions/${params.condition}/${params.city}`);
+  const city = await findCity(params.city);
   if (!city) notFound();
   const cityLabel = placeLabel(city.name);
 
@@ -124,7 +128,7 @@ export default async function ConditionCityPage({ params }: PageProps) {
 
   return (
     <>
-      {faqs.length > 0 && (
+      {!pageText?.faq.length && faqs.length > 0 && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
       )}
       <script
@@ -137,7 +141,7 @@ export default async function ConditionCityPage({ params }: PageProps) {
         pageHeading={focusAreaHeading(focus, `${cityLabel}, ${city.state}`)}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
-        guide={<ConditionFaqSection title={`Common questions: ${focus.plural} in ${cityLabel}`} faqs={faqs} article={article} />}
+        guide={pageText ? <CmsPageTextSection text={pageText} /> : undefined}
       />
     </>
   );

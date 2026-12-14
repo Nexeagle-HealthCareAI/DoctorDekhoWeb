@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { findCity, getPageText, withPageText } from "@/lib/cms/site";
+import CmsPageTextSection from "@/components/patient/CmsPageTextSection";
 import { notFound } from "next/navigation";
 import { specialties, CITIES, resolveCity, uniqueDoctorSlugs } from "@/data/patient";
 import HomeClient from "@/app/home-client";
@@ -64,7 +66,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = titles.specialtyCity(label, cityLabel, city.state);
   const description = descriptions.specialty(plural, `${cityLabel}, ${city.state}`);
 
-  return {
+  const meta: Metadata = {
     title,
     description,
     keywords: specialtyCityKeywords(label, specialty.name, city.name),
@@ -73,9 +75,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     // A page with only unclaimed doctors still has doctors on it, so it can be found in search.
     ...robotsWhenEmpty(listed.length + (await unclaimedHere(specialty.id, city.name)).length),
   };
+  return withPageText(meta, await getPageText(`/specialties/${params.specialty}/${params.city}`));
 }
 
 export default async function SpecialtyCityPage({ params }: PageProps) {
+  const pageText = await getPageText(`/specialties/${params.specialty}/${params.city}`);
   const specialty = specialties.find((s) => s.id === params.specialty);
 
   // Server-fetched + pre-filtered so this page ships real doctor content in the
@@ -137,7 +141,7 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
 
   return (
     <>
-      {faqs.length > 0 && (
+      {!pageText?.faq.length && faqs.length > 0 && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
       )}
       {listSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(listSchema) }} />}
@@ -153,7 +157,7 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
         guide={
           <>
-            <ConditionFaqSection title={`About ${plural} in ${cityLabel}`} faqs={dataFaqs} article={article} />
+            {pageText ? <CmsPageTextSection text={pageText} /> : <ConditionFaqSection title={`About ${plural} in ${cityLabel}`} faqs={dataFaqs} article={article} />}
             {guide ? <LocalGuideSection guide={guide} /> : null}
             <RelatedLinksSection hospitals={related.hospitals} conditions={related.conditions} guides={moreGuides} />
           </>
