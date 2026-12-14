@@ -2,7 +2,7 @@ import { SITE_URL } from "@/lib/site";
 import type { MetadataRoute } from "next";
 import { getAllDoctors, getAllLabs } from "@/lib/api/server";
 import { uniqueDoctorSlugs, specialties } from "@/data/patient";
-import { getPlaces } from "@/lib/cms/site";
+import { getCmsConditionNames, getPlaces } from "@/lib/cms/site";
 import { labSlug } from "@/data/labs";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
 import { articlePath } from "@/lib/health-wiki/seo";
@@ -51,7 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let pseoEntries: MetadataRoute.Sitemap = [];
 
   try {
-    const { doctors } = await getAllDoctors();
+    const [{ doctors }, conditionNames] = await Promise.all([getAllDoctors(), getCmsConditionNames()]);
     const slugs = uniqueDoctorSlugs(doctors);
     doctorEntries = doctors.map((d) => ({
       url: `${BASE_URL}/doctors/${slugs.get(d.id)}`,
@@ -91,7 +91,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const withCondition = filterDoctorsByCondition(doctors, cond);
       for (const c of cities) {
         if (filterDoctorsByLocation(withCondition, { city: c.name, state: c.state }).length === 0) continue;
-        const hindi = hasHindi(c.state) && !!hiCondition(cond);
+        const hindi = hasHindi(c.state) && !!hiCondition(cond, conditionNames);
         pseoEntries.push(...withHindi(`/conditions/${cond}/${c.id}`, hindi, { changeFrequency: "weekly", priority: 0.8 }));
         
         const areas = areasByCity[c.id] || [];

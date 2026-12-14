@@ -36,6 +36,32 @@ async function read<T>(what: string, fetchImpl: Fetcher = fetch): Promise<T[]> {
 
 export const getCmsPlaces = (fetchImpl?: Fetcher) => read<CmsPlace>("places", fetchImpl);
 
+/** Hindi and Hinglish names of condition pages, added in the CMS (Manage Website → Hindi names), by the condition's address part. */
+export type CmsConditionNames = Record<string, { hindi: string | null; hinglish: string[] }>;
+
+/** The condition names set in the CMS, cached for an hour; empty when the CMS cannot be reached. */
+export async function getCmsConditionNames(fetchImpl: Fetcher = fetch): Promise<CmsConditionNames> {
+  try {
+    const res = await fetchImpl(`${CMS_API_URL}/api/v1/website/public/${SITE}/condition-names`, {
+      headers: { Accept: "application/json" },
+      next: { revalidate: 3600, tags: [CMS_SITE_TAG] },
+    });
+    if (!res.ok) return {};
+    const body = (await res.json()) as { data?: unknown };
+    const out: CmsConditionNames = {};
+    for (const row of Array.isArray(body?.data) ? body.data : []) {
+      const r = row as { slug?: unknown; hindi?: unknown; hinglish?: unknown };
+      if (typeof r.slug !== "string" || !/^[a-z0-9-]{1,120}$/.test(r.slug)) continue;
+      const hindi = typeof r.hindi === "string" && /[\u0900-\u097F]/.test(r.hindi) ? r.hindi.trim().slice(0, 60) : null;
+      const hinglish = Array.isArray(r.hinglish) ? r.hinglish.filter((h): h is string => typeof h === "string" && /^[a-z0-9 ,'-]{1,40}$/i.test(h)).slice(0, 8) : [];
+      out[r.slug] = { hindi, hinglish };
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
 /** A Google review link is used only when it points at Google: search.google.com/local/writereview, g.page, google.com/maps… */
 export function safeReviewUrl(value: unknown): string | null {
   if (typeof value !== "string") return null;

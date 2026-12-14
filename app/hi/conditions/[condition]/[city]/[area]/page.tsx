@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { findCity, getPageText, withPageText } from "@/lib/cms/site";
+import { findCity, getCmsConditionNames, getPageText, withPageText } from "@/lib/cms/site";
 import { CITIES, AREAS_BY_CITY } from "@/data/patient";
 import HomeClient from "@/app/home-client";
 import { getAllDoctors } from "@/lib/api/server";
@@ -10,7 +10,7 @@ import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
 import HindiGuideSection from "@/components/patient/HindiGuideSection";
 import { breadcrumbSchema, jsonLd } from "@/lib/seo/breadcrumbs";
 import {
-  HI_HOME, hasHindi, hiCondition, hiConditionGuide, hiDescriptions, hiHeadings, hiPath, hiPlace, hiTitles, languageAlternates,
+  HI_HOME, hasHindi, hiCondition, hiConditionGuide, hinglishNames, hiDescriptions, hiHeadings, hiPath, hiPlace, hiTitles, languageAlternates,
 } from "@/lib/seo/hindi";
 
 // Hindi version of /conditions/{condition}/{city}/{area}.
@@ -23,20 +23,21 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").repla
 const unslugify = (slug: string) => slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 
 export async function generateStaticParams() {
-  const { doctors } = await getAllDoctors();
-  const conditions = new Set(doctors.flatMap((d) => d.focusAreas.map(slugify)).filter((c) => hiCondition(c)));
+  const [{ doctors }, names] = await Promise.all([getAllDoctors(), getCmsConditionNames()]);
+  const conditions = new Set(doctors.flatMap((d) => d.focusAreas.map(slugify)).filter((c) => hiCondition(c, names)));
   return Array.from(conditions).flatMap((condition) => CITIES.filter((c) => hasHindi(c.state))
     .flatMap((c) => (AREAS_BY_CITY[c.id] || []).map((a) => ({ condition, city: c.id, area: slugify(a) }))));
 }
 
 async function load(params: PageProps["params"]) {
-  const name = hiCondition(params.condition);
+  const names = await getCmsConditionNames();
+  const name = hiCondition(params.condition, names);
   const city = await findCity(params.city);
   if (!name || !city || !hasHindi(city.state)) return null;
   const areaName = unslugify(params.area);
   const { doctors } = await getAllDoctors();
   const listed = filterDoctorsByLocation(filterDoctorsByCondition(doctors, params.condition), { city: city.name, state: city.state, area: areaName });
-  return { name, city, listed, place: hiPlace(city.name), area: hiPlace(areaName) };
+  return { name, city, listed, place: hiPlace(city.name), area: hiPlace(areaName), hinglish: hinglishNames(params.condition, names) };
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -76,7 +77,7 @@ export default async function HindiConditionAreaPage({ params }: PageProps) {
         pageHeading={hiHeadings.conditionArea(x.name, x.area, x.place)}
         initialDoctors={x.listed}
         breadcrumb={<PageBreadcrumb items={crumbs} />}
-        guide={<HindiGuideSection guide={hiConditionGuide(x.name, x.listed.length, `${x.area}, ${x.place}`)} cms={pageText} />}
+        guide={<HindiGuideSection guide={hiConditionGuide(x.name, x.listed.length, `${x.area}, ${x.place}`, x.hinglish)} cms={pageText} />}
       />
     </>
   );

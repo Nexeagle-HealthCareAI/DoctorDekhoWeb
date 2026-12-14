@@ -122,7 +122,30 @@ const CONDITIONS: Record<string, string> = {
   vaccination: "टीकाकरण", "child-vaccination": "बच्चों का टीकाकरण",
 };
 
-export const hiCondition = (slug: string): string | null => CONDITIONS[slug] ?? null;
+/** How people type the common conditions in Roman script (Hinglish), shown on the condition pages so those searches find them. */
+const HINGLISH: Record<string, string[]> = {
+  "kidney-stones": ["pathri", "gurde ki pathri", "kidney me pathri"], "kidney-stone": ["pathri", "gurde ki pathri"], stones: ["pathri"],
+  "gallbladder-stones": ["pitt ki pathri", "pitte ki pathri"], gallstones: ["pitt ki pathri", "pitte ki pathri"], "gall-stones": ["pitt ki pathri"],
+  "prostate-enlargement": ["prostate badhna"], bph: ["prostate badhna"], uti: ["peshab me jalan", "peshab ka infection"],
+  "urinary-tract-infection": ["peshab me jalan", "peshab ka infection"], diabetes: ["sugar", "sugar ki bimari"], hypertension: ["bp", "high bp"],
+  "high-blood-pressure": ["bp", "high bp"], fever: ["bukhar"], typhoid: ["motijhara", "typhoid bukhar"], jaundice: ["piliya"],
+  asthma: ["dama", "saans ki takleef"], tuberculosis: ["tb", "tapedik"], tb: ["tapedik"], cough: ["khansi"], arthritis: ["gathiya", "jodo ka dard"],
+  "joint-pain": ["jodo ka dard"], "back-pain": ["kamar dard"], "knee-pain": ["ghutne ka dard"], fracture: ["haddi tootna"], fractures: ["haddi tootna"],
+  migraine: ["sar dard", "adhkapari"], headache: ["sar dard"], epilepsy: ["mirgi"], stroke: ["lakwa"], paralysis: ["lakwa"], anxiety: ["ghabrahat"],
+  pregnancy: ["garbhavastha"], infertility: ["baanjhpan"], acne: ["muhase", "pimple"], "hair-fall": ["baal jhadna"], "hair-loss": ["baal jhadna"],
+  cataract: ["motiyabind"], glaucoma: ["kala motiya"], "heart-disease": ["dil ki bimari"], "chest-pain": ["seene me dard"], piles: ["bawasir"],
+  hemorrhoids: ["bawasir"], acidity: ["gas", "pet me jalan"], gastritis: ["pet me jalan"], constipation: ["kabz"], "tooth-pain": ["daant dard"],
+  "ear-infection": ["kaan me dard"], obesity: ["motapa"], anemia: ["khoon ki kami"], vaccination: ["teeka", "tikakaran"], "child-vaccination": ["bachchon ka teeka"],
+};
+
+/** Names set in the CMS (Manage Website → Hindi names), by the condition's address part; they replace the built-in ones. */
+export type ConditionNames = Record<string, { hindi: string | null; hinglish: string[] }>;
+
+export const hiCondition = (slug: string, names?: ConditionNames): string | null => names?.[slug]?.hindi ?? CONDITIONS[slug] ?? null;
+
+/** The Hinglish names for a condition: the CMS's first, then the built-in ones, without repeats. */
+export const hinglishNames = (slug: string, names?: ConditionNames): string[] =>
+  Array.from(new Set([...(names?.[slug]?.hinglish ?? []), ...(HINGLISH[slug] ?? [])].map((h) => h.toLowerCase()))).slice(0, 6);
 
 // ── Titles, descriptions and headings ─────────────────────────────────────────────────────────────────────────
 
@@ -196,12 +219,13 @@ export function hiSpecialtyGuide(d: HiDoctor, count: number, where?: string): Hi
 }
 
 /** For a condition page. */
-export function hiConditionGuide(condition: string, count: number, where: string): HiGuide {
+export function hiConditionGuide(condition: string, count: number, where: string, hinglish: string[] = []): HiGuide {
   return {
     intro: [
       count === 0
         ? `${where} में ${condition} के लिए डॉक्टर खोज रहे हैं? डॉक्टर देखो पर अभी यहां ऐसे किसी डॉक्टर की जानकारी नहीं है; ऊपर खोज में पास का शहर चुनकर देखें।`
         : `${where} में ${condition} के लिए डॉक्टर खोज रहे हैं? यहां उन डॉक्टरों की सूची है जो ${condition} का इलाज करते हैं; डॉक्टर देखो पर ${countLine(count)}।`,
+      ...(hinglish.length ? [`लोग इसे ${hinglish.join(", ")} नाम से भी खोजते हैं।`] : []),
       "अनुभव, योग्यता और जगह देखकर डॉक्टर चुनें और ऑनलाइन अपॉइंटमेंट बुक करें। दवा या इलाज डॉक्टर की सलाह से ही शुरू करें।",
       HI_EMERGENCY,
     ],
@@ -213,11 +237,11 @@ export function hiConditionGuide(condition: string, count: number, where: string
   };
 }
 
-export function faqSchema(faqs: HiFaq[]) {
+export function faqSchema(faqs: HiFaq[], inLanguage = "hi-IN") {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    inLanguage: "hi-IN",
+    inLanguage,
     mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
   };
 }

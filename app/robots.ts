@@ -8,28 +8,20 @@ export default function robots(): MetadataRoute.Robots {
     return { rules: [{ userAgent: '*', disallow: '/' }] };
   }
 
+  // A crawler that finds a group naming it follows only that group and ignores '*', so every named group repeats the
+  // private paths. Without this, the AI and Bing groups below would be let into /requests and /contribute.
+  // /contribute holds personal details and unpublished drafts; /requests and /clinic are a patient's or clinic's private links (all noindex too).
+  const PRIVATE = ['/admin', '/contribute', '/requests', '/clinic'];
   return {
     rules: [
+      { userAgent: '*', allow: '/', disallow: PRIVATE },
+      // Named, so the intent is plain: AI search and answer engines may read the public pages. OAI-SearchBot and
+      // ChatGPT-User are ChatGPT search and the pages it opens; Claude-SearchBot and Claude-User the same for Claude;
+      // PerplexityBot for Perplexity. Bingbot also feeds Copilot and ChatGPT's web search.
       {
-        userAgent: '*',
+        userAgent: ['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'ClaudeBot', 'anthropic-ai', 'PerplexityBot', 'Bingbot'],
         allow: '/',
-        // /contribute holds personal details and unpublished drafts; /requests and /clinic are a patient's or clinic's private links (all noindex too).
-        disallow: ['/admin', '/contribute', '/requests', '/clinic'],
-      },
-      // Explicit, named allow for AI crawlers/answer engines — matches the
-      // wildcard rule above in effect, but states the intent plainly rather
-      // than relying on bots correctly falling back to '*'.
-      {
-        userAgent: ['ChatGPT-User', 'OAI-SearchBot', 'anthropic-ai', 'ClaudeBot', 'PerplexityBot'],
-        allow: '/',
-      },
-      // Explicit Bingbot allow — ChatGPT's live-search feature is powered by
-      // Bing's index, so this doubles as an AI-crawl signal, not just classic
-      // web search. Practo and JustDial both take this same explicit-over-
-      // wildcard approach.
-      {
-        userAgent: 'Bingbot',
-        allow: '/',
+        disallow: PRIVATE,
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

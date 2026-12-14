@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { hasHindi, hiCondition, languageAlternates } from "@/lib/seo/hindi";
-import { findCity, getPageText, withPageText } from "@/lib/cms/site";
-import CmsPageTextSection from "@/components/patient/CmsPageTextSection";
+import { hasHindi, hiCondition, hinglishNames, languageAlternates } from "@/lib/seo/hindi";
+import { findCity, getCmsConditionNames, getPageText, withPageText } from "@/lib/cms/site";
+import GuideSection from "@/components/patient/GuideSection";
+import { conditionGuide } from "@/lib/seo/conditionGuide";
 import { notFound } from "next/navigation";
 import { CITIES, AREAS_BY_CITY } from "@/data/patient";
 import HomeClient from "@/app/home-client";
@@ -74,7 +75,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const meta: Metadata = {
     title,
     description,
-    alternates: languageAlternates(`/conditions/${params.condition}/${params.city}/${params.area}`, "en", hasHindi(city.state) && !!hiCondition(params.condition)),
+    alternates: languageAlternates(`/conditions/${params.condition}/${params.city}/${params.area}`, "en", hasHindi(city.state) && !!hiCondition(params.condition, await getCmsConditionNames())),
     openGraph: { title, description, url: `/conditions/${params.condition}/${params.city}/${params.area}`, images: DEFAULT_OG_IMAGES },
     ...robotsWhenEmpty(listed.length),
   };
@@ -94,7 +95,7 @@ export default async function ConditionCityAreaPage({ params }: PageProps) {
 
   // Server-fetched + pre-filtered so this page ships real doctor content in the
   // raw HTML — see src/lib/api/server.ts's getAllDoctors.
-  const { doctors } = await getAllDoctors();
+  const [{ doctors }, names] = await Promise.all([getAllDoctors(), getCmsConditionNames()]);
   const focus = resolveFocusArea(doctors, params.condition);
   const conditionName = focus.label;
   const conditionMatched = filterDoctorsByCondition(doctors, params.condition);
@@ -104,7 +105,7 @@ export default async function ConditionCityAreaPage({ params }: PageProps) {
     area: areaName,
   });
 
-  const faqs = buildFocusAreaFaq(focus, `${areaName}, ${cityLabel}`, initialDoctors);
+
 
   // No /conditions/{condition} or /conditions/{condition}/{city} link here for the condition/
   // city segments — city HAS a real page (.../{condition}/{city}), so it's linked; the
@@ -127,9 +128,7 @@ export default async function ConditionCityAreaPage({ params }: PageProps) {
 
   return (
     <>
-      {!pageText?.faq.length && faqs.length > 0 && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
-      )}
+
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -141,7 +140,7 @@ export default async function ConditionCityAreaPage({ params }: PageProps) {
         pageHeading={focusAreaHeading(focus, `${areaName}, ${cityLabel}`)}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
-        guide={pageText ? <CmsPageTextSection text={pageText} /> : undefined}
+        guide={<GuideSection guide={conditionGuide(conditionName, `${areaName}, ${cityLabel}`, initialDoctors.length, hinglishNames(params.condition, names))} cms={pageText} />}
       />
     </>
   );

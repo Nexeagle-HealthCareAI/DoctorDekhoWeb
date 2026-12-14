@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { hasHindi, hiCondition, languageAlternates } from "@/lib/seo/hindi";
-import { findCity, getPageText, withPageText } from "@/lib/cms/site";
-import CmsPageTextSection from "@/components/patient/CmsPageTextSection";
+import { hasHindi, hiCondition, hinglishNames, languageAlternates } from "@/lib/seo/hindi";
+import { findCity, getCmsConditionNames, getPageText, withPageText } from "@/lib/cms/site";
+import GuideSection from "@/components/patient/GuideSection";
+import { conditionGuide } from "@/lib/seo/conditionGuide";
 import { notFound } from "next/navigation";
 import { CITIES, specialties } from "@/data/patient";
 import HomeClient from "@/app/home-client";
@@ -67,7 +68,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const meta: Metadata = {
     title,
     description,
-    alternates: languageAlternates(`/conditions/${params.condition}/${params.city}`, "en", hasHindi(city.state) && !!hiCondition(params.condition)),
+    alternates: languageAlternates(`/conditions/${params.condition}/${params.city}`, "en", hasHindi(city.state) && !!hiCondition(params.condition, await getCmsConditionNames())),
     openGraph: { title, description, url: `/conditions/${params.condition}/${params.city}`, images: DEFAULT_OG_IMAGES },
     ...robotsWhenEmpty(listed.length),
   };
@@ -86,7 +87,7 @@ export default async function ConditionCityPage({ params }: PageProps) {
 
   // Server-fetched + pre-filtered so this page ships real doctor content in the
   // raw HTML — see src/lib/api/server.ts's getAllDoctors.
-  const { doctors } = await getAllDoctors();
+  const [{ doctors }, names] = await Promise.all([getAllDoctors(), getCmsConditionNames()]);
   const focus = resolveFocusArea(doctors, params.condition);
   const conditionName = focus.label;
   const conditionMatched = filterDoctorsByCondition(doctors, params.condition);
@@ -95,20 +96,7 @@ export default async function ConditionCityPage({ params }: PageProps) {
     state: city.state,
   });
 
-  const faqs = buildFocusAreaFaq(focus, `${cityLabel}, ${city.state}`, initialDoctors);
 
-  // A Health Wiki article written for this condition, when one is published. A read failure just means no link.
-  let article: { href: string; title: string } | null = null;
-  try {
-    article = articleForListing({
-      articles: await getPublishedArticles(),
-      specialtyIds: Array.from(new Set(initialDoctors.map((d) => d.specialtyId))),
-      knownSpecialtyIds: specialties.map((s) => s.id),
-      conditionSlug: params.condition,
-    });
-  } catch {
-    article = null;
-  }
 
   // No /conditions/{condition} index route exists (only .../{city} and .../{city}/{area} are
   // real pages) — so unlike the specialty breadcrumb, the condition segment here isn't a link,
@@ -129,9 +117,7 @@ export default async function ConditionCityPage({ params }: PageProps) {
 
   return (
     <>
-      {!pageText?.faq.length && faqs.length > 0 && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
-      )}
+
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -142,7 +128,7 @@ export default async function ConditionCityPage({ params }: PageProps) {
         pageHeading={focusAreaHeading(focus, `${cityLabel}, ${city.state}`)}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
-        guide={pageText ? <CmsPageTextSection text={pageText} /> : undefined}
+        guide={<GuideSection guide={conditionGuide(conditionName, cityLabel, initialDoctors.length, hinglishNames(params.condition, names))} cms={pageText} />}
       />
     </>
   );
