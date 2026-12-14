@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { hasHindi, hiCondition, hinglishNames, languageAlternates } from "@/lib/seo/hindi";
 import { findCity, getCmsConditionNames, getPageText, withPageText } from "@/lib/cms/site";
-import GuideSection from "@/components/patient/GuideSection";
-import { conditionGuide } from "@/lib/seo/conditionGuide";
+import CmsPageTextSection from "@/components/patient/CmsPageTextSection";
 import { notFound } from "next/navigation";
 import { CITIES, AREAS_BY_CITY } from "@/data/patient";
 import HomeClient from "@/app/home-client";
@@ -105,11 +104,13 @@ export default async function ConditionCityAreaPage({ params }: PageProps) {
     area: areaName,
   });
 
-
+  const faqs = buildFocusAreaFaq(focus, `${areaName}, ${cityLabel}`, initialDoctors);
 
   // No /conditions/{condition} or /conditions/{condition}/{city} link here for the condition/
   // city segments — city HAS a real page (.../{condition}/{city}), so it's linked; the
   // condition-only segment still has no index route, so it stays a label, not a link.
+  const hinglish = hinglishNames(params.condition, names);
+
   const breadcrumbItems = [
     { label: "Home", href: "/" },
     { label: conditionName },
@@ -128,7 +129,9 @@ export default async function ConditionCityAreaPage({ params }: PageProps) {
 
   return (
     <>
-
+      {!pageText?.faq.length && faqs.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -140,7 +143,15 @@ export default async function ConditionCityAreaPage({ params }: PageProps) {
         pageHeading={focusAreaHeading(focus, `${areaName}, ${cityLabel}`)}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
-        guide={<GuideSection guide={conditionGuide(conditionName, `${areaName}, ${cityLabel}`, initialDoctors.length, hinglishNames(params.condition, names))} cms={pageText} />}
+        guide={
+          <>
+            {pageText && <CmsPageTextSection text={pageText} />}
+            {hinglish.length > 0 && (
+              <p className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 text-sm text-slate-600">People also search for it as {hinglish.join(", ")}.</p>
+            )}
+            {!pageText?.faq.length && <ConditionFaqSection title={`Questions about ${conditionName.toLowerCase()} in ${areaName}`} faqs={faqs} article={null} />}
+          </>
+        }
       />
     </>
   );

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { llmsTxt } from "./llms";
-import { conditionGuide } from "./conditionGuide";
 import { hiCondition, hiConditionGuide, hinglishNames } from "./hindi";
 
 const BASE = "https://doctordekho.nexeagle.com";
@@ -37,14 +36,7 @@ describe("condition names and guides", () => {
     expect(hinglishNames("unknown")).toEqual([]);
   });
 
-  it("writes a short English guide with visible questions, the Hinglish names and the emergency line", () => {
-    const g = conditionGuide("Kidney Stones", "Purnia", 3, ["pathri"]);
-    expect(g.intro[0]).toContain("3 doctors on Doctor Dekho");
-    expect(g.intro).toContain("People also search for it as pathri.");
-    expect(g.intro.join(" ")).toContain("call 108");
-    expect(g.faqs[0].q).toBe("Who treats kidney stones in Purnia?");
-    expect(conditionGuide("Vertigo", "Araria", 0).intro[0]).toContain("no doctor listed");
-    expect(JSON.stringify(g)).not.toMatch(/\bbest\b|\btop\b/i);
+  it("adds the Hinglish names to the Hindi guide", () => {
     expect(hiConditionGuide("पथरी", 2, "पूर्णिया", ["pathri"]).intro).toContain("लोग इसे pathri नाम से भी खोजते हैं।");
   });
 });

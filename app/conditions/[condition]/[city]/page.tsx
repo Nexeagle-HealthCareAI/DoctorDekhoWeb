@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { hasHindi, hiCondition, hinglishNames, languageAlternates } from "@/lib/seo/hindi";
 import { findCity, getCmsConditionNames, getPageText, withPageText } from "@/lib/cms/site";
-import GuideSection from "@/components/patient/GuideSection";
-import { conditionGuide } from "@/lib/seo/conditionGuide";
+import CmsPageTextSection from "@/components/patient/CmsPageTextSection";
 import { notFound } from "next/navigation";
 import { CITIES, specialties } from "@/data/patient";
 import HomeClient from "@/app/home-client";
@@ -96,11 +95,26 @@ export default async function ConditionCityPage({ params }: PageProps) {
     state: city.state,
   });
 
+  const faqs = buildFocusAreaFaq(focus, `${cityLabel}, ${city.state}`, initialDoctors);
 
+  // A Health Wiki article written for this condition, when one is published. A read failure just means no link.
+  let article: { href: string; title: string } | null = null;
+  try {
+    article = articleForListing({
+      articles: await getPublishedArticles(),
+      specialtyIds: Array.from(new Set(initialDoctors.map((d) => d.specialtyId))),
+      knownSpecialtyIds: specialties.map((s) => s.id),
+      conditionSlug: params.condition,
+    });
+  } catch {
+    article = null;
+  }
 
   // No /conditions/{condition} index route exists (only .../{city} and .../{city}/{area} are
   // real pages) — so unlike the specialty breadcrumb, the condition segment here isn't a link,
   // just a label, to avoid creating another 404'd breadcrumb entry.
+  const hinglish = hinglishNames(params.condition, names);
+
   const breadcrumbItems = [
     { label: "Home", href: "/" },
     { label: conditionName },
@@ -117,7 +131,9 @@ export default async function ConditionCityPage({ params }: PageProps) {
 
   return (
     <>
-
+      {!pageText?.faq.length && faqs.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -128,7 +144,15 @@ export default async function ConditionCityPage({ params }: PageProps) {
         pageHeading={focusAreaHeading(focus, `${cityLabel}, ${city.state}`)}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
-        guide={<GuideSection guide={conditionGuide(conditionName, cityLabel, initialDoctors.length, hinglishNames(params.condition, names))} cms={pageText} />}
+        guide={
+          <>
+            {pageText && <CmsPageTextSection text={pageText} />}
+            {hinglish.length > 0 && (
+              <p className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 text-sm text-slate-600">People also search for it as {hinglish.join(", ")}.</p>
+            )}
+            {!pageText?.faq.length && <ConditionFaqSection title={`Questions about ${conditionName.toLowerCase()} in ${cityLabel}`} faqs={faqs} article={article} />}
+          </>
+        }
       />
     </>
   );
