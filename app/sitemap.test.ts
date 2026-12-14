@@ -14,6 +14,11 @@ vi.mock("@/lib/api/unclaimed", () => ({
     registrationChecked: false, acceptsRequests: true, chambers: [{ chamberId: "c1", isPrimary: true, days: [], walkInMode: "both", clinic: { clinicId: "k1", name: "Heart Care", kind: "clinic", city: "Purnea" } }],
   }],
 }));
+vi.mock("@/lib/cms/site", async () => {
+  const real = await vi.importActual<typeof import("@/lib/cms/site")>("@/lib/cms/site");
+  // Katihar, added in the CMS with one market; no doctor is there yet, so it gets no pages.
+  return { ...real, getPlaces: async () => real.mergePlaces([{ city: "Katihar", state: "Bihar", cityId: "katihar-bihar", areas: ["Mirchaibari"], alsoKnownAs: [] }]) };
+});
 vi.mock("@/lib/health-wiki/server", () => ({
   getPublishedArticles: async () => [{ slug: "kidney-stones", updatedAt: "2026-11-17T04:00:02.271Z" }],
 }));
@@ -52,5 +57,20 @@ describe("sitemap", () => {
     expect(byPath("/")?.lastModified).toBeUndefined();
     expect(entries.find((e) => e.url.includes("/doctors/"))?.lastModified).toBeUndefined();
     expect(entries.find((e) => e.url.includes("/specialties/urology/purnea-bihar"))?.lastModified).toBeUndefined();
+  });
+
+  it("adds the Hindi address of each page in a Hindi-speaking state, each naming the other", async () => {
+    const sitemap = (await import("./sitemap")).default;
+    const entries = await sitemap();
+    const path = (u: string) => u.replace(/^https?:\/\/[^/]+/, "");
+    const urls = entries.map((e) => path(e.url));
+    expect(urls).toContain("/hi");
+    expect(urls).toContain("/hi/specialties/urology");
+    expect(urls).toContain("/hi/specialties/urology/purnea-bihar");
+    expect(urls).not.toContain("/hi/hospitals");
+    const en = entries.find((e) => path(e.url) === "/specialties/urology/purnea-bihar")!;
+    const hi = entries.find((e) => path(e.url) === "/hi/specialties/urology/purnea-bihar")!;
+    expect(en.alternates?.languages).toEqual(hi.alternates?.languages);
+    expect(path(String((en.alternates?.languages as Record<string, string>)["hi-IN"]))).toBe("/hi/specialties/urology/purnea-bihar");
   });
 });

@@ -1,5 +1,6 @@
 import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
+import { languageAlternates } from "@/lib/seo/hindi";
 import HomeClient from "./home-client";
 import { getAllDoctors, getWhatsAppEntryQrCodeDataUrl } from "@/lib/api/server";
 
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
     "Doctor Dekho",
     "NexEagle",
   ],
-  alternates: { canonical: "/" },
+  alternates: languageAlternates("/", "en", true),
   openGraph: {
     title: "Doctor Dekho – Book Doctors in Purnea (Purnia) & Kishanganj",
     description:

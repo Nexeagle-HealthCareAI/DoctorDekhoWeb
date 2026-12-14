@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Building2, Calendar, CheckCircle2, Clock, LocateFixed, MapPin, Phone, Star, Ticket } from "lucide-react";
+import { Building2, Calendar, CheckCircle2, Clock, LocateFixed, MapPin, Phone, Ticket } from "lucide-react";
+import VisitRating from "@/components/patient/VisitRating";
 import PatientTopBar from "@/components/patient/PatientTopBar";
 import { useTranslation } from "@/lib/i18n/I18nContext";
 import { legacyDoctorSlug } from "@/data/patient";
@@ -11,7 +12,8 @@ import { TOO_FAR, type PublicVisit, type VisitToken } from "@/lib/visit/types";
 // The visit page (Vita vision, Phase 4): where the WhatsApp confirmation's and reminders' "Visit details" button lands, linked from
 // My appointments and from Vita. Before the visit: when and where, directions and the hospital's own visit guide. On the day: "I've
 // reached: check me in" gets a queue token from 1HMS (it checks the patient is at the hospital), then the token, who is being seen and
-// the expected wait, refreshed every 30 seconds. After the visit: the follow-up the doctor asked for, and a rating.
+// the expected wait, refreshed every 30 seconds. After the visit: the follow-up the doctor asked for, a rating marked as from a real visit, and the ask to review Doctor
+// Dekho on Google (VisitRating, GoogleReviewAsk).
 
 const REFRESH_MS = 30_000;
 
@@ -184,17 +186,18 @@ export default function VisitClient({ appointmentId }: { appointmentId: string }
               {t("visit.followUp", { date: new Date(`${visit.followUpDate}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long" }) })}
             </p>
           )}
-          <div className="mt-3 flex flex-wrap gap-2">
-            {visit.followUpDate && (
+          {visit.followUpDate && (
+            <div className="mt-3 flex flex-wrap gap-2">
               <Link href={`${doctorHref}#book`} className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[#0B5E57] px-4 font-bold text-white">
                 <Calendar className="h-5 w-5" aria-hidden="true" /> {t("visit.bookFollowUp")}
               </Link>
-            )}
-            <Link href={`${doctorHref}#reviews`} className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 font-semibold text-slate-800">
-              <Star className="h-4 w-4" aria-hidden="true" /> {t("visit.rate")}
-            </Link>
-          </div>
+            </div>
+          )}
         </section>
+      )}
+      {visit.completed && (
+        <VisitRating appointmentId={visit.appointmentId} doctorId={visit.doctorId} doctorName={visit.doctorName}
+          ratedStars={visit.ratedStars} canRate={visit.canRate} />
       )}
     </Shell>
   );

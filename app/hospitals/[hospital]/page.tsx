@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getPageText, withPageText } from "@/lib/cms/site";
 import { notFound } from "next/navigation";
 import HomeClient from "@/app/home-client";
 import HospitalPageViewTracker from "@/components/patient/HospitalPageViewTracker";
@@ -62,12 +63,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = titles.hospital(hospitalName, city);
   const description = descriptions.hospital(hospitalName, city);
 
-  return {
+  const meta: Metadata = {
     title,
     description,
     alternates: { canonical: `/hospitals/${params.hospital}` },
     openGraph: { title, description, url: `/hospitals/${params.hospital}`, images: DEFAULT_OG_IMAGES },
   };
+  return withPageText(meta, await getPageText(`/hospitals/${params.hospital}`));
 }
 
 export default async function HospitalPage({ params }: PageProps) {

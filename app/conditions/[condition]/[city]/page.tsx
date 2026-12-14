@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { hasHindi, hiCondition, hinglishNames, languageAlternates } from "@/lib/seo/hindi";
+import { findCity, getCmsConditionNames, getPageText, withPageText } from "@/lib/cms/site";
+import CmsPageTextSection from "@/components/patient/CmsPageTextSection";
 import { notFound } from "next/navigation";
 import { CITIES, specialties } from "@/data/patient";
 import HomeClient from "@/app/home-client";
@@ -51,7 +54,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const city = CITIES.find((c) => c.id === params.city);
+  const city = await findCity(params.city);
   if (!city) return { title: "Not Found" };
   const cityLabel = placeLabel(city.name);
 
@@ -61,17 +64,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = focusAreaTitleCity(focus, cityLabel, city.state);
   const description = focusAreaDescription(focus, `${cityLabel}, ${city.state}`);
 
-  return {
+  const meta: Metadata = {
     title,
     description,
-    alternates: { canonical: `/conditions/${params.condition}/${params.city}` },
+    alternates: languageAlternates(`/conditions/${params.condition}/${params.city}`, "en", hasHindi(city.state) && !!hiCondition(params.condition, await getCmsConditionNames())),
     openGraph: { title, description, url: `/conditions/${params.condition}/${params.city}`, images: DEFAULT_OG_IMAGES },
     ...robotsWhenEmpty(listed.length),
   };
+  return withPageText(meta, await getPageText(`/conditions/${params.condition}/${params.city}`));
 }
 
 export default async function ConditionCityPage({ params }: PageProps) {
-  const city = CITIES.find((c) => c.id === params.city);
+  const pageText = await getPageText(`/conditions/${params.condition}/${params.city}`);
+  const city = await findCity(params.city);
   if (!city) notFound();
   const cityLabel = placeLabel(city.name);
 
@@ -81,7 +86,7 @@ export default async function ConditionCityPage({ params }: PageProps) {
 
   // Server-fetched + pre-filtered so this page ships real doctor content in the
   // raw HTML — see src/lib/api/server.ts's getAllDoctors.
-  const { doctors } = await getAllDoctors();
+  const [{ doctors }, names] = await Promise.all([getAllDoctors(), getCmsConditionNames()]);
   const focus = resolveFocusArea(doctors, params.condition);
   const conditionName = focus.label;
   const conditionMatched = filterDoctorsByCondition(doctors, params.condition);
@@ -108,6 +113,8 @@ export default async function ConditionCityPage({ params }: PageProps) {
   // No /conditions/{condition} index route exists (only .../{city} and .../{city}/{area} are
   // real pages) — so unlike the specialty breadcrumb, the condition segment here isn't a link,
   // just a label, to avoid creating another 404'd breadcrumb entry.
+  const hinglish = hinglishNames(params.condition, names);
+
   const breadcrumbItems = [
     { label: "Home", href: "/" },
     { label: conditionName },
@@ -124,7 +131,7 @@ export default async function ConditionCityPage({ params }: PageProps) {
 
   return (
     <>
-      {faqs.length > 0 && (
+      {!pageText?.faq.length && faqs.length > 0 && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
       )}
       <script
@@ -137,7 +144,15 @@ export default async function ConditionCityPage({ params }: PageProps) {
         pageHeading={focusAreaHeading(focus, `${cityLabel}, ${city.state}`)}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
-        guide={<ConditionFaqSection title={`Common questions: ${focus.plural} in ${cityLabel}`} faqs={faqs} article={article} />}
+        guide={
+          <>
+            {pageText && <CmsPageTextSection text={pageText} />}
+            {hinglish.length > 0 && (
+              <p className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 text-sm text-slate-600">People also search for it as {hinglish.join(", ")}.</p>
+            )}
+            {!pageText?.faq.length && <ConditionFaqSection title={`Questions about ${conditionName.toLowerCase()} in ${cityLabel}`} faqs={faqs} article={article} />}
+          </>
+        }
       />
     </>
   );

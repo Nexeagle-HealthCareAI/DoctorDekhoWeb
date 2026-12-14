@@ -309,7 +309,7 @@ export default function PatientHero({
             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1 }}
             className="font-display text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-extrabold text-slate-900 tracking-tighter leading-[1.05] flex flex-col items-center"
           >
-            <span className="sr-only">{pageHeading ? `${pageHeading} on ` : "Find & Book Top Specialists Near You on "}</span>
+            <span className="sr-only">{locale === "hi" ? `${pageHeading ?? "अपने पास के डॉक्टर खोजें और अपॉइंटमेंट बुक करें"} – ` : pageHeading ? `${pageHeading} on ` : "Find & Book Top Specialists Near You on "}</span>
             <span>
               {/* mr- instead of a trailing "Doctor " text space — inline-block trims trailing
                   whitespace at its own edge, so a plain space character here would silently

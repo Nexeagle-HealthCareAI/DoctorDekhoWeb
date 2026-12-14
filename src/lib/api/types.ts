@@ -153,6 +153,8 @@ export interface ReviewDto {
   rating: number;
   comment?: string | null;
   helpfulCount: number;
+  /** Rated from a finished visit booked on Doctor Dekho. */
+  isVisitVerified?: boolean;
   createdAt: string; // ISO
 }
 
@@ -175,6 +177,9 @@ export interface SubmitReviewRequest {
   // booking, NOT OTP-verified) — hashed server-side, used as a soft one-rating-per-doctor
   // guard for that flow. Never sent by the anonymous doctor-page quick-rate flow.
   patientMobile?: string;
+  // Sent by the visit page after the visit: 1HMS checks it is a finished Doctor Dekho visit with this doctor and marks the rating
+  // "Visited through Doctor Dekho".
+  appointmentId?: string;
 }
 
 export interface SubmitReviewResponseDto {

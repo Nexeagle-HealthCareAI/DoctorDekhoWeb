@@ -5,10 +5,12 @@ import Link from "next/link";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CONSENT_TEXT } from "./RequestPanel";
+import GoogleReviewAsk from "../GoogleReviewAsk";
 
 // The page a WhatsApp button opens: track a request, "can't come", accept another time, "did you go", private feedback, another time
 // after a missed visit, the free follow-up. Opening the link changes nothing (WhatsApp and browsers open links to preview them):
-// the patient taps a button here to answer.
+// the patient taps a button here to answer. After "I went" and the private questions, every patient is asked the same way to
+// write about Doctor Dekho on Google (GoogleReviewAsk); the private answers never decide whether they are asked.
 
 export type AnswerAction = "track" | "cant-come" | "accept" | "other-doctor" | "went" | "didnt-go" | "followup-yes" | "followup-no";
 
@@ -44,6 +46,7 @@ export default function AnswerClient({ token, action }: { token: string; action:
   const [date, setDate] = useState("");
   const [slot, setSlot] = useState("morning");
   const [agree, setAgree] = useState(false);
+  const [visited, setVisited] = useState(false);
 
   useEffect(() => {
     fetch(`/api/public/unclaimed/answers/${encodeURIComponent(token)}`).then(async (r) => {
@@ -80,7 +83,7 @@ export default function AnswerClient({ token, action }: { token: string; action:
       {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
 
       {step === "ask" && action === "went" && can("went") && (
-        <button className={cn(button, "bg-slate-900 text-white")} disabled={busy} onClick={() => answer({ action: "went" }, "feedback", "Thank you for telling us.")}>Yes, I went</button>
+        <button className={cn(button, "bg-slate-900 text-white")} disabled={busy} onClick={() => { setVisited(true); void answer({ action: "went" }, "feedback", "Thank you for telling us."); }}>Yes, I went</button>
       )}
       {step === "ask" && action === "didnt-go" && can("didnt_go") && (
         <button className={cn(button, "bg-slate-900 text-white")} disabled={busy} onClick={() => answer({ action: "didnt_go" }, "rebook", "Thank you for telling us.")}>No, I didn’t go</button>
@@ -123,6 +126,8 @@ export default function AnswerClient({ token, action }: { token: string; action:
           <button className={cn(button, "text-slate-600")} disabled={busy} onClick={() => answer({ action: "rebook", choice: "no_thanks" }, "done", "Okay. Take care.")}>No thanks</button>
         </div>
       )}
+
+      {step === "done" && visited && <GoogleReviewAsk />}
 
       {step === "ask" && action === "track" && view.status === "confirmed" && <p className="text-sm text-slate-600">Carry the WhatsApp confirmation. Fees and timings may change: the clinic has the final word.</p>}
       {partners.length > 0 && (step === "done" || action === "track") && (

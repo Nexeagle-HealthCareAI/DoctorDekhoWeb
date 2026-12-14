@@ -56,6 +56,9 @@ export interface PublicVisit {
   canCheckIn: boolean;
   token?: VisitToken | null;
   followUpDate?: string | null;
+  /** Stars already given from this visit; canRate: the visit is over and can still be rated (1HMS VisitReviewRules). */
+  ratedStars?: number | null;
+  canRate?: boolean;
   language?: string | null;
   journey?: PublicJourney | null;
 }

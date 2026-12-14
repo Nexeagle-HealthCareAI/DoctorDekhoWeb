@@ -11,7 +11,7 @@ vi.mock("@/lib/i18n/I18nContext", () => ({ useTranslation: () => ({ locale: "hi"
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn(), getOrCreateSessionId: () => "s1" }));
 vi.mock("@/components/patient/PhoneVerification", () => ({ default: () => <div>Verify your number</div> }));
 
-import RequestPanel from "./RequestPanel";
+import RequestPanel, { cleanMobile } from "./RequestPanel";
 import AnswerClient from "./AnswerClient";
 import ClaimClient from "./ClaimClient";
 import { firstChoice, nextOpdDates, opdText, requestStep, slotsFor, type UnclaimedChamber } from "@/lib/api/unclaimedShared";
@@ -73,11 +73,45 @@ describe("Request panel", () => {
     expect(requestStep("declined")).toEqual({ step: 2, end: "declined" });
   });
 
-  it("asks a signed-out patient to verify their number first", () => {
+  it("lets a signed-out patient send with a name and mobile number, no WhatsApp code", async () => {
     auth.state = { ...auth.state, isLoggedIn: false };
+    const user = userEvent.setup();
+    fetchMock.mockImplementation(() => json(200, { reference: "DD-9P2M", promise: "by 1:00 pm today" }));
+    localStorage.removeItem("dd.patientName");
     render(<RequestPanel doctorId="d1" doctorName="Dr. S. Rahman" chambers={[chamber]} />);
+    expect(screen.queryByText("Verify your number")).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText(/Patient’s name/), "Rukhsana Kumari");
+    await user.click(screen.getByRole("button", { name: "Agree and send request" }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/10-digit mobile/);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await user.type(screen.getByLabelText(/Mobile number/), "+91 98765 00011");
+    await user.click(screen.getByRole("button", { name: "Agree and send request" }));
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/public/unclaimed/requests/by-phone");
+    expect(JSON.parse(init.body)).toMatchObject({ patientName: "Rukhsana Kumari", mobile: "9876500011", consent: true });
+    const done = await screen.findByRole("status", { name: "Request DD-9P2M" });
+    expect(within(done).getByText(/will call you on/)).toHaveTextContent("98765 00011");
+    // No tracker: it needs a signed-in patient.
+    expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith("/requests/mine"))).toBe(false);
+  });
+
+  it("still offers WhatsApp verification to a signed-out patient who wants it", async () => {
+    auth.state = { ...auth.state, isLoggedIn: false };
+    const user = userEvent.setup();
+    render(<RequestPanel doctorId="d1" doctorName="Dr. S. Rahman" chambers={[chamber]} />);
+    await user.click(screen.getByRole("button", { name: /Verify your number instead/ }));
     expect(screen.getByText("Verify your number")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Send request" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Send without WhatsApp" }));
+    expect(screen.getByLabelText(/Mobile number/)).toBeInTheDocument();
+  });
+
+  it("reads a mobile number however it is typed", () => {
+    expect(cleanMobile("98765 00011")).toBe("9876500011");
+    expect(cleanMobile("+91-98765-00011")).toBe("9876500011");
+    expect(cleanMobile("09876500011")).toBe("9876500011");
+    expect(cleanMobile("12345")).toBeNull();
+    expect(cleanMobile("1234567890")).toBeNull();
   });
 });
 
@@ -102,6 +136,21 @@ describe("Answer page from WhatsApp", () => {
     await user.click(screen.getByRole("button", { name: "Send" }));
     const last = fetchMock.mock.calls.filter(([, i]) => i?.method === "POST").pop()!;
     expect(JSON.parse(last[1].body)).toEqual({ action: "feedback", overall: "not_good", onTime: null });
+  });
+
+  it("after 'I went' asks for a Google review the same way whatever the private answers were", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockImplementation((url: string, init?: { method?: string }) =>
+      url === "/api/google-review" ? json(200, { url: "https://search.google.com/local/writereview?placeid=EXAMPLE" })
+        : init?.method === "POST" ? json(200, { status: "visited" }) : json(200, { request: view, alternatives: [] }));
+    render(<AnswerClient token="tok.sig1234567" action="went" />);
+    await user.click(await screen.findByRole("button", { name: "Yes, I went" }));
+    expect(screen.queryByRole("link", { name: /googleReview.button/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Not good" }));
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    const link = await screen.findByRole("link", { name: /googleReview.button/ });
+    expect(link).toHaveAttribute("href", "https://search.google.com/local/writereview?placeid=EXAMPLE");
+    expect(screen.getByText("googleReview.body")).toBeInTheDocument();
   });
 
   it("says so when a link is no longer valid", async () => {

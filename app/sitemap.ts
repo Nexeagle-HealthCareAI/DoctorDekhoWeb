@@ -1,13 +1,15 @@
 import { SITE_URL } from "@/lib/site";
 import type { MetadataRoute } from "next";
 import { getAllDoctors, getAllLabs } from "@/lib/api/server";
-import { uniqueDoctorSlugs, specialties, CITIES, AREAS_BY_CITY } from "@/data/patient";
+import { uniqueDoctorSlugs, specialties } from "@/data/patient";
+import { getCmsConditionNames, getPlaces } from "@/lib/cms/site";
 import { labSlug } from "@/data/labs";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
 import { articlePath } from "@/lib/health-wiki/seo";
 import { filterDoctorsByCondition, filterDoctorsByLocation } from "@/lib/filters/doctorLocation";
 import { getAllUnclaimedDoctors } from "@/lib/api/unclaimed";
 import { specialtyIdForCategory } from "@/lib/api/mappers";
+import { hasHindi, hiCondition, hiPath } from "@/lib/seo/hindi";
 
 // Same naming the area pages use for their own doctor filter, so "has a doctor" here means the same as on the page.
 const unslugify = (slug: string) => slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
@@ -21,6 +23,18 @@ export const dynamic = "force-dynamic";
 
 const BASE_URL = SITE_URL;
 
+type Entry = MetadataRoute.Sitemap[number];
+
+/**
+ * A page and, when it has one, its Hindi address (/hi/...), each naming the other as its language alternate, the
+ * way Google reads hreflang in a sitemap.
+ */
+function withHindi(path: string, hindi: boolean, rest: Omit<Entry, "url" | "alternates">): Entry[] {
+  if (!hindi) return [{ url: `${BASE_URL}${path}`, ...rest }];
+  const alternates = { languages: { "en-IN": `${BASE_URL}${path}`, "hi-IN": `${BASE_URL}${hiPath(path)}`, "x-default": `${BASE_URL}${path}` } };
+  return [{ url: `${BASE_URL}${path}`, ...rest, alternates }, { url: `${BASE_URL}${hiPath(path)}`, ...rest, alternates }];
+}
+
 const STATIC_ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
   { path: "/", priority: 1.0, changeFrequency: "daily" },
   { path: "/hospitals", priority: 0.6, changeFrequency: "weekly" },
@@ -28,17 +42,16 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((r) => ({
-    url: `${BASE_URL}${r.path}`,
-    changeFrequency: r.changeFrequency,
-    priority: r.priority,
-  }));
+  // The curated towns and markets, and those added in the CMS (Marketing → Manage Website → Places).
+  const { cities, areasByCity } = await getPlaces();
+  const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.flatMap((r) =>
+    withHindi(r.path, r.path === "/", { changeFrequency: r.changeFrequency, priority: r.priority }));
 
   let doctorEntries: MetadataRoute.Sitemap = [];
   let pseoEntries: MetadataRoute.Sitemap = [];
 
   try {
-    const { doctors } = await getAllDoctors();
+    const [{ doctors }, conditionNames] = await Promise.all([getAllDoctors(), getCmsConditionNames()]);
     const slugs = uniqueDoctorSlugs(doctors);
     doctorEntries = doctors.map((d) => ({
       url: `${BASE_URL}/doctors/${slugs.get(d.id)}`,
@@ -59,51 +72,33 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // A listing page with no doctor on it is noindex (see robotsWhenEmpty), so it is left out of the sitemap too.
     for (const s of specialties) {
       if (filterDoctorsByLocation(doctors, { specialtyId: s.id }).length === 0) continue;
-      pseoEntries.push({
-        url: `${BASE_URL}/specialties/${s.id}`,
-        changeFrequency: "weekly",
-        priority: 0.8,
-      });
-      for (const c of CITIES) {
+      pseoEntries.push(...withHindi(`/specialties/${s.id}`, true, { changeFrequency: "weekly", priority: 0.8 }));
+      for (const c of cities) {
         if (filterDoctorsByLocation(doctors, { specialtyId: s.id, city: c.name, state: c.state }).length === 0) continue;
-        pseoEntries.push({
-          url: `${BASE_URL}/specialties/${s.id}/${c.id}`,
-          changeFrequency: "weekly",
-          priority: 0.8,
-        });
+        pseoEntries.push(...withHindi(`/specialties/${s.id}/${c.id}`, hasHindi(c.state), { changeFrequency: "weekly", priority: 0.8 }));
 
-        const areas = AREAS_BY_CITY[c.id] || [];
+        const areas = areasByCity[c.id] || [];
         for (const a of areas) {
           const areaSlug = a.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
           if (filterDoctorsByLocation(doctors, { specialtyId: s.id, city: c.name, state: c.state, area: unslugify(areaSlug) }).length === 0) continue;
-          pseoEntries.push({
-            url: `${BASE_URL}/specialties/${s.id}/${c.id}/${areaSlug}`,
-            changeFrequency: "weekly",
-            priority: 0.9, // Higher priority for hyper-local intent
-          });
+          // Higher priority for hyper-local intent
+          pseoEntries.push(...withHindi(`/specialties/${s.id}/${c.id}/${areaSlug}`, hasHindi(c.state), { changeFrequency: "weekly", priority: 0.9 }));
         }
       }
     }
 
     for (const cond of conditions) {
       const withCondition = filterDoctorsByCondition(doctors, cond);
-      for (const c of CITIES) {
+      for (const c of cities) {
         if (filterDoctorsByLocation(withCondition, { city: c.name, state: c.state }).length === 0) continue;
-        pseoEntries.push({
-          url: `${BASE_URL}/conditions/${cond}/${c.id}`,
-          changeFrequency: "weekly",
-          priority: 0.8,
-        });
+        const hindi = hasHindi(c.state) && !!hiCondition(cond, conditionNames);
+        pseoEntries.push(...withHindi(`/conditions/${cond}/${c.id}`, hindi, { changeFrequency: "weekly", priority: 0.8 }));
         
-        const areas = AREAS_BY_CITY[c.id] || [];
+        const areas = areasByCity[c.id] || [];
         for (const a of areas) {
           const areaSlug = a.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
           if (filterDoctorsByLocation(withCondition, { city: c.name, state: c.state, area: unslugify(areaSlug) }).length === 0) continue;
-          pseoEntries.push({
-            url: `${BASE_URL}/conditions/${cond}/${c.id}/${areaSlug}`,
-            changeFrequency: "weekly",
-            priority: 0.9, // Higher priority for hyper-local intent
-          });
+          pseoEntries.push(...withHindi(`/conditions/${cond}/${c.id}/${areaSlug}`, hindi, { changeFrequency: "weekly", priority: 0.9 }));
         }
       }
     }
@@ -141,12 +136,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const d of unclaimed) {
       const sid = specialtyIdForCategory(d.specialtyCategory);
       for (const ch of d.chambers) {
-        const c = CITIES.find((x) => x.name.toLowerCase() === ch.clinic.city.toLowerCase());
+        const c = cities.find((x) => x.name.toLowerCase() === ch.clinic.city.toLowerCase());
         if (!sid || !c) continue;
         const url = `${BASE_URL}/specialties/${sid}/${c.id}`;
         if (have.has(url)) continue;
         have.add(url);
-        unclaimedEntries.push({ url, changeFrequency: "weekly", priority: 0.8 });
+        unclaimedEntries.push(...withHindi(`/specialties/${sid}/${c.id}`, hasHindi(c.state), { changeFrequency: "weekly", priority: 0.8 }));
       }
     }
   } catch (err) {
