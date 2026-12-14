@@ -110,6 +110,10 @@ export default function UnclaimedDoctorView({ doctor, partner, partnerHref }: { 
           <HelpCallForm town={primary?.clinic.city} fromPage="doctor_page" />
         </aside>
       </main>
+      <p className="pb-6 text-center text-xs text-slate-500">
+        Are you {doctor.name} or their clinic?{" "}
+        <Link href={`/doctors/${doctor.slug}/share`} rel="nofollow" className="font-semibold text-brand-teal hover:underline">Add this page to your Google listing and website</Link>
+      </p>
       <PatientFooter />
     </div>
   );

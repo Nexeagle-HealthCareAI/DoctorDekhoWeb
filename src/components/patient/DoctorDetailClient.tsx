@@ -29,7 +29,7 @@ import type { FaqItem } from "@/lib/seo/doctorFaq";
 import DoctorLocationMap from "@/components/patient/DoctorLocationMap";
 import ShareButton from "@/components/patient/ShareButton";
 import { RatingBadge } from "@/components/patient/StarRating";
-import { getDirectionsUrl, formatCount, cityId, CITIES, specialties, type Doctor } from "@/data/patient";
+import { getDirectionsUrl, formatCount, cityId, CITIES, specialties, doctorSlug, type Doctor } from "@/data/patient";
 import { useTranslation } from "@/lib/i18n/I18nContext";
 import { useNavigation } from "@/components/navigation/NavigationProvider";
 import { joinAddress } from "@/lib/navigation";
@@ -380,6 +380,10 @@ export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, 
             )}
           </div>
         )}
+        <p className="mt-8 text-center text-xs text-slate-500">
+          Are you {doctor.name} or their clinic?{" "}
+          <Link href={`/doctors/${doctorSlug(doctor, doctor.city)}/share`} rel="nofollow" className="font-semibold text-brand-teal hover:underline">Add this page to your Google listing and website</Link>
+        </p>
       </main>
 
       <PatientFooter />
