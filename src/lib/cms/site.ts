@@ -35,6 +35,38 @@ async function read<T>(what: string, fetchImpl: Fetcher = fetch): Promise<T[]> {
 }
 
 export const getCmsPlaces = (fetchImpl?: Fetcher) => read<CmsPlace>("places", fetchImpl);
+
+/** A Google review link is used only when it points at Google: search.google.com/local/writereview, g.page, google.com/maps… */
+export function safeReviewUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  try {
+    const u = new URL(value.trim());
+    if (u.protocol !== "https:") return null;
+    const host = u.hostname.toLowerCase();
+    const ok = host === "g.page" || host === "maps.app.goo.gl" || host === "goo.gl" || host === "google.com" || host.endsWith(".google.com") || /^(www\.)?google\.co\.in$/.test(host);
+    return ok ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The "write a review" link of Doctor Dekho's own Google Business Profile, as the CMS has it (Business profile; read from Google
+ * when the CMS reads the profile). Null when there is none or the CMS cannot be reached: the site then simply does not ask.
+ */
+export async function getGoogleReviewLink(fetchImpl: Fetcher = fetch): Promise<string | null> {
+  try {
+    const res = await fetchImpl(`${CMS_API_URL}/api/v1/website/public/${SITE}/review-link`, {
+      headers: { Accept: "application/json" },
+      next: { revalidate: 3600, tags: [CMS_SITE_TAG] },
+    });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { data?: { url?: unknown } | null };
+    return safeReviewUrl(body?.data?.url);
+  } catch {
+    return null;
+  }
+}
 export const getCmsPageTexts = (fetchImpl?: Fetcher) => read<CmsPageText>("page-texts", fetchImpl);
 
 /** A page address as the CMS keeps it: lower case, no trailing slash. */

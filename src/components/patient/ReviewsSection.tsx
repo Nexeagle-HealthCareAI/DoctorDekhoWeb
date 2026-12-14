@@ -141,7 +141,10 @@ export default function ReviewsSection({
                   </div>
                   <div>
                     <p className="text-sm font-bold text-slate-800">{r.authorName || t("reviews.anonymous")}</p>
-                    <p className="text-[11px] text-slate-500">{timeAgo(r.createdAt)}</p>
+                    <p className="text-[11px] text-slate-500">
+                      {timeAgo(r.createdAt)}
+                      {r.isVisitVerified && <span className="ml-1.5 font-semibold text-emerald-700">· {t("reviews.verified")}</span>}
+                    </p>
                   </div>
                 </div>
                 <StarRating value={r.rating} size="sm" />

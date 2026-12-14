@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findCity, getPageText, mergePlaces, normalizePath, withPageText } from "./site";
+import { findCity, getGoogleReviewLink, getPageText, mergePlaces, normalizePath, safeReviewUrl, withPageText } from "./site";
 
 const reply = (data: unknown, ok = true) => (async () => ({ ok, json: async () => ({ success: ok, data }) })) as unknown as typeof fetch;
 
@@ -33,5 +33,17 @@ describe("Doctor Dekho reading Manage Website from the CMS", () => {
     expect(withPageText({ title: "kept" }, null).title).toBe("kept");
     expect(normalizePath("specialties/x/?a=1")).toBe("/specialties/x");
     expect(await getPageText("/anything", reply(null, false))).toBeNull();
+  });
+
+  it("uses a Google review link only when it points at Google", async () => {
+    expect(safeReviewUrl("https://search.google.com/local/writereview?placeid=ChIJexample")).toBe("https://search.google.com/local/writereview?placeid=ChIJexample");
+    expect(safeReviewUrl("https://g.page/r/example/review")).toBe("https://g.page/r/example/review");
+    expect(safeReviewUrl("http://search.google.com/local/writereview")).toBeNull();
+    expect(safeReviewUrl("https://google.com.evil.example/review")).toBeNull();
+    expect(safeReviewUrl(42)).toBeNull();
+    const ok = (async () => new Response(JSON.stringify({ data: { url: "https://g.page/r/example/review" } }))) as unknown as typeof fetch;
+    expect(await getGoogleReviewLink(ok)).toBe("https://g.page/r/example/review");
+    const down = (async () => { throw new Error("down"); }) as unknown as typeof fetch;
+    expect(await getGoogleReviewLink(down)).toBeNull();
   });
 });

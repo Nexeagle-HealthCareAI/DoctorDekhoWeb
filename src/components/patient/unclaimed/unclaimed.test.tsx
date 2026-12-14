@@ -138,6 +138,21 @@ describe("Answer page from WhatsApp", () => {
     expect(JSON.parse(last[1].body)).toEqual({ action: "feedback", overall: "not_good", onTime: null });
   });
 
+  it("after 'I went' asks for a Google review the same way whatever the private answers were", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockImplementation((url: string, init?: { method?: string }) =>
+      url === "/api/google-review" ? json(200, { url: "https://search.google.com/local/writereview?placeid=EXAMPLE" })
+        : init?.method === "POST" ? json(200, { status: "visited" }) : json(200, { request: view, alternatives: [] }));
+    render(<AnswerClient token="tok.sig1234567" action="went" />);
+    await user.click(await screen.findByRole("button", { name: "Yes, I went" }));
+    expect(screen.queryByRole("link", { name: /googleReview.button/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Not good" }));
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    const link = await screen.findByRole("link", { name: /googleReview.button/ });
+    expect(link).toHaveAttribute("href", "https://search.google.com/local/writereview?placeid=EXAMPLE");
+    expect(screen.getByText("googleReview.body")).toBeInTheDocument();
+  });
+
   it("says so when a link is no longer valid", async () => {
     fetchMock.mockImplementation(() => json(404, { message: "This link is not valid." }));
     render(<AnswerClient token="bad.token12345" action="went" />);
