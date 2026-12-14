@@ -31,6 +31,8 @@ export const validSlug = (slug: string) => /^[a-z0-9-]{3,200}$/.test(slug);
 export type ProfileGap = "photo" | "about" | "timings" | "fee" | "qualifications" | "experience" | "languages" | "address" | "map" | "registration" | "conditions";
 
 export interface DoctorProfileSummary {
+  /** The doctor's id: partner pages no longer carry it in the address, and the CMS keys each doctor by it. */
+  id: string;
   slug: string;
   name: string;
   kind: "partner" | "unclaimed";

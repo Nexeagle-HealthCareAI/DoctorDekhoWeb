@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAllDoctors } from "@/lib/api/server";
 import { getAllUnclaimedDoctors } from "@/lib/api/unclaimed";
-import { doctorSlug } from "@/data/patient";
+import { uniqueDoctorSlugs } from "@/data/patient";
 import { partnerGaps, shareKitPath, unclaimedGaps, type DoctorProfileSummary } from "@/lib/seo/doctorLinks";
 
 // Every listed doctor with what their page still lacks and the clinic name, address and phone the page shows (no
@@ -14,10 +14,12 @@ export async function GET() {
   const items: DoctorProfileSummary[] = [];
   try {
     const { doctors } = await getAllDoctors();
+    // The address each doctor is served at: two doctors with the same words get told apart, as on their pages.
+    const slugs = uniqueDoctorSlugs(doctors);
     for (const d of doctors) {
-      const slug = doctorSlug(d, d.city);
+      const slug = slugs.get(d.id)!;
       items.push({
-        slug, name: d.name, kind: "partner", specialty: d.specialty ?? null, city: d.city ?? null, gaps: partnerGaps(d), shareKit: shareKitPath(slug),
+        id: d.id, slug, name: d.name, kind: "partner", specialty: d.specialty ?? null, city: d.city ?? null, gaps: partnerGaps(d), shareKit: shareKitPath(slug),
         clinic: d.hospitalName ?? d.clinic ?? null, address: d.address ?? null, pincode: d.pincode ?? null, phone: d.hospitalPhone ?? null,
       });
     }
@@ -27,7 +29,7 @@ export async function GET() {
   try {
     for (const d of await getAllUnclaimedDoctors()) {
       items.push({
-        slug: d.slug, name: d.name, kind: "unclaimed", specialty: d.specialty ?? null, city: d.chambers[0]?.clinic.city ?? null,
+        id: d.id, slug: d.slug, name: d.name, kind: "unclaimed", specialty: d.specialty ?? null, city: d.chambers[0]?.clinic.city ?? null,
         gaps: unclaimedGaps(d), shareKit: shareKitPath(d.slug),
         clinic: d.chambers[0]?.clinic.name ?? null, address: d.chambers[0]?.clinic.address ?? null, pincode: null,
         phone: d.chambers[0]?.clinic.receptionPhone ?? null,

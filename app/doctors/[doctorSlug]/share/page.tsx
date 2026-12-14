@@ -5,7 +5,8 @@ import PatientFooter from "@/components/patient/PatientFooter";
 import ShareKitClient from "@/components/patient/ShareKitClient";
 import { getDoctorById } from "@/lib/api/server";
 import { getUnclaimedDoctor } from "@/lib/api/unclaimed";
-import { doctorSlug, parseDoctorIdFromSlug } from "@/data/patient";
+import { isLegacyDoctorSlug, parseDoctorIdFromSlug } from "@/data/patient";
+import { canonicalSlugFor, lookupDoctorSlug } from "@/lib/api/doctorSlugs";
 import { badgeHtml, badgeImageUrl, googleListingUrl, profileUrl } from "@/lib/seo/doctorLinks";
 
 // /doctors/{slug}/share: what a doctor (or the clinic) puts up to bring patients to their Doctor Dekho page: the link
@@ -15,16 +16,18 @@ import { badgeHtml, badgeImageUrl, googleListingUrl, profileUrl } from "@/lib/se
 export const metadata: Metadata = { title: "Share your Doctor Dekho page", robots: { index: false, follow: false } };
 
 async function find(slug: string): Promise<{ name: string; slug: string } | null> {
-  const id = parseDoctorIdFromSlug(slug);
-  const { doctor } = await getDoctorById(id).catch(() => ({ doctor: null }));
-  if (doctor) return { name: doctor.name, slug: doctorSlug(doctor, doctor.city) };
-  const found = await getUnclaimedDoctor(id);
-  if (!found) return null;
-  if (!("id" in found)) {
-    const { doctor: partner } = await getDoctorById(found.claimedDoctorId);
-    return partner ? { name: partner.name, slug: doctorSlug(partner, partner.city) } : null;
+  // Partner doctors are served at their clean slug now; lookupDoctorSlug also takes the old "words--id" address.
+  const found = await lookupDoctorSlug(slug).catch(() => null);
+  if (found?.kind === "doctor") return { name: found.doctor.name, slug: found.canonical };
+  if (found?.kind === "ambiguous" || !isLegacyDoctorSlug(slug)) return null;
+  // An unclaimed doctor's address still ends in "--id".
+  const unclaimed = await getUnclaimedDoctor(parseDoctorIdFromSlug(slug));
+  if (!unclaimed) return null;
+  if (!("id" in unclaimed)) {
+    const { doctor: partner } = await getDoctorById(unclaimed.claimedDoctorId);
+    return partner ? { name: partner.name, slug: await canonicalSlugFor(partner) } : null;
   }
-  return { name: found.name, slug: found.slug };
+  return { name: unclaimed.name, slug: unclaimed.slug };
 }
 
 export default async function ShareKitPage({ params }: { params: { doctorSlug: string } }) {
