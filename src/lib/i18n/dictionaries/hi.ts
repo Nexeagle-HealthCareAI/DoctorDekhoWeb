@@ -46,7 +46,7 @@ export const hi: Record<keyof typeof en, string> = {
   "directory.sortFee": "सबसे कम फ़ीस",
   "directory.aiHintWithSpecialty": "“{query}” के आधार पर {specialty} विशेषज्ञ दिखाए जा रहे हैं",
   "directory.aiHintGeneric": "“{query}” के आधार पर मिलते-जुलते विशेषज्ञ दिखाए जा रहे हैं",
-  "directory.findingSpecialists": "आपके लिए सबसे अच्छे विशेषज्ञ खोजे जा रहे हैं…",
+  "directory.findingSpecialists": "आपके लिए विशेषज्ञ खोजे जा रहे हैं…",
   "directory.lookingBroadly": "थोड़ा और खोजा जा रहा है…",
   "directory.emergencyTitle": "यह मेडिकल इमरजेंसी हो सकती है",
   "directory.emergencyBody": "अपॉइंटमेंट का इंतज़ार न करें। अभी एम्बुलेंस बुलाएँ या सबसे पास के इमरजेंसी विभाग में जाएँ।",

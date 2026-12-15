@@ -1,4 +1,5 @@
 import type { Doctor } from "@/data/patient";
+import { focusAreaInfo } from "@/lib/seo/focusArea";
 
 // The questions a patient asks about one doctor, answered only from what the doctor's record actually holds.
 // A question whose data is missing is left out, never answered with filler. The same list feeds the visible
@@ -32,7 +33,11 @@ export function buildDoctorFaq(d: Doctor): FaqItem[] {
     items.push({ q: `What is ${name}'s consultation fee?`, a: `${name}'s consultation fee is ${rupees(d.fee)}.${discount}` });
   }
 
-  const treats = (d.focusAreas ?? []).filter(Boolean).slice(0, 8);
+  // A focus area is either a kind of doctor ("Andrologist") or a field or condition ("Kidney stones"); each gets its own wording.
+  const areas = (d.focusAreas ?? []).filter(Boolean).slice(0, 8).map(focusAreaInfo);
+  const roles = areas.filter((x) => x.isRole).map((x) => x.label);
+  const treats = areas.filter((x) => !x.isRole).map((x) => x.label);
+  if (roles.length) items.push({ q: `What else does ${name} work as?`, a: `${name} also works as ${roles.join(", ")}.` });
   if (treats.length) items.push({ q: `Which conditions does ${name} treat?`, a: `${name} commonly treats ${treats.join(", ")}.` });
 
   const languages = (d.languages ?? []).filter(Boolean);

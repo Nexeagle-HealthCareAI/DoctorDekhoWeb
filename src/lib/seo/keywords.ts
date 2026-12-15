@@ -1,5 +1,5 @@
 // The phrases patients type for a doctor in a town, taken from the searches Search Console reported for this site
-// ("urologist near me purnia", "top urology doctor purnia", "best urologist purnia"). Search engines give the keywords
+// ("urologist near me purnia", "urology doctor purnia"). "Best" and "top" are left out: Doctor Dekho makes no such claim (NMC). Search engines give the keywords
 // tag little or no weight, so the real use of these phrases is the wording of the page itself; this only lists them.
 
 import { placeLabel } from "./placeAliases";
@@ -23,8 +23,6 @@ export function specialtyCityKeywords(label: string, specialtyName: string, city
   for (const place of placeSpellings(city)) {
     out.push(
       `${label.toLowerCase()} in ${place}`,
-      `best ${label.toLowerCase()} ${place}`,
-      `top ${label.toLowerCase()} ${place}`,
       `${label.toLowerCase()} near me ${place}`,
       `${specialtyName.toLowerCase()} doctor ${place}`,
       `${specialtyName.toLowerCase()} doctor near me ${place}`,

@@ -8,7 +8,7 @@ export async function GET(request: Request) {
     
     // Fallback values
     const title = searchParams.get('title') || 'NexEagle Doctor Dekho';
-    const subtitle = searchParams.get('subtitle') || 'Find & Book Top Specialists Near You';
+    const subtitle = searchParams.get('subtitle') || 'Find & Book Specialists Near You';
     const rating = searchParams.get('rating');
     const image = searchParams.get('image');
 

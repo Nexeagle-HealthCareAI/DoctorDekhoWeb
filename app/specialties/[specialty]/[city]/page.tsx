@@ -28,6 +28,9 @@ import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
 import RelatedLinksSection from "@/components/patient/RelatedLinksSection";
 import { doctorListSchema, relatedLinks } from "@/lib/seo/specialtyListing";
 import { articlePath } from "@/lib/health-wiki/seo";
+import { specialtiesInTown, townsForSpecialty } from "@/lib/seo/hubLinks";
+import { getHubData } from "@/lib/seo/hubLinks.server";
+import { hiPath } from "@/lib/seo/hindi";
 
 /** Published unclaimed doctors of this specialty sitting in this town. */
 async function unclaimedHere(specialtyId: string, city: string): Promise<UnclaimedDoctor[]> {
@@ -123,6 +126,18 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
   }
 
   const related = relatedLinks({ doctors: initialDoctors, cityId: city.id, cityLabel });
+  const hub = await getHubData();
+  const hubGroups = [
+    {
+      title: `Other doctors in ${cityLabel}`,
+      links: specialtiesInTown(hub, city, specialty.id).map((s) => ({ label: `${doctorLabelPlural(s.id, s.name)} in ${cityLabel}`, href: `/specialties/${s.id}/${city.id}` })),
+    },
+    {
+      title: `${plural} in other towns`,
+      links: townsForSpecialty(hub, specialty.id).filter((c) => c.id !== city.id).map((c) => ({ label: `${plural} in ${placeLabel(c.name)}`, href: `/specialties/${specialty.id}/${c.id}` })),
+    },
+  ];
+  const hindiPair = hasHindi(city.state) ? { label: "यह पेज हिंदी में देखें", href: hiPath(`/specialties/${specialty.id}/${city.id}`), lang: "hi" } : undefined;
   const listSchema = doctorListSchema({ name: `${plural} in ${cityLabel}, ${city.state}`, doctors: initialDoctors, slugs: uniqueDoctorSlugs(doctors), siteUrl: SITE_URL });
 
   const breadcrumbItems = [
@@ -160,7 +175,7 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
           <>
             {pageText ? <CmsPageTextSection text={pageText} /> : <ConditionFaqSection title={`About ${plural} in ${cityLabel}`} faqs={dataFaqs} article={article} />}
             {guide ? <LocalGuideSection guide={guide} /> : null}
-            <RelatedLinksSection hospitals={related.hospitals} conditions={related.conditions} guides={moreGuides} />
+            <RelatedLinksSection groups={hubGroups} hospitals={related.hospitals} conditions={related.conditions} guides={moreGuides} language={hindiPair} />
           </>
         }
         moreDoctors={<MoreDoctorsNearby doctors={unclaimed} heading={initialDoctors.length > 0 ? "More doctors nearby" : `${plural} in ${cityLabel}`} />}

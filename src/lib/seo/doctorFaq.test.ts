@@ -36,6 +36,12 @@ describe("buildDoctorFaq", () => {
     expect(qs({ ...bare, fee: 0 })).not.toContain("What is Dr. B's consultation fee?");
   });
 
+  it("words a kind of doctor apart from the conditions treated", () => {
+    const faq = buildDoctorFaq({ ...full, focusAreas: ["Andrologist", "Laproscopic and kidney Transplant Surgeon", "Kidney stones"] });
+    expect(faq.find((f) => f.q.startsWith("What else"))?.a).toBe("Dr. Md Taquedis Noori also works as Andrologist, Laparoscopic and kidney Transplant Surgeon.");
+    expect(faq.find((f) => f.q.includes("conditions"))?.a).toBe("Dr. Md Taquedis Noori commonly treats Kidney stones.");
+  });
+
   it("always explains how to book", () => {
     expect(qs(full).at(-1)).toBe("How do I book an appointment with Dr. Md Taquedis Noori?");
   });
