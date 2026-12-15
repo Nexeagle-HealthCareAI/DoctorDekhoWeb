@@ -12,6 +12,9 @@ import MoreDoctorsNearby from "@/components/patient/unclaimed/MoreDoctorsNearby"
 import { getUnclaimedDoctors, type UnclaimedDoctor } from "@/lib/api/unclaimed";
 import { specialtyIdForCategory } from "@/lib/api/mappers";
 import { breadcrumbSchema, jsonLd } from "@/lib/seo/breadcrumbs";
+import RelatedLinksSection from "@/components/patient/RelatedLinksSection";
+import { specialtiesInTown, townsForSpecialty } from "@/lib/seo/hubLinks";
+import { getHubData } from "@/lib/seo/hubLinks.server";
 import {
   HI_HOME, hasHindi, hiDescriptions, hiDoctor, hiHeadings, hiPath, hiPlace, hiSpecialtyGuide, hiState, hiTitles, languageAlternates,
 } from "@/lib/seo/hindi";
@@ -69,6 +72,18 @@ export default async function HindiSpecialtyCityPage({ params }: PageProps) {
     { label: x.doctor.short, href: hiPath(`/specialties/${x.specialty.id}`) },
     { label: x.place },
   ];
+  // Hindi pages exist only for towns in Hindi-speaking states, so only those are linked.
+  const hub = await getHubData();
+  const hubGroups = [
+    {
+      title: `${x.place} में और डॉक्टर`,
+      links: specialtiesInTown(hub, x.city, x.specialty.id).map((s) => ({ label: `${x.place} में ${hiDoctor(s.id, s.name).short}`, href: hiPath(`/specialties/${s.id}/${x.city.id}`) })),
+    },
+    {
+      title: `दूसरे शहरों में ${x.doctor.short}`,
+      links: townsForSpecialty(hub, x.specialty.id).filter((c) => c.id !== x.city.id && hasHindi(c.state)).map((c) => ({ label: `${hiPlace(c.name)} में ${x.doctor.short}`, href: hiPath(`/specialties/${x.specialty.id}/${c.id}`) })),
+    },
+  ];
 
   return (
     <>
@@ -79,7 +94,7 @@ export default async function HindiSpecialtyCityPage({ params }: PageProps) {
         pageHeading={hiHeadings.specialtyCity(x.doctor, x.place, x.state)}
         initialDoctors={x.listed}
         breadcrumb={<PageBreadcrumb items={crumbs} />}
-        guide={<HindiGuideSection guide={guide} cms={pageText} />}
+        guide={<><HindiGuideSection guide={guide} cms={pageText} /><RelatedLinksSection groups={hubGroups} language={{ label: "Read this page in English", href: path, lang: "en" }} /></>}
         moreDoctors={<MoreDoctorsNearby doctors={unclaimed} heading={x.listed.length > 0 ? "आसपास के और डॉक्टर" : `${x.place} में ${x.doctor.short}`} />}
       />
     </>

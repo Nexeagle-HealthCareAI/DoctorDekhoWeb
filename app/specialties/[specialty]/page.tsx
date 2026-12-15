@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { languageAlternates } from "@/lib/seo/hindi";
+import { hiPath, languageAlternates } from "@/lib/seo/hindi";
+import RelatedLinksSection from "@/components/patient/RelatedLinksSection";
+import { placeLabel } from "@/lib/seo/placeAliases";
+import { townsForSpecialty } from "@/lib/seo/hubLinks";
+import { getHubData } from "@/lib/seo/hubLinks.server";
 import { notFound } from "next/navigation";
 import { specialties } from "@/data/patient";
 import HomeClient from "@/app/home-client";
@@ -78,6 +82,10 @@ export default async function SpecialtyPage({ params }: PageProps) {
     article = null;
   }
 
+  // Every town where this speciality has a doctor, so each town page is a link away from here.
+  const towns = townsForSpecialty(await getHubData(), specialty.id);
+  const townGroups = [{ title: `${plural} by town`, links: towns.map((c) => ({ label: `${plural} in ${placeLabel(c.name)}`, href: `/specialties/${specialty.id}/${c.id}` })) }];
+
   const breadcrumbItems = [
     { label: "Home", href: "/" },
     { label: `${plural}` },
@@ -102,10 +110,15 @@ export default async function SpecialtyPage({ params }: PageProps) {
       />
       <HomeClient
         initialSpecialtyId={specialty.id}
-        pageHeading={`Top ${plural} near you`}
+        pageHeading={`${plural} near you`}
         initialDoctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
-        guide={<ConditionFaqSection title={`Common questions about ${plural}`} faqs={faqs} article={article} />}
+        guide={
+          <>
+            <ConditionFaqSection title={`Common questions about ${plural}`} faqs={faqs} article={article} />
+            <RelatedLinksSection groups={townGroups} language={{ label: "यह पेज हिंदी में देखें", href: hiPath(`/specialties/${specialty.id}`), lang: "hi" }} />
+          </>
+        }
       />
     </>
   );

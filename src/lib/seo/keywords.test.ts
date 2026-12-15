@@ -9,7 +9,7 @@ describe("keywords", () => {
   it("builds the phrases people type, for each spelling", () => {
     const k = specialtyCityKeywords("Urologist", "Urology", "Purnea");
     expect(k).toContain("urologist near me Purnia");
-    expect(k).toContain("top urologist Purnea");
+    expect(k.some((p) => /\b(best|top)\b/.test(p))).toBe(false);
     expect(k).toContain("urology doctor near me Purnia");
     expect(new Set(k).size).toBe(k.length);
   });

@@ -9,7 +9,10 @@ import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
 import HindiGuideSection from "@/components/patient/HindiGuideSection";
 import { getPageText, withPageText } from "@/lib/cms/site";
 import { breadcrumbSchema, jsonLd } from "@/lib/seo/breadcrumbs";
-import { HI_HOME, hiDescriptions, hiDoctor, hiHeadings, hiPath, hiSpecialtyGuide, hiTitles, languageAlternates } from "@/lib/seo/hindi";
+import { HI_HOME, hasHindi, hiDescriptions, hiDoctor, hiHeadings, hiPath, hiPlace, hiSpecialtyGuide, hiTitles, languageAlternates } from "@/lib/seo/hindi";
+import RelatedLinksSection from "@/components/patient/RelatedLinksSection";
+import { townsForSpecialty } from "@/lib/seo/hubLinks";
+import { getHubData } from "@/lib/seo/hubLinks.server";
 
 // Hindi version of /specialties/{specialty}.
 
@@ -50,6 +53,8 @@ export default async function HindiSpecialtyPage({ params }: PageProps) {
   const path = `/specialties/${params.specialty}`;
   const pageText = await getPageText(hiPath(path));
   const crumbs = [{ label: HI_HOME, href: "/hi" }, { label: x.doctor.short }];
+  const towns = townsForSpecialty(await getHubData(), x.specialty.id).filter((c) => hasHindi(c.state));
+  const townGroups = [{ title: `शहर के अनुसार ${x.doctor.short}`, links: towns.map((c) => ({ label: `${hiPlace(c.name)} में ${x.doctor.short}`, href: hiPath(`/specialties/${x.specialty.id}/${c.id}`) })) }];
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema(crumbs, hiPath(path))) }} />
@@ -58,7 +63,7 @@ export default async function HindiSpecialtyPage({ params }: PageProps) {
         pageHeading={hiHeadings.specialty(x.doctor)}
         initialDoctors={x.listed}
         breadcrumb={<PageBreadcrumb items={crumbs} />}
-        guide={<HindiGuideSection guide={hiSpecialtyGuide(x.doctor, x.listed.length)} cms={pageText} />}
+        guide={<><HindiGuideSection guide={hiSpecialtyGuide(x.doctor, x.listed.length)} cms={pageText} /><RelatedLinksSection groups={townGroups} language={{ label: "Read this page in English", href: path, lang: "en" }} /></>}
       />
     </>
   );
