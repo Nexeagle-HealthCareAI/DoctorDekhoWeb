@@ -45,6 +45,8 @@ export interface DoctorProfileSummary {
   address?: string | null;
   pincode?: string | null;
   phone?: string | null;
+  /** The degrees the page shows, for the CMS's Doctor records sheet. */
+  qualifications?: string | null;
 }
 
 /** What a partner (1HMS) doctor's page lacks, as far as the public data shows (booking slots are kept in 1HMS). */
