@@ -78,6 +78,7 @@ jobs:
   build:
     name: "Stage 1 — Build"
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     if: ${{ !inputs.image_tag }}
     steps:
       - uses: actions/checkout@v4
@@ -96,6 +97,8 @@ jobs:
   deploy-dev:
     name: "Stage 2 — Deploy → Dev"
     runs-on: ubuntu-latest
+    # A deploy that hangs (SSH, image push, the server) fails after 20 minutes instead of showing "running" for hours.
+    timeout-minutes: 20
     needs: build
     if: ${{ always() && (needs.build.result == 'success' || needs.build.result == 'skipped') && github.ref == 'refs/heads/dev' && github.event_name != 'pull_request' }}
     environment: development
@@ -237,7 +240,7 @@ jobs:
         run: |
           sleep 5
           for i in 1 2 3 4 5; do
-            S=$(curl -s -o /dev/null -w '%{http_code}' \
+            S=$(curl -s -m 10 -o /dev/null -w '%{http_code}' \
                 http://${{ secrets.SSH_HOST }}:84 2>/dev/null || echo 000)
             echo "Attempt $i — HTTP $S"
             [ "$S" = "200" ] && echo "✅ Doctor Dekho (dev) is live" && exit 0
@@ -259,6 +262,7 @@ jobs:
   deploy-prod:
     name: "Stage 2 — Deploy → Prod"
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: build
     if: ${{ always() && (needs.build.result == 'success' || needs.build.result == 'skipped') && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     environment: production
@@ -398,7 +402,7 @@ jobs:
         run: |
           sleep 5
           for i in 1 2 3 4 5; do
-            S=$(curl -s -o /dev/null -w '%{http_code}' \
+            S=$(curl -s -m 10 -o /dev/null -w '%{http_code}' \
                 http://${{ secrets.PROD_SSH_HOST }}:8081 2>/dev/null || echo 000)
             echo "Attempt $i — HTTP $S"
             [ "$S" = "200" ] && echo "✅ Doctor Dekho is live" && exit 0
