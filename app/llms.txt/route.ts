@@ -1,5 +1,5 @@
 import sitemap from "@/app/sitemap";
-import { getPlaces } from "@/lib/cms/site";
+import { getPageText, getPlaces } from "@/lib/cms/site";
 import { specialties } from "@/data/patient";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
 import { articlePath } from "@/lib/health-wiki/seo";
@@ -12,10 +12,11 @@ export const revalidate = 3600;
 
 export async function GET() {
   if (!IS_PRODUCTION_SITE) return new Response("# Doctor Dekho (test site)\n\n> This is a test copy of Doctor Dekho. Use the live site.\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
-  const [entries, places, articles] = await Promise.all([
+  const [entries, places, articles, cms] = await Promise.all([
     sitemap(),
     getPlaces(),
     getPublishedArticles().catch(() => []),
+    getPageText("/llms.txt").catch(() => null),
   ]);
   const text = llmsTxt({
     siteUrl: SITE_URL,
@@ -23,6 +24,7 @@ export async function GET() {
     towns: Object.fromEntries(places.cities.map((c) => [c.id, placeLabel(c.name)])),
     specialties: Object.fromEntries(specialties.map((s) => [s.id, s.name])),
     articles: articles.map((a) => ({ title: a.title, description: a.description, path: articlePath(a.slug) })),
+    notes: cms?.intro,
   });
   return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }

@@ -40,3 +40,14 @@ describe("condition names and guides", () => {
     expect(hiConditionGuide("पथरी", 2, "पूर्णिया", ["pathri"]).intro).toContain("लोग इसे pathri नाम से भी खोजते हैं।");
   });
 });
+
+describe("llms.txt lines from the CMS", () => {
+  it("adds the team's facts as plain lines, without headings", async () => {
+    const { llmsTxt, noteLines } = await import("./llms");
+    expect(noteLines("# Heading\nDoctors are listed free, for life.\n\n- Started in Seemanchal.")).toEqual(["Heading", "Doctors are listed free, for life.", "Started in Seemanchal."]);
+    const out = llmsTxt({ siteUrl: "https://doctordekho.nexeagle.com", urls: [], towns: {}, specialties: {}, articles: [], notes: "Doctors are listed free, for life." });
+    expect(out).toContain("More about Doctor Dekho:\n- Doctors are listed free, for life.");
+    expect(out.match(/^# /gm)).toHaveLength(1);
+    expect(llmsTxt({ siteUrl: "https://x", urls: [], towns: {}, specialties: {}, articles: [] })).not.toContain("More about Doctor Dekho");
+  });
+});

@@ -10,6 +10,13 @@ export interface LlmsInput {
   /** Speciality address part → name, e.g. urology → Urology. */
   specialties: Record<string, string>;
   articles: { title: string; description: string; path: string }[];
+  /** Facts the team added in the CMS (Manage Website → Pages → llms.txt lines), one per line. */
+  notes?: string | null;
+}
+
+/** The CMS's llms.txt lines, cleaned: no headings, no empty lines, at most 40 lines of 400 characters. */
+export function noteLines(notes?: string | null): string[] {
+  return (notes ?? "").split("\n").map((l) => l.replace(/^[#>\-*\s]+/, "").replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, 40).map((l) => l.slice(0, 400));
 }
 
 const cap = (slug: string) => slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
@@ -41,6 +48,8 @@ export function llmsTxt(i: LlmsInput): string {
     "- Many pages also have a Hindi version under /hi/ (for example /hi/specialties/urology/purnea-bihar).",
     "",
   );
+  const notes = noteLines(i.notes);
+  if (notes.length) lines.push("More about Doctor Dekho:", ...notes.map((n) => `- ${n}`), "");
   if (towns.length) lines.push(`Towns with the most pages: ${towns.slice(0, 10).map(([id]) => name(id)).join(", ")}.`, "");
   lines.push("## Start here", "", `- [Find a doctor](${base}/): search by speciality, condition, doctor or town`, `- [Hospitals](${base}/hospitals)`, `- [Labs](${base}/labs)`, `- [Health Wiki](${base}/health): articles on health conditions, written for patients and reviewed by doctors`, "");
   for (const [id, t] of towns) {
