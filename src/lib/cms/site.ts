@@ -16,7 +16,31 @@ export const CMS_SITE_TAG = "cms-site";
 
 export interface CmsPlace { city: string; state: string; cityId: string; areas: string[]; alsoKnownAs: string[] }
 export interface CmsFaq { q: string; a: string }
-export interface CmsPageText { path: string; title?: string | null; description?: string | null; intro?: string | null; faq: CmsFaq[] }
+export interface CmsSection { heading: string; body: string }
+export interface CmsLink { text: string; path: string }
+export interface CmsAbout { about: string[]; alternateNames: string[] }
+/**
+ * One page's text from the CMS. Beyond the title, description, intro and questions (script 65): up to four sections,
+ * links to other pages of this site, a short Hindi intro, and structured-data topics and other names.
+ */
+export interface CmsPageText {
+  path: string; title?: string | null; description?: string | null; intro?: string | null; faq: CmsFaq[];
+  sections?: CmsSection[]; links?: CmsLink[]; introHi?: string | null; about?: CmsAbout | null;
+}
+
+/** Only an address on this site: "/something", never another site or a script. */
+export const isSitePath = (p: unknown): p is string =>
+  typeof p === "string" && p.startsWith("/") && !p.startsWith("//") && p.length <= 300 && !/[\s:\\]/.test(p);
+
+/** The CMS's extra slots, cleaned again here so a bad value can never reach the page. */
+export function pageSlots(t: CmsPageText | null) {
+  const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  const sections = (t?.sections ?? []).map((x) => ({ heading: text(x?.heading, 100), body: text(x?.body, 2500) })).filter((x) => x.heading && x.body).slice(0, 4);
+  const links = (t?.links ?? []).filter((l) => isSitePath(l?.path)).map((l) => ({ text: text(l.text, 80), path: l.path })).filter((l) => l.text).slice(0, 8);
+  const introHi = /[\u0900-\u097F]/.test(t?.introHi ?? "") ? text(t?.introHi, 1500) : "";
+  const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").map((x) => x.trim().slice(0, 80)).filter(Boolean).slice(0, 6) : []);
+  return { sections, links, introHi, about: list(t?.about?.about), alternateNames: list(t?.about?.alternateNames) };
+}
 
 type Fetcher = (url: string, init?: RequestInit & { next?: { revalidate?: number; tags?: string[] } }) => Promise<Response>;
 

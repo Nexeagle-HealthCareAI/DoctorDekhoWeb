@@ -21,3 +21,42 @@ describe("Page text from the CMS on a Doctor Dekho page", () => {
     expect(container).toBeEmptyDOMElement();
   });
 });
+
+describe("More from the CMS (sections, links, Hindi, topics)", () => {
+  const text = {
+    path: "/specialties/urology/purnea-bihar", faq: [],
+    sections: [{ heading: "When to see a urologist", body: "Pain while passing urine.\n\nBlood in urine." }],
+    links: [
+      { text: "Kidney stone doctors in Purnia", path: "/conditions/kidney-stones/purnea-bihar" },
+      { text: "Elsewhere", path: "https://example.com" },
+      { text: "Sneaky", path: "//evil.com" },
+      { text: "Script", path: "javascript:alert(1)" },
+    ],
+    introHi: "पूर्णिया में मूत्र रोग विशेषज्ञ।",
+    about: { about: ["Urology", "Kidney stones"], alternateNames: ["पथरी का डॉक्टर"] },
+  };
+
+  it("shows sections, a Hindi intro and only links to this site", () => {
+    render(<CmsPageTextSection text={text} />);
+    expect(screen.getByRole("heading", { name: "When to see a urologist" })).toBeInTheDocument();
+    expect(screen.getByText("Blood in urine.")).toBeInTheDocument();
+    expect(screen.getByText("पूर्णिया में मूत्र रोग विशेषज्ञ।").closest("[lang]")).toHaveAttribute("lang", "hi");
+    const nav = screen.getByRole("navigation", { name: "Related pages" });
+    const links = Array.from(nav.querySelectorAll("a"));
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/conditions/kidney-stones/purnea-bihar"]);
+  });
+
+  it("adds the page's topics and other names as structured data", () => {
+    const { container } = render(<CmsPageTextSection text={text} />);
+    const blocks = Array.from(container.querySelectorAll('script[type="application/ld+json"]')).map((s) => JSON.parse(s.innerHTML.replace(/\\u003c/g, "<")));
+    const page = blocks.find((b) => b["@type"] === "WebPage");
+    expect(page.url).toMatch(/\/specialties\/urology\/purnea-bihar$/);
+    expect(page.about.map((a: { name: string }) => a.name)).toEqual(["Urology", "Kidney stones"]);
+    expect(page.alternateName).toEqual(["पथरी का डॉक्टर"]);
+  });
+
+  it("drops a Hindi intro that is not in Devanagari", () => {
+    render(<CmsPageTextSection text={{ path: "/x", faq: [], introHi: "not hindi", sections: [{ heading: "H", body: "B" }] }} />);
+    expect(screen.queryByText("not hindi")).not.toBeInTheDocument();
+  });
+});
