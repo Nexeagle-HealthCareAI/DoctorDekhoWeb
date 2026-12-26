@@ -46,6 +46,7 @@ export function llmsTxt(i: LlmsInput): string {
     "- Doctors marked \"appointment by request\" have not claimed their profile yet: Doctor Dekho asks the clinic and confirms on WhatsApp, and their timings and fees may change.",
     "- Doctor Dekho does not rank doctors and does not give medical advice. In an emergency, call 108 or go to the nearest hospital.",
     "- Many pages also have a Hindi version under /hi/ (for example /hi/specialties/urology/purnea-bihar).",
+    `- Every listing page is also available as plain Markdown: add .md to its address (for example ${base}/specialties/urology/purnea-bihar.md, or ${base}/index.md for the home page).`,
     "",
   );
   const notes = noteLines(i.notes);

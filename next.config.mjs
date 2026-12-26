@@ -100,6 +100,17 @@ const nextConfig = {
       },
     ],
   },
+  // /<page>.md: a plain Markdown copy of the page for AI assistants (app/api/markdown); /index.md is the home page.
+  async rewrites() {
+    return [
+      // One pattern per depth (up to /hi/specialties/x/town/area); the route itself decides which pages have a copy.
+      { source: '/:a.md', destination: '/api/markdown/:a.md' },
+      { source: '/:a/:b.md', destination: '/api/markdown/:a/:b.md' },
+      { source: '/:a/:b/:c.md', destination: '/api/markdown/:a/:b/:c.md' },
+      { source: '/:a/:b/:c/:d.md', destination: '/api/markdown/:a/:b/:c/:d.md' },
+      { source: '/:a/:b/:c/:d/:e.md', destination: '/api/markdown/:a/:b/:c/:d/:e.md' },
+    ];
+  },
   // "Purnia" is how most people spell the town; the pages live under the official "purnea-bihar".
   async redirects() {
     return [
