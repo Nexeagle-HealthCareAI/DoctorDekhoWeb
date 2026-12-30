@@ -1,3 +1,4 @@
+import { knownTopics } from "./topics";
 import type { ArticlePersonDto, HealthArticleDto } from "./dto";
 import {
   ARTICLE_SLUG_PATTERN,
@@ -108,6 +109,7 @@ export function mapArticle(dto: HealthArticleDto): HealthArticle | null {
     coverImageUrl: cover,
     coverImageAlt: cover ? text(dto.coverImageAlt) ?? "" : null,
     relatedConditionSlug: type === "MEDICAL" ? text(dto.relatedConditionSlug) : null,
+    topics: knownTopics(dto.tags),
     disclosure: text(dto.disclosure),
     references: (typeof dto.references === "string" ? dto.references : "")
       .split("\n")

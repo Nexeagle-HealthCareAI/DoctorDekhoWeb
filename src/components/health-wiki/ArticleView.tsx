@@ -19,6 +19,7 @@ import ArticleCover from "@/components/health-wiki/ArticleCover";
 import { Disclosure, ReferencesList, SectorNotice } from "@/components/health-wiki/ArticleNotices";
 import ArticleReactions from "@/components/health-wiki/ArticleReactions";
 import ArticleShare from "@/components/health-wiki/ArticleShare";
+import TopicChips from "@/components/health-wiki/TopicChips";
 import { CONTRIBUTOR_ENABLED } from "@/lib/contributor/session";
 import RelatedArticles from "@/components/health-wiki/RelatedArticles";
 import TypeBadge from "@/components/health-wiki/TypeBadge";
@@ -129,6 +130,7 @@ export default async function ArticleView({ article }: { article: HealthArticle 
 
               <ArticleBody markdown={article.content} referenceCount={article.references.length} />
               <ReferencesList items={article.references} />
+              {(article.topics?.length ?? 0) > 0 && <div className="mt-8"><TopicChips slugs={article.topics} /></div>}
               <ArticleReactions slug={article.slug} />
             </div>
           </article>

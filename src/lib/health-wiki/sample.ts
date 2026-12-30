@@ -32,7 +32,7 @@ export const sampleArticles: HealthArticle[] = [
     description: "Symptoms that are easy to miss, and when to go to an emergency room.",
     content: "## Why it is missed\n\nSome heart attacks cause mild discomfort, tiredness or indigestion rather than crushing chest pain. People with diabetes and many women report these milder signs.\n\n## Signs to take seriously\n\n- Pressure or heaviness in the chest that comes and goes\n- Unusual tiredness for a few days\n- Breathlessness with light activity\n- Pain spreading to the jaw, neck or arm\n\n## What to do\n\nCall emergency services. Do not drive yourself.",
     coverImageUrl: "/health-wiki-sample/heart-cover.svg", coverImageAlt: "Abstract red and amber gradient",
-    relatedConditionSlug: "heart-disease",
+    relatedConditionSlug: "heart-disease", topics: ["heart-health", "first-aid-and-emergencies"],
     disclosure: "The author consults for a hospital that treats heart disease.",
     references: ["Indian Council of Medical Research. Acute coronary syndrome guidance."],
     author: imran, reviewer: imran, publishedAt: "2026-10-04T09:00:00Z", updatedAt: "2026-10-04T09:00:00Z",
@@ -42,7 +42,7 @@ export const sampleArticles: HealthArticle[] = [
     description: "What the Ayushman Bharat Digital Mission means for how hospitals store and share patient records.",
     content: "## What is changing\n\nHospitals are linking patient records to a national health ID so that records can follow the patient from one hospital to another.\n\n## What it means for hospitals\n\n- Digital records instead of paper files\n- Consent-based sharing between hospitals\n- A common format for lab reports and discharge summaries\n\n## What to watch\n\nSmaller clinics need affordable software that supports the new format.",
     coverImageUrl: "/health-wiki-sample/sector-cover.svg", coverImageAlt: "Abstract teal and navy gradient",
-    relatedConditionSlug: null, disclosure: null, references: [],
+    relatedConditionSlug: null, topics: ["abdm", "digital-health"], disclosure: null, references: [],
     author: rohan, reviewer: null, publishedAt: "2026-10-03T08:00:00Z", updatedAt: "2026-10-03T08:00:00Z",
   },
   {

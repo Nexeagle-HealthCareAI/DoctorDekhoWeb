@@ -8,6 +8,9 @@ import PatientFooter from "@/components/patient/PatientFooter";
 import ArticleCard from "@/components/health-wiki/ArticleCard";
 import JoinCallout from "@/components/health-wiki/JoinCallout";
 import TypeFilter from "@/components/health-wiki/TypeFilter";
+import TopicChips from "@/components/health-wiki/TopicChips";
+import WikiSearchBox from "@/components/health-wiki/WikiSearchBox";
+import { topicsInUse } from "@/lib/health-wiki/topics";
 import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
 
 // The root layout's title template appends "| Doctor Dekho"; do not repeat the brand here.
@@ -23,6 +26,8 @@ export const revalidate = 300;
 
 export default async function InsightsIndexPage() {
   const articles = (await getPublishedArticles()).filter((a) => a.type === "SECTOR_UPDATE");
+
+  const topics = topicsInUse(articles).map((t) => t.topic.slug);
 
   const breadcrumbs = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
@@ -59,7 +64,9 @@ export default async function InsightsIndexPage() {
               On a phone or tablet the same card follows the articles. */}
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8 xl:gap-10 lg:items-start">
             <div className="min-w-0">
+              <WikiSearchBox />
               <TypeFilter value="insights" />
+              {topics.length > 0 && <div className="mb-8 -mt-3"><TopicChips slugs={topics} label="Browse by topic" /></div>}
 
               {articles.length === 0 ? (
                 <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center">

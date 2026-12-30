@@ -1,3 +1,4 @@
+import TopicChips from "@/components/health-wiki/TopicChips";
 import type { HealthArticle } from "@/lib/health-wiki/types";
 import ArticleBody from "@/components/health-wiki/ArticleBody";
 import ArticleByline from "@/components/health-wiki/ArticleByline";
@@ -19,6 +20,7 @@ export default function ArticlePreview({ article }: { article: HealthArticle }) 
       {article.disclosure && <Disclosure text={article.disclosure} />}
       <ArticleBody markdown={article.content} referenceCount={article.references.length} />
       <ReferencesList items={article.references} />
+      {(article.topics?.length ?? 0) > 0 && <div className="mt-8"><TopicChips slugs={article.topics} link={false} /></div>}
     </article>
   );
 }

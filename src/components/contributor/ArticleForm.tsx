@@ -13,6 +13,8 @@ import { IMAGE_ACCEPT, ImageProblem, checkImageFile, prepareImage } from "@/lib/
 import { addReference } from "@/lib/contributor/cite";
 import { toPreviewArticle } from "@/lib/contributor/preview";
 import { countWords, readingLabel } from "@/lib/health-wiki/reading";
+import { MAX_TOPICS, knownTopics, topicsFor } from "@/lib/health-wiki/topics";
+import { articlePath } from "@/lib/health-wiki/seo";
 import { ARTICLE_TYPE_LABEL } from "@/lib/health-wiki/types";
 import { canSelfPublish, type ArticleDraftInput, type ArticleType, type ContributorMe, type MyArticle } from "@/lib/contributor/types";
 import { cn } from "@/lib/utils";
@@ -69,6 +71,13 @@ export default function ArticleForm({ me, existing }: Props) {
   const [coverAlt, setCoverAlt] = useState(existing?.coverImageAlt ?? "");
   const [condition, setCondition] = useState<string | null>(existing?.relatedConditionSlug ?? null);
   const [references, setReferences] = useState(existing?.references ?? "");
+  const [topics, setTopics] = useState<string[]>(() => knownTopics(existing?.tags));
+  // The article's web address: what is saved, whether the writer may still change it, and the new one being typed.
+  const [slug, setSlug] = useState<string | null>(existing?.slug ?? null);
+  const [canChangeSlug, setCanChangeSlug] = useState(existing?.canChangeSlug ?? !existing);
+  const [slugDraft, setSlugDraft] = useState<string | null>(null);
+  const [slugError, setSlugError] = useState("");
+  const [slugBusy, setSlugBusy] = useState(false);
   const [disclosure, setDisclosure] = useState(existing?.disclosure ?? "");
   // The answer to "anything to disclose?". A saved disclosure is a yes; otherwise it has not been answered in this visit.
   const [disclose, setDisclose] = useState<Disclose>(existing?.disclosure ? "yes" : null);
@@ -89,8 +98,8 @@ export default function ArticleForm({ me, existing }: Props) {
   const draft: ArticleDraftInput = useMemo(() => ({
     type, title: title.trim(), description: description.trim(), content,
     coverImageUrl: coverUrl, coverImageAlt: coverUrl ? coverAlt.trim() || null : null,
-    relatedConditionSlug: medical ? condition : null, disclosure: disclose === "yes" ? disclosure.trim() || null : null, references: references.trim() || null,
-  }), [type, title, description, content, coverUrl, coverAlt, medical, condition, disclose, disclosure, references]);
+    relatedConditionSlug: medical ? condition : null, disclosure: disclose === "yes" ? disclosure.trim() || null : null, references: references.trim() || null, tags: topics,
+  }), [type, title, description, content, coverUrl, coverAlt, medical, condition, disclose, disclosure, references, topics]);
   const snapshot = useMemo(() => JSON.stringify(draft), [draft]);
 
   // What the save reads: always the newest text, whenever the save actually runs.
@@ -110,8 +119,10 @@ export default function ArticleForm({ me, existing }: Props) {
       if (slugRef.current && snap === savedSnapshot.current) return slugRef.current;
       setSaveState("saving");
       const saved = slugRef.current ? await contributorApi.updateArticle(slugRef.current, d) : await contributorApi.createArticle(d);
+      setCanChangeSlug(saved.canChangeSlug ?? false);
       if (!slugRef.current) {
         slugRef.current = saved.slug;
+        setSlug(saved.slug);
         // The page now has the draft's own address, so a reload opens this draft. The editor is not reloaded.
         if (typeof window !== "undefined") window.history.replaceState(null, "", `/contribute/write/${saved.slug}`);
       }
@@ -235,6 +246,33 @@ export default function ArticleForm({ me, existing }: Props) {
     setReferences(next.references);
     return next.number;
   }, []);
+
+  const toggleTopic = (t: string) => setTopics((now) => (now.includes(t) ? now.filter((x) => x !== t) : now.length < MAX_TOPICS ? [...now, t] : now));
+
+  // The writer's own web address for the article. Whatever they have typed in the article is saved first, then the address changes.
+  const tidySlug = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").slice(0, 80);
+  const changeSlug = async () => {
+    const wanted = (slugDraft ?? "").replace(/-+$/, "");
+    if (!slugRef.current || slugBusy) return;
+    if (!wanted) return setSlugError("Type an address, for example hospital-off-paper.");
+    if (wanted === slugRef.current) return setSlugDraft(null);
+    setSlugBusy(true);
+    setSlugError("");
+    try {
+      await saveNow();
+      const saved = await queue.current.catch(() => undefined).then(() => contributorApi.updateArticle(slugRef.current!, { ...latest.current.draft, newSlug: wanted }));
+      slugRef.current = saved.slug;
+      setSlug(saved.slug);
+      setCanChangeSlug(saved.canChangeSlug ?? false);
+      setSlugDraft(null);
+      window.history.replaceState(null, "", `/contribute/write/${saved.slug}`);
+      toast.success("Web address changed.");
+    } catch (err) {
+      setSlugError(messageOf(err));
+    } finally {
+      setSlugBusy(false);
+    }
+  };
 
   const words = useMemo(() => countWords(content), [content]);
   const sources = references.split("\n").filter((l) => l.trim()).length;
@@ -382,6 +420,47 @@ export default function ArticleForm({ me, existing }: Props) {
               </>
             )}
           </section>
+
+          <section className={panel} aria-labelledby="af-topics">
+            <h2 id="af-topics" className={panelTitle}>Topics <span className="font-normal text-slate-400">(optional, up to {MAX_TOPICS})</span></h2>
+            <p className="text-xs text-slate-500">Readers find your article on the page of each topic you choose.</p>
+            <div className="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto pr-1">
+              {topicsFor(type).map((t) => {
+                const on = topics.includes(t.slug);
+                return (
+                  <button key={t.slug} type="button" aria-pressed={on} disabled={locked || (!on && topics.length >= MAX_TOPICS)} onClick={() => toggleTopic(t.slug)}
+                    className={cn("px-2.5 py-1 rounded-full text-xs font-semibold border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal disabled:opacity-40", on ? "bg-brand-teal-ink text-white border-brand-teal-ink" : "bg-white text-slate-700 border-slate-200 hover:border-brand-teal/50")}>
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {slug && (
+            <section className={panel} aria-labelledby="af-address">
+              <h2 id="af-address" className={panelTitle}>Web address</h2>
+              {slugDraft === null ? (
+                <>
+                  <p className="text-xs text-slate-600 break-all">doctordekho.nexeagle.com{articlePath({ slug: "", type })}<b className="text-slate-900">{slug}</b></p>
+                  {canChangeSlug && !locked
+                    ? <button type="button" className="text-xs font-bold text-brand-teal-ink hover:underline" onClick={() => { setSlugDraft(slug); setSlugError(""); }}>Change the address</button>
+                    : <p className="text-xs text-slate-500">{existing?.publishedAt ? "It cannot change now that the article has been live, so links to it keep working." : "It can be changed while the article is a draft."}</p>}
+                </>
+              ) : (
+                <>
+                  <label htmlFor="af-slug" className="block text-xs text-slate-600">Short words joined by hyphens. It cannot change after the article goes live.</label>
+                  <input id="af-slug" className={input} value={slugDraft} maxLength={80} autoFocus spellCheck={false} onChange={(e) => setSlugDraft(tidySlug(e.target.value))}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void changeSlug(); } }} />
+                  {slugError && <p role="alert" className="text-xs font-medium text-red-600">{slugError}</p>}
+                  <div className="flex gap-2">
+                    <button type="button" className={`${primaryBtn} !px-3 !py-2`} disabled={slugBusy} onClick={() => void changeSlug()}>{slugBusy ? "Saving…" : "Save address"}</button>
+                    <button type="button" className={`${secondaryBtn} !px-3 !py-2`} disabled={slugBusy} onClick={() => setSlugDraft(null)}>Cancel</button>
+                  </div>
+                </>
+              )}
+            </section>
+          )}
 
           {medical && (
             <section className={panel}>

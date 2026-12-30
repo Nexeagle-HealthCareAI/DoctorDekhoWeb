@@ -37,6 +37,8 @@ export interface HealthArticleDto {
   coverImageUrl?: string | null;
   coverImageAlt?: string | null;
   relatedConditionSlug?: string | null;
+  /** Topic slugs. */
+  tags?: string[] | null;
   disclosure?: string | null;
   /** One source per line. */
   references?: string | null;

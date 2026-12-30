@@ -81,6 +81,10 @@ export interface MyArticle {
   relatedConditionSlug: string | null;
   disclosure: string | null;
   references: string | null;
+  /** Topic slugs (see health-wiki/topics.ts). */
+  tags?: string[];
+  /** The author may still choose the web address: the article has never been live. */
+  canChangeSlug?: boolean;
   status: ArticleStatus;
   myRole: MyArticleRole;
   authorName: string;
@@ -132,6 +136,10 @@ export interface ArticleDraftInput {
   relatedConditionSlug: string | null;
   disclosure: string | null;
   references: string | null;
+  /** Topic slugs. Left out, the saved ones stay. */
+  tags?: string[];
+  /** A new web address for an article that has never been live. */
+  newSlug?: string;
 }
 
 export type TopicStatus = "SUBMITTED" | "NEEDS_DETAIL" | "ACCEPTED" | "DECLINED" | "ARTICLE_STARTED";

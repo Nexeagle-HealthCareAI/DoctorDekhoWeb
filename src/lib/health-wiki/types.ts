@@ -55,6 +55,8 @@ export interface HealthArticle {
   coverImageUrl: string | null;
   coverImageAlt: string | null;
   relatedConditionSlug: string | null;
+  /** Topic slugs from the fixed list in topics.ts, at most three. */
+  topics?: string[];
   disclosure: string | null;
   references: string[];
   author: ArticlePerson | null;
