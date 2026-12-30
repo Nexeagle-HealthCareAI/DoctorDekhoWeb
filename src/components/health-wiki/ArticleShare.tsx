@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Check, Link2 } from "lucide-react";
 import { SITE_URL } from "@/lib/site";
-import { articlePath } from "@/lib/health-wiki/seo";
 
 const BUTTON =
   "inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700 hover:border-brand-teal hover:text-brand-teal-ink transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal";
@@ -18,10 +17,10 @@ export function shareLinks(title: string, url: string) {
   };
 }
 
-/** Pass an article on: WhatsApp, LinkedIn, X, or copy its link. Plain links, so they work without any script except Copy link. */
-export default function ArticleShare({ slug, title }: { slug: string; title: string }) {
+/** `path` is the article's own address on this site (see articlePath). Pass an article on: WhatsApp, LinkedIn, X, or copy its link. Plain links, so they work without any script except Copy link. */
+export default function ArticleShare({ path, title }: { path: string; title: string }) {
   const [copied, setCopied] = useState(false);
-  const url = `${SITE_URL}${articlePath(slug)}`;
+  const url = `${SITE_URL}${path}`;
   const links = shareLinks(title, url);
   const copy = async () => {
     try {

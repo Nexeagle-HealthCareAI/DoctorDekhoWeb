@@ -20,7 +20,7 @@ vi.mock("@/lib/cms/site", async () => {
   return { ...real, getPlaces: async () => real.mergePlaces([{ city: "Katihar", state: "Bihar", cityId: "katihar-bihar", areas: ["Mirchaibari"], alsoKnownAs: [] }]) };
 });
 vi.mock("@/lib/health-wiki/server", () => ({
-  getPublishedArticles: async () => [{ slug: "kidney-stones", updatedAt: "2026-11-17T04:00:02.271Z" }],
+  getPublishedArticles: async () => [{ slug: "kidney-stones", type: "MEDICAL", updatedAt: "2026-11-17T04:00:02.271Z" }, { slug: "abdm-and-hospital-records", type: "SECTOR_UPDATE", updatedAt: "2026-11-20T04:00:00.000Z" }],
 }));
 
 describe("sitemap", () => {
@@ -47,6 +47,15 @@ describe("sitemap", () => {
     expect(urls).toContain("/doctors/dr-n-alam-cardiologist-purnea--u1");
     expect(urls).toContain("/specialties/cardiology/purnea-bihar");
     expect(urls.filter((u) => u === "/specialties/cardiology/purnea-bihar")).toHaveLength(1);
+  });
+
+  it("lists writing about the health sector under /insights, with the Insights front page, and not under /health", async () => {
+    const sitemap = (await import("./sitemap")).default;
+    const urls = (await sitemap()).map((e) => e.url.replace(/^https?:\/\/[^/]+/, ""));
+    expect(urls).toContain("/insights");
+    expect(urls).toContain("/insights/abdm-and-hospital-records");
+    expect(urls).not.toContain("/health/conditions/abdm-and-hospital-records");
+    expect(urls).toContain("/health/conditions/kidney-stones");
   });
 
   it("gives a last-modified date only where there is a real one (the articles), not 'now' for everything", async () => {

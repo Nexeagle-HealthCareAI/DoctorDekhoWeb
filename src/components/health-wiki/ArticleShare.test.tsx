@@ -14,7 +14,7 @@ describe("ArticleShare", () => {
   it("offers WhatsApp, LinkedIn, X and Copy link, and says when the link is copied", async () => {
     const user = userEvent.setup();
     const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
-    render(<ArticleShare slug="kidney-stones" title="Kidney stones" />);
+    render(<ArticleShare path="/health/conditions/kidney-stones" title="Kidney stones" />);
     for (const name of ["WhatsApp", "LinkedIn", "X"]) expect(screen.getByRole("link", { name })).toHaveAttribute("target", "_blank");
     await user.click(screen.getByRole("button", { name: "Copy link" }));
     expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/\/health\/conditions\/kidney-stones$/));

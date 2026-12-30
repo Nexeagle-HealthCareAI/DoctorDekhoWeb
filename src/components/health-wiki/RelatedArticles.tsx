@@ -13,7 +13,7 @@ export default function RelatedArticles({ articles }: { articles: HealthArticle[
       </h2>
       <div className="space-y-3">
         {articles.map((a) => (
-          <Link key={a.slug} href={articlePath(a.slug)} className="block p-3 rounded-xl border border-slate-100 hover:border-brand-teal/30 hover:bg-slate-50 transition">
+          <Link key={a.slug} href={articlePath(a)} className="block p-3 rounded-xl border border-slate-100 hover:border-brand-teal/30 hover:bg-slate-50 transition">
             <div className="mb-1.5"><TypeBadge type={a.type} /></div>
             <p className="text-sm font-bold text-slate-800 leading-snug">{a.title}</p>
             <p className="text-xs text-slate-500 mt-1 line-clamp-2">{a.description}</p>

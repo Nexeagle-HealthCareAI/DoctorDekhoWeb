@@ -5,7 +5,7 @@ import { uniqueDoctorSlugs, specialties } from "@/data/patient";
 import { getCmsConditionNames, getPlaces } from "@/lib/cms/site";
 import { labSlug } from "@/data/labs";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
-import { articlePath } from "@/lib/health-wiki/seo";
+import { INSIGHTS_PATH, articlePath } from "@/lib/health-wiki/seo";
 import { filterDoctorsByCondition, filterDoctorsByLocation } from "@/lib/filters/doctorLocation";
 import { getAllUnclaimedDoctors } from "@/lib/api/unclaimed";
 import { specialtyIdForCategory } from "@/lib/api/mappers";
@@ -169,8 +169,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const articles = await getPublishedArticles();
     wikiEntries = [
       { url: `${BASE_URL}/health`, ...(articles[0] ? { lastModified: new Date(articles[0].updatedAt) } : {}), changeFrequency: "weekly", priority: 0.7 },
+      // Listed only once it has an article: an empty page is not worth a search engine's visit.
+      ...(articles.some((x) => x.type === "SECTOR_UPDATE") ? [{ url: `${BASE_URL}${INSIGHTS_PATH}`, changeFrequency: "weekly" as const, priority: 0.6 }] : []),
       ...articles.map((a) => ({
-        url: `${BASE_URL}${articlePath(a.slug)}`,
+        url: `${BASE_URL}${articlePath(a)}`,
         lastModified: new Date(a.updatedAt),
         changeFrequency: "monthly" as const,
         priority: 0.8, // High priority for YMYL informational content

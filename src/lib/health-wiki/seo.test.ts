@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { articleDescription, buildArticleJsonLd, buildBreadcrumbJsonLd, jsonLdString } from "./seo";
+import { articleDescription, buildArticleJsonLd, buildBreadcrumbJsonLd, jsonLdString, articlePath } from "./seo";
 import { mapArticle } from "./mappers";
 import type { HealthArticle } from "./types";
 
@@ -47,6 +47,13 @@ describe("buildArticleJsonLd", () => {
   it("makes a local cover URL absolute", () => {
     const ld: any = buildArticleJsonLd(article({ coverImageUrl: "/health-wiki-sample/a.svg" }));
     expect(ld.image).toMatch(/^https?:\/\/.+\/health-wiki-sample\/a\.svg$/);
+  });
+});
+
+describe("articlePath", () => {
+  it("puts a medical guide under /health and writing about the health sector under /insights", () => {
+    expect(articlePath({ slug: "kidney-stones", type: "MEDICAL" })).toBe("/health/conditions/kidney-stones");
+    expect(articlePath({ slug: "abdm-and-hospital-records", type: "SECTOR_UPDATE" })).toBe("/insights/abdm-and-hospital-records");
   });
 });
 

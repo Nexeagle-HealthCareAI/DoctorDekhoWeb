@@ -118,9 +118,9 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
     const known = specialties.map((s) => s.id);
     article = articleForListing({ articles: published, specialtyIds: [specialty.id], knownSpecialtyIds: known });
     moreGuides = published
-      .filter((a) => specialtyIdForCondition(a.relatedConditionSlug, known) === specialty.id && articlePath(a.slug) !== article?.href)
+      .filter((a) => specialtyIdForCondition(a.relatedConditionSlug, known) === specialty.id && articlePath(a) !== article?.href)
       .slice(0, 4)
-      .map((a) => ({ label: a.title, href: articlePath(a.slug) }));
+      .map((a) => ({ label: a.title, href: articlePath(a) }));
   } catch {
     article = null;
   }

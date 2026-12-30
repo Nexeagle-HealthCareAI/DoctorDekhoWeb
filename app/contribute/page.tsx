@@ -8,6 +8,7 @@ import { useContributor, useLoad } from "@/lib/contributor/hooks";
 import { canSelfPublish, isDoctorRole, type ArticleListResponse, type ArticleListTab, type MyArticle } from "@/lib/contributor/types";
 import { ARTICLE_TYPE_LABEL } from "@/lib/health-wiki/types";
 import { formatDate } from "@/lib/health-wiki/format";
+import { articlePath } from "@/lib/health-wiki/seo";
 import { ArticleStatusChip, Banner, Chip, ErrorBox, Loading, PageTitle, VerificationBanner, WaitingChip, card, primaryBtn, secondaryBtn } from "@/components/contributor/ui";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +21,7 @@ function Thumb({ a }: { a: MyArticle }) {
 
 function Row({ a, tab, canEditLive }: { a: MyArticle; tab: ArticleListTab; canEditLive: boolean }) {
   // A verified doctor opens their live article to edit it; everyone else opens it as readers see it.
-  const href = tab === "pending" ? `/contribute/review/${a.slug}` : tab === "drafts" || (tab === "published" && canEditLive && a.myRole === "AUTHOR" && !a.holdForReview) ? `/contribute/write/${a.slug}` : `/health/conditions/${a.slug}`;
+  const href = tab === "pending" ? `/contribute/review/${a.slug}` : tab === "drafts" || (tab === "published" && canEditLive && a.myRole === "AUTHOR" && !a.holdForReview) ? `/contribute/write/${a.slug}` : articlePath(a);
   return (
     <li>
       <Link href={href} className={cn(card, "flex gap-4 items-center p-3 sm:p-4 hover:border-brand-teal/40 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal")}>

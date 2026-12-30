@@ -23,7 +23,7 @@ export async function GET() {
     urls: entries.map((e) => e.url),
     towns: Object.fromEntries(places.cities.map((c) => [c.id, placeLabel(c.name)])),
     specialties: Object.fromEntries(specialties.map((s) => [s.id, s.name])),
-    articles: articles.map((a) => ({ title: a.title, description: a.description, path: articlePath(a.slug) })),
+    articles: articles.map((a) => ({ title: a.title, description: a.description, path: articlePath(a) })),
     notes: cms?.intro,
   });
   return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });

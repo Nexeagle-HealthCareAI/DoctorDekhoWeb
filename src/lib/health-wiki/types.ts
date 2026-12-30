@@ -29,7 +29,7 @@ export interface ArticlePerson {
 }
 
 export interface HealthArticle {
-  /** Public id, used in /health/conditions/{slug}. */
+  /** Public id, used in /health/conditions/{slug} (medical) and /insights/{slug} (sector update). */
   slug: string;
   type: ArticleType;
   title: string;
