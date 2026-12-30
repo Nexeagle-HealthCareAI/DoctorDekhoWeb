@@ -2,7 +2,7 @@
 
 import { doctorLabelPlural } from "@/lib/seo/titles";
 import { SITE_URL } from "@/lib/site";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import DoctorPhoto from "@/components/patient/DoctorPhoto";
 import Link from "next/link";
 import {
@@ -49,9 +49,11 @@ interface DoctorDetailClientProps {
   whatsAppQrCodeDataUrl?: string | null;
   /** The reviews the server already fetched for this doctor, so the page's own HTML shows them (and agrees with its AggregateRating markup). */
   initialReviews?: ReviewsResult;
+  /** Text applied for this page in the CMS (intro, questions, Hindi intro, related links), rendered on the server and shown above the footer. */
+  cmsText?: ReactNode;
 }
 
-export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, canonicalSlug, locationLine, whatsAppQrCodeDataUrl, initialReviews }: DoctorDetailClientProps) {
+export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, canonicalSlug, locationLine, whatsAppQrCodeDataUrl, initialReviews, cmsText }: DoctorDetailClientProps) {
   const { t } = useTranslation();
   const { openNavigation } = useNavigation();
 
@@ -386,6 +388,8 @@ export default function DoctorDetailClient({ doctor, faqs = [], similarDoctors, 
           <Link href={`/doctors/${doctorSlug(doctor, doctor.city)}/share`} rel="nofollow" className="font-semibold text-brand-teal hover:underline">Add this page to your Google listing and website</Link>
         </p>
       </main>
+
+      {cmsText}
 
       <PatientFooter />
 

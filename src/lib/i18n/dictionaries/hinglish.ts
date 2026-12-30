@@ -6,6 +6,7 @@ import type { en } from "./en";
 // language code for it) — only reachable by explicitly picking it in the toggle.
 export const hinglish: Record<keyof typeof en, string> = {
   "topbar.forHospitals": "Hospitals Ke Liye",
+  "topbar.healthWiki": "Health Wiki",
   "topbar.allIndia": "Pura India",
   "topbar.detecting": "Pata lagaya ja raha hai…",
   "topbar.allowLocationPill": "Location Allow Karein",

@@ -5,7 +5,7 @@ import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import { Markdown } from "@tiptap/markdown";
-import { Bold, ImagePlus, Italic, Link2, List, ListOrdered, Loader2, Quote, Redo2, Undo2 } from "lucide-react";
+import { Bold, Code2, ImagePlus, Italic, Link2, List, ListOrdered, Loader2, Quote, Redo2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { contributorApi } from "@/lib/contributor/client";
@@ -57,7 +57,7 @@ export default function RichTextEditor({ initialMarkdown, disabled, onChange, la
       },
       attributes: {
         role: "textbox", "aria-multiline": "true", "aria-labelledby": labelledBy,
-        class: "prose prose-slate max-w-none min-h-[18rem] px-4 py-3 focus:outline-none prose-headings:font-display prose-h2:text-xl prose-h3:text-lg prose-p:text-slate-700 prose-li:text-slate-700 prose-a:text-brand-teal",
+        class: "prose prose-slate max-w-none min-h-[24rem] px-4 py-3 focus:outline-none prose-headings:font-display prose-h2:text-xl prose-h3:text-lg prose-p:text-slate-700 prose-li:text-slate-700 prose-a:text-brand-teal",
       },
     },
   });
@@ -68,7 +68,7 @@ export default function RichTextEditor({ initialMarkdown, disabled, onChange, la
     editor,
     selector: ({ editor: e }) => ({
       bold: e?.isActive("bold") ?? false, italic: e?.isActive("italic") ?? false, bullet: e?.isActive("bulletList") ?? false,
-      ordered: e?.isActive("orderedList") ?? false, quote: e?.isActive("blockquote") ?? false, link: e?.isActive("link") ?? false,
+      ordered: e?.isActive("orderedList") ?? false, quote: e?.isActive("blockquote") ?? false, code: e?.isActive("codeBlock") ?? false, link: e?.isActive("link") ?? false,
       block: e?.isActive("heading", { level: 2 }) ? "h2" : e?.isActive("heading", { level: 3 }) ? "h3" : "p",
       canUndo: e?.can().undo() ?? false, canRedo: e?.can().redo() ?? false,
     }),
@@ -117,10 +117,10 @@ export default function RichTextEditor({ initialMarkdown, disabled, onChange, la
   const off = !!disabled;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white overflow-hidden focus-within:border-brand-teal focus-within:ring-2 focus-within:ring-brand-teal/20">
-      <div role="toolbar" aria-label="Formatting" className="flex flex-wrap items-center gap-1 p-1.5 border-b border-slate-200 bg-slate-50">
+    <div className="rounded-xl border border-slate-200 bg-white overflow-clip focus-within:border-brand-teal focus-within:ring-2 focus-within:ring-brand-teal/20">
+      <div role="toolbar" aria-label="Formatting" className="sticky top-[4.5rem] z-20 flex flex-wrap items-center gap-1 p-1.5 border-b border-slate-200 bg-slate-50">
         <select aria-label="Text style" value={s.block} disabled={off} onChange={(e) => setBlock(e.target.value)} className="text-sm rounded-lg border border-slate-200 bg-white px-2 py-1.5">
-          <option value="p">Paragraph</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option>
+          <option value="p">Normal text</option><option value="h2">Heading</option><option value="h3">Sub-heading</option>
         </select>
         <span className="w-px h-6 bg-slate-200 mx-1" aria-hidden="true" />
         <button type="button" className={tb(s.bold)} title="Bold" aria-label="Bold" aria-pressed={s.bold} disabled={off} onClick={() => editor.chain().focus().toggleBold().run()}><Bold className="w-4 h-4" /></button>
@@ -128,6 +128,7 @@ export default function RichTextEditor({ initialMarkdown, disabled, onChange, la
         <button type="button" className={tb(s.bullet)} title="Bullet list" aria-label="Bullet list" aria-pressed={s.bullet} disabled={off} onClick={() => editor.chain().focus().toggleBulletList().run()}><List className="w-4 h-4" /></button>
         <button type="button" className={tb(s.ordered)} title="Numbered list" aria-label="Numbered list" aria-pressed={s.ordered} disabled={off} onClick={() => editor.chain().focus().toggleOrderedList().run()}><ListOrdered className="w-4 h-4" /></button>
         <button type="button" className={tb(s.quote)} title="Quote" aria-label="Quote" aria-pressed={s.quote} disabled={off} onClick={() => editor.chain().focus().toggleBlockquote().run()}><Quote className="w-4 h-4" /></button>
+        <button type="button" className={tb(s.code)} title="Code block" aria-label="Code block" aria-pressed={s.code} disabled={off} onClick={() => editor.chain().focus().toggleCodeBlock().run()}><Code2 className="w-4 h-4" /></button>
         <button type="button" className={tb(s.link)} title="Link" aria-label="Link" aria-pressed={s.link} disabled={off} onClick={() => { setLinkUrl((editor.getAttributes("link").href as string) || ""); setLinkError(""); setLinkOpen(true); }}><Link2 className="w-4 h-4" /></button>
         <label className={cn(tb(false), "cursor-pointer", (off || uploading) && "opacity-40 cursor-not-allowed")} title="Insert image" aria-label="Insert image">
           {uploading ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <ImagePlus className="w-4 h-4" aria-hidden="true" />}

@@ -4,6 +4,7 @@ import type { en } from "./en";
 // (Kishanganj) audience the feature is targeted at, not literary/formal Bangla.
 export const bn: Record<keyof typeof en, string> = {
   "topbar.forHospitals": "হাসপাতালের জন্য",
+  "topbar.healthWiki": "হেলথ উইকি",
   "topbar.allIndia": "সারা ভারত",
   "topbar.detecting": "খোঁজা হচ্ছে…",
   "topbar.allowLocationPill": "লোকেশনের অনুমতি দিন",

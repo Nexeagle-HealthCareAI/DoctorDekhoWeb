@@ -2,7 +2,15 @@ import { SITE_URL } from "@/lib/site";
 import { DESCRIPTION_MAX } from "@/lib/seo/titles";
 import type { ArticlePerson, HealthArticle } from "./types";
 
-export const articlePath = (slug: string) => `/health/conditions/${slug}`;
+/** Where writing about the health sector lives: its own section, apart from the medical guides under /health. */
+export const INSIGHTS_PATH = "/insights";
+
+/**
+ * An article's address. A medical guide is at /health/conditions/{slug}; writing about the health sector (a SECTOR_UPDATE) is at
+ * /insights/{slug}. Each kind answers only at its own address; the other one redirects there for good.
+ */
+export const articlePath = (a: Pick<HealthArticle, "slug" | "type">) =>
+  a.type === "SECTOR_UPDATE" ? `${INSIGHTS_PATH}/${a.slug}` : `/health/conditions/${a.slug}`;
 
 const absolute = (url: string) => (url.startsWith("/") ? `${SITE_URL}${url}` : url);
 
@@ -66,7 +74,7 @@ export function buildArticleJsonLd(a: HealthArticle) {
     description: articleDescription(a),
     datePublished: a.publishedAt,
     dateModified: a.updatedAt,
-    mainEntityOfPage: `${SITE_URL}${articlePath(a.slug)}`,
+    mainEntityOfPage: `${SITE_URL}${articlePath(a)}`,
     ...(a.coverImageUrl ? { image: absolute(a.coverImageUrl) } : {}),
     ...(a.references.length ? { citation: a.references.map(citation) } : {}),
     ...(a.author ? { author: person(a.author, a.type === "MEDICAL" && a.author.kind !== "WRITER" && a.author.kind !== "HEALTH_WORKER" && a.author.kind !== "STAFF") } : {}),

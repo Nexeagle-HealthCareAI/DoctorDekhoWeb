@@ -34,6 +34,7 @@ export default function PatientFooter() {
               <li><Link href="/hospitals" className={LINK}>Hospitals</Link></li>
               <li><Link href="/labs" className={LINK}>Pathology Labs</Link></li>
               <li><Link href="/health" className={LINK}>Health Wiki</Link></li>
+              <li><Link href="/insights" className={LINK}>Insights</Link></li>
             </ul>
           </nav>
 

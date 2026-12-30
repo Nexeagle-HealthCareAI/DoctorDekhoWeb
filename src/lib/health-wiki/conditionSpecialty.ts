@@ -67,7 +67,7 @@ export function doctorsLinkForCondition(input: { slug: string | null | undefined
  */
 export function articleForListing(input: { articles: HealthArticle[]; specialtyIds: string[]; knownSpecialtyIds: string[]; conditionSlug?: string }): { href: string; title: string } | null {
   const { articles, specialtyIds, knownSpecialtyIds, conditionSlug } = input;
-  const pick = (a: HealthArticle | undefined) => (a ? { href: articlePath(a.slug), title: a.title } : null);
+  const pick = (a: HealthArticle | undefined) => (a ? { href: articlePath(a), title: a.title } : null);
   if (conditionSlug) {
     const exact = pick(articles.find((a) => a.relatedConditionSlug === conditionSlug));
     if (exact) return exact;

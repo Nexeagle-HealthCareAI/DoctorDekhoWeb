@@ -1,5 +1,6 @@
-import { CheckCircle, Clock, ShieldCheck } from "lucide-react";
+import { BookOpen, CheckCircle, Clock, ShieldCheck } from "lucide-react";
 import { formatDate, qualificationLine, registrationLine, roleLine } from "@/lib/health-wiki/format";
+import { readingLabel } from "@/lib/health-wiki/reading";
 import type { HealthArticle } from "@/lib/health-wiki/types";
 import PersonAvatar from "./PersonAvatar";
 
@@ -14,6 +15,7 @@ export default function ArticleByline({ article }: { article: HealthArticle }) {
   const { author, reviewer } = article;
   const reg = reviewer ? registrationLine(reviewer) : null;
   const showAuthorToo = !!author && !!reviewer && author.id !== reviewer.id;
+  const reading = readingLabel(article.content);
 
   return (
     <div className="flex flex-col sm:flex-row gap-5 sm:gap-6 p-5 bg-slate-50 rounded-2xl border border-slate-100 mb-8">
@@ -60,6 +62,11 @@ export default function ArticleByline({ article }: { article: HealthArticle }) {
         <p className="text-xs text-slate-500 flex items-center gap-1.5">
           <Clock className="w-3.5 h-3.5" aria-hidden="true" /> Updated <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>
         </p>
+        {reading && (
+          <p className="text-xs text-slate-500 flex items-center gap-1.5">
+            <BookOpen className="w-3.5 h-3.5" aria-hidden="true" /> {reading}
+          </p>
+        )}
         {reviewer && (
           <p className="text-xs text-slate-500 flex items-center gap-1.5">
             <CheckCircle className="w-3.5 h-3.5 text-brand-teal" aria-hidden="true" /> Evidence based

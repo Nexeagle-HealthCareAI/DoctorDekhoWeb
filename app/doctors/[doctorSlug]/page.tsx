@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getPageText, withPageText } from "@/lib/cms/site";
 import DoctorDetailClient from "@/components/patient/DoctorDetailClient";
+import CmsPageTextSection from "@/components/patient/CmsPageTextSection";
 import UnclaimedDoctorView from "@/components/patient/unclaimed/UnclaimedDoctorView";
 import { getPartnerAlternatives, getUnclaimedDoctor, type UnclaimedDoctor } from "@/lib/api/unclaimed";
 import Link from "next/link";
@@ -252,6 +253,8 @@ export default async function DoctorDetailPage({ params }: PageProps) {
   const similarDoctors = await getSimilarDoctors(doctor);
   const whatsAppQrCodeDataUrl = await getDoctorQrCodeDataUrl(doctor.id);
   const liveReviews = await getLiveReviews(doctor.id);
+  // Text applied for this page in the CMS (Marketing → Manage Website → Pages): intro, questions, Hindi intro, related links.
+  const pageText = await getPageText(`/doctors/${canonicalSlug}`);
 
   const locationLine =
     [doctor.hospitalName, doctor.city].filter(Boolean).join(", ") || doctor.clinic;
@@ -365,7 +368,10 @@ export default async function DoctorDetailPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }}
       />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
+      {/* One FAQPage per page: when the CMS gives questions, CmsPageTextSection carries the FAQPage markup instead. */}
+      {!pageText?.faq?.length && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(doctorFaqSchema(faqs)) }} />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -387,6 +393,7 @@ export default async function DoctorDetailPage({ params }: PageProps) {
         locationLine={locationLine}
         whatsAppQrCodeDataUrl={whatsAppQrCodeDataUrl}
         initialReviews={liveReviews?.initial}
+        cmsText={<CmsPageTextSection text={pageText} />}
       />
     </>
   );

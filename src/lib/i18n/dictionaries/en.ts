@@ -13,6 +13,7 @@
 export const en = {
   // ── Top bar ──────────────────────────────────────────────────────────────
   "topbar.forHospitals": "For Hospitals",
+  "topbar.healthWiki": "Health Wiki",
   "topbar.allIndia": "All India",
   "topbar.detecting": "Detecting…",
   "topbar.allowLocationPill": "Allow Location",
