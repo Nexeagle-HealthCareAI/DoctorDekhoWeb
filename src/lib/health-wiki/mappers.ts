@@ -6,6 +6,7 @@ import {
   type ArticleType,
   type ContributorKind,
   type HealthArticle,
+  type PersonLinks,
 } from "./types";
 
 const KINDS: ContributorKind[] = ["HOSPITAL_DOCTOR", "INDEPENDENT_DOCTOR", "HEALTH_WORKER", "WRITER", "STAFF"];
@@ -25,6 +26,34 @@ export function safeImageUrl(url: unknown): string | null {
   }
 }
 
+/** An https address whose host is `host` or a sub-domain of it (any host when none is given). Anything else is dropped. */
+export function safeLink(url: unknown, host?: string | ((h: string) => boolean)): string | null {
+  const u = text(url);
+  if (!u) return null;
+  try {
+    const parsed = new URL(u);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) return null;
+    const h = parsed.hostname.toLowerCase();
+    const ok = !host ? true : typeof host === "function" ? host(h) : h === host || h.endsWith(`.${host}`);
+    return ok ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+const ORCID = /^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/;
+
+/** The links a public page may show. Each is checked again here, so a bad value in the data can never become a link. */
+export function mapLinks(dto: ArticlePersonDto): PersonLinks {
+  const orcid = text(dto.orcidId)?.toUpperCase() ?? null;
+  return {
+    linkedin: safeLink(dto.linkedInUrl, "linkedin.com"),
+    orcid: orcid && ORCID.test(orcid) ? orcid : null,
+    scholar: safeLink(dto.scholarUrl, (h) => h.startsWith("scholar.google.")),
+    website: safeLink(dto.websiteUrl),
+  };
+}
+
 export function mapPerson(dto: ArticlePersonDto | null | undefined): ArticlePerson | null {
   const name = text(dto?.fullName);
   if (!dto || !name) return null;
@@ -41,6 +70,10 @@ export function mapPerson(dto: ArticlePersonDto | null | undefined): ArticlePers
     registrationNumber: text(dto.registrationNumber),
     registrationCouncil: text(dto.registrationCouncil),
     verified: dto.isRegistrationVerified === true,
+    bio: text(dto.bio),
+    links: mapLinks(dto),
+    profileVerified: dto.isVerified === true || dto.isRegistrationVerified === true,
+    doctorId: text(dto.doctorId),
   };
 }
 

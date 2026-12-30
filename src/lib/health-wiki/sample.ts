@@ -11,7 +11,11 @@ const person = (p: Partial<ArticlePerson> & Pick<ArticlePerson, "id" | "name" | 
 const meera = person({ id: "s1", name: "Dr. Meera Nair", kind: "HOSPITAL_DOCTOR", speciality: "Endocrinologist", qualification: "MBBS, MD, DM (Endocrinology)", registrationNumber: "48213", registrationCouncil: "Delhi Medical Council", verified: true });
 const imran = person({ id: "s2", name: "Dr. Imran Qureshi", kind: "INDEPENDENT_DOCTOR", speciality: "General Physician", qualification: "MBBS, MD (Medicine)", registrationNumber: "40116", registrationCouncil: "Delhi Medical Council", verified: true });
 const team = person({ id: "s3", name: "NexEagle content team", kind: "STAFF", roleTitle: "Editorial" });
-const rohan = person({ id: "s4", name: "Rohan Mehta", kind: "WRITER", roleTitle: "Product manager", organisation: "HealthTech India" });
+const rohan = person({
+  id: "s4", name: "Rohan Mehta", kind: "WRITER", roleTitle: "Product manager", organisation: "HealthTech India", profileVerified: true,
+  bio: "Builds hospital software for small and mid-size hospitals in eastern India. Writes about what works on the ward and at the counter, and what does not.",
+  links: { linkedin: "https://www.linkedin.com/in/example", orcid: "0000-0002-1825-0097", scholar: null, website: "https://example.com" },
+});
 
 export const sampleArticles: HealthArticle[] = [
   {

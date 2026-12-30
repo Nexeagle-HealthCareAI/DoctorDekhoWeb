@@ -15,6 +15,15 @@ export interface ArticlePersonDto {
   registrationNumber?: string | null;
   registrationCouncil?: string | null;
   isRegistrationVerified?: boolean;
+  /** For the person's public page. The four links arrive only for a verified person. */
+  bio?: string | null;
+  linkedInUrl?: string | null;
+  orcidId?: string | null;
+  scholarUrl?: string | null;
+  websiteUrl?: string | null;
+  isVerified?: boolean;
+  /** A hospital doctor's id in the doctor directory. */
+  doctorId?: string | null;
 }
 
 export interface HealthArticleDto {

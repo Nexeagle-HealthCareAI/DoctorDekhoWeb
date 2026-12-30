@@ -2,7 +2,19 @@ import { BookOpen, CheckCircle, Clock, ShieldCheck } from "lucide-react";
 import { formatDate, qualificationLine, registrationLine, roleLine } from "@/lib/health-wiki/format";
 import { readingLabel } from "@/lib/health-wiki/reading";
 import type { HealthArticle } from "@/lib/health-wiki/types";
+import Link from "next/link";
+import { writerPath } from "@/lib/health-wiki/writers";
+import type { ArticlePerson } from "@/lib/health-wiki/types";
 import PersonAvatar from "./PersonAvatar";
+
+/** The person's name, as a link to their public page when they have one. */
+function PersonName({ person }: { person: ArticlePerson }) {
+  const path = writerPath(person);
+  const cls = "text-sm font-bold text-slate-900";
+  return path
+    ? <p className={cls}><Link href={path} className="underline decoration-slate-300 underline-offset-4 hover:text-brand-teal-ink hover:decoration-brand-teal">{person.name}</Link></p>
+    : <p className={cls}>{person.name}</p>;
+}
 
 /**
  * Trust block under the article title.
@@ -27,7 +39,7 @@ export default function ArticleByline({ article }: { article: HealthArticle }) {
               <p className="text-[11px] font-bold text-emerald-600 uppercase tracking-widest flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" /> Medically reviewed by
               </p>
-              <p className="text-sm font-bold text-slate-900">{reviewer.name}</p>
+              <PersonName person={reviewer} />
               <p className="text-xs text-slate-500 break-words">{qualificationLine(reviewer)}</p>
               {reg && <p className="text-xs text-slate-500 break-words">{reg}</p>}
             </div>
@@ -39,7 +51,7 @@ export default function ArticleByline({ article }: { article: HealthArticle }) {
             <PersonAvatar person={author} size={reviewer ? 36 : 48} />
             <div className="min-w-0">
               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Written by</p>
-              <p className="text-sm font-bold text-slate-900">{author.name}</p>
+              <PersonName person={author} />
               <p className="text-xs text-slate-500">{roleLine(author) || qualificationLine(author)}</p>
             </div>
           </div>

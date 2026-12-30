@@ -26,6 +26,22 @@ export interface ArticlePerson {
   registrationCouncil: string | null;
   /** The registration was checked on the NMC register by our team. Only then may the reviewer badge show. */
   verified: boolean;
+  /** The person's own words about themselves, for their public page. */
+  bio?: string | null;
+  /** Shown on the person's public page. The backend sends them only for a person the team has verified. */
+  links?: PersonLinks;
+  /** The team has verified this person. Their public page shows a mark for it. */
+  profileVerified?: boolean;
+  /** A hospital doctor's id in the doctor directory, so their page can link to booking. */
+  doctorId?: string | null;
+}
+
+export interface PersonLinks {
+  linkedin: string | null;
+  /** The bare iD, e.g. 0000-0002-1825-0097. */
+  orcid: string | null;
+  scholar: string | null;
+  website: string | null;
 }
 
 export interface HealthArticle {

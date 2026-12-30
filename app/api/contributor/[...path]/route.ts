@@ -8,7 +8,7 @@ import {
 import * as store from "@/lib/contributor/mockStore";
 import { ALLOWED_SEGMENTS, callUpstream, isUpstreamConfigured } from "@/lib/contributor/upstream";
 import { PATIENT_SESSION_COOKIE } from "@/lib/api/patientSession";
-import type { ArticleDraftInput, EnrolRole, RegisterInput, ReviewDecision, TopicInput } from "@/lib/contributor/types";
+import type { ArticleDraftInput, EnrolRole, RegisterInput, ReviewDecision, TopicInput, ProfileInput } from "@/lib/contributor/types";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +18,8 @@ export const dynamic = "force-dynamic";
 // configured every call answers 503, so a deployment that has not opted in exposes nothing.
 
 // A doctor publishing (or a reviewer approving) changes what /health lists: drop the cached list now instead of after five minutes.
-const changesPublishedList = (method: string, a?: string, c?: string) => method === "POST" && a === "articles" && (c === "submit" || c === "review");
+const changesPublishedList = (method: string, a?: string, c?: string) =>
+  (method === "POST" && a === "articles" && (c === "submit" || c === "review")) || (method === "PATCH" && a === "me");
 
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status });
 const fail = (e: unknown) =>
@@ -62,6 +63,7 @@ async function handle(req: NextRequest, segments: string[]): Promise<NextRespons
   }
   if (method === "POST" && a === "register") return json(store.register(who(), await body<RegisterInput>()));
   if (method === "GET" && a === "me") return json(store.getMe(who()));
+  if (method === "PATCH" && a === "me") { const r = store.updateProfile(who(), await body<ProfileInput>()); revalidateTag("health-articles"); return json(r); }
   if (method === "POST" && a === "logout") {
     store.logout(sessionId);
     const res = json({ ok: true });

@@ -5,6 +5,7 @@ import { uniqueDoctorSlugs, specialties } from "@/data/patient";
 import { getCmsConditionNames, getPlaces } from "@/lib/cms/site";
 import { labSlug } from "@/data/labs";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
+import { collectWriters, writerPath } from "@/lib/health-wiki/writers";
 import { INSIGHTS_PATH, articlePath } from "@/lib/health-wiki/seo";
 import { filterDoctorsByCondition, filterDoctorsByLocation } from "@/lib/filters/doctorLocation";
 import { getAllUnclaimedDoctors } from "@/lib/api/unclaimed";
@@ -177,6 +178,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "monthly" as const,
         priority: 0.8, // High priority for YMYL informational content
       })),
+      // Each writer's and reviewing doctor's public page.
+      ...collectWriters(articles).flatMap((w) => {
+        const path = writerPath(w.person);
+        const newest = [...w.written, ...w.reviewed].map((x) => x.updatedAt).sort().pop();
+        return path ? [{ url: `${BASE_URL}${path}`, ...(newest ? { lastModified: new Date(newest) } : {}), changeFrequency: "monthly" as const, priority: 0.5 }] : [];
+      }),
     ];
   } catch (err) {
     console.error("[sitemap] Health Wiki entry generation failed; sitemap will be missing these URLs:", err);

@@ -42,7 +42,27 @@ export interface ContributorMe {
   registrationNumber: string | null;
   registrationCouncil: string | null;
   rejectReason: string | null;
+  /** The public profile: what readers see on the person's page. */
+  photoUrl?: string | null;
+  bio?: string | null;
+  linkedInUrl?: string | null;
+  /** The bare iD, e.g. 0000-0002-1825-0097. */
+  orcidId?: string | null;
+  scholarUrl?: string | null;
+  websiteUrl?: string | null;
 }
+
+/** What the person can change on their public page. A field left out is not changed; an empty one is cleared. */
+export interface ProfileInput {
+  photoUrl?: string;
+  bio?: string;
+  linkedInUrl?: string;
+  orcidId?: string;
+  scholarUrl?: string;
+  websiteUrl?: string;
+}
+
+export const BIO_MAX = 1000;
 
 export type ArticleStatus = "DRAFT" | "IN_REVIEW" | "PUBLISHED";
 
