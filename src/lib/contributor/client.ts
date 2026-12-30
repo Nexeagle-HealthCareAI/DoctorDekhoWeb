@@ -8,6 +8,7 @@ import type {
   ContributorMe,
   EnrolRole,
   InviteInfo,
+  ProfileInput,
   MyArticle,
   RegisterInput,
   ReviewDecision,
@@ -74,6 +75,8 @@ export const contributorApi = {
   ssoExchange: (code: string) => call<{ signedIn: true; needsRegistration: boolean }>("sso/exchange", send("POST", { code })),
   register: (input: RegisterInput) => call<ContributorMe>("register", send("POST", input)),
   me: () => call<ContributorMe>("me"),
+  /** Save the public profile (photo, bio, links). */
+  updateProfile: (input: ProfileInput) => call<ContributorMe>("me", send("PATCH", input)),
   logout: () => call<{ ok: true }>("logout", send("POST")),
 
   articles: () => call<ArticleListResponse>("articles"),

@@ -18,7 +18,7 @@ export function shareLinks(title: string, url: string) {
 }
 
 /** `path` is the article's own address on this site (see articlePath). Pass an article on: WhatsApp, LinkedIn, X, or copy its link. Plain links, so they work without any script except Copy link. */
-export default function ArticleShare({ path, title }: { path: string; title: string }) {
+export default function ArticleShare({ path, title, label = "Share this article" }: { path: string; title: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   const url = `${SITE_URL}${path}`;
   const links = shareLinks(title, url);
@@ -33,7 +33,7 @@ export default function ArticleShare({ path, title }: { path: string; title: str
   };
   const out = { target: "_blank", rel: "noopener noreferrer" } as const;
   return (
-    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Share this article">
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={label}>
       <span className="text-sm font-semibold text-slate-600 mr-1">Share</span>
       <a className={BUTTON} href={links.whatsapp} {...out}>WhatsApp</a>
       <a className={BUTTON} href={links.linkedin} {...out}>LinkedIn</a>

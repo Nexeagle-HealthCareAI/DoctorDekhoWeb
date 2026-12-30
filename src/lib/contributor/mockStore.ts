@@ -12,6 +12,7 @@ import {
   type ArticleListResponse,
   type ContributorMe,
   type EnrolRole,
+  type ProfileInput,
   type InviteInfo,
   type MyArticle,
   type RegisterInput,
@@ -227,6 +228,32 @@ export function register(id: string, input: RegisterInput): ContributorMe {
 
 export const getMe = (id: string) => publicMe(me(id));
 
+/** Example backend only: the same checks, in short, as the real one makes on the public profile. */
+export function updateProfile(id: string, input: ProfileInput): ContributorMe {
+  const p = me(id);
+  const https = (v: string, host?: (h: string) => boolean): string | null => {
+    try {
+      const u = new URL(v.includes("://") ? v : `https://${v}`);
+      return u.protocol === "https:" && (!host || host(u.hostname.toLowerCase())) ? u.toString() : null;
+    } catch { return null; }
+  };
+  const set = (key: "photoUrl" | "linkedInUrl" | "scholarUrl" | "websiteUrl" | "orcidId" | "bio", raw: string | undefined, clean: (v: string) => string | null, message: string) => {
+    if (raw === undefined) return;
+    const v = raw.trim();
+    const value = v ? clean(v) : null;
+    if (v && value === null) throw new MockError(400, message);
+    (p as ContributorMe)[key] = value;
+  };
+  if ((input.bio ?? "").trim().length > 1000) throw new MockError(400, "The bio is too long (max 1000 characters).");
+  set("bio", input.bio, (v) => v, "");
+  set("photoUrl", input.photoUrl, (v) => (v.startsWith("/api/contributor/images/") ? v : https(v)), "The photo must be an https link.");
+  set("linkedInUrl", input.linkedInUrl, (v) => https(v, (h) => h === "linkedin.com" || h.endsWith(".linkedin.com")), "Enter your LinkedIn address, for example https://www.linkedin.com/in/your-name.");
+  set("orcidId", input.orcidId, (v) => { const m = v.toUpperCase().match(/\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/); return m ? m[0] : null; }, "That ORCID iD does not look right. It has 16 characters, for example 0000-0002-1825-0097.");
+  set("scholarUrl", input.scholarUrl, (v) => https(v, (h) => h.startsWith("scholar.google.")), "Enter the address of your Google Scholar profile (it starts with https://scholar.google).");
+  set("websiteUrl", input.websiteUrl, (v) => https(v), "Enter a website address that starts with https://.");
+  return publicMe(p);
+}
+
 // ── articles ───────────────────────────────────────────────────────────────
 
 export function listArticles(id: string): ArticleListResponse {
@@ -253,7 +280,11 @@ export function publishedForPublic(): HealthArticleDto[] {
       out.push({
         id: a.slug, type: a.type, title: a.title, description: a.description, content: a.content, coverImageUrl: a.coverImageUrl,
         coverImageAlt: a.coverImageAlt, relatedConditionSlug: a.relatedConditionSlug, disclosure: a.disclosure, references: a.references,
-        author: { id: p.id, fullName: p.fullName, type: p.role, speciality: p.speciality, qualification: p.qualification },
+        author: {
+          id: p.id, fullName: p.fullName, type: p.role, speciality: p.speciality, qualification: p.qualification, roleTitle: p.roleTitle, organisation: p.organisation,
+          photoUrl: p.photoUrl, bio: p.bio, isVerified: p.status === "VERIFIED",
+          ...(p.status === "VERIFIED" ? { linkedInUrl: p.linkedInUrl, orcidId: p.orcidId, scholarUrl: p.scholarUrl, websiteUrl: p.websiteUrl } : {}),
+        },
         reviewer: null, publishedAt: a.publishedAt ?? a.updatedAt, updatedAt: a.updatedAt,
       });
     }

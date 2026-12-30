@@ -1,3 +1,4 @@
+import DoctorArticles from "@/components/health-wiki/DoctorArticles";
 import { placeLabel } from "@/lib/seo/placeAliases";
 import { placeSpellings } from "@/lib/seo/keywords";
 import { SITE_URL } from "@/lib/site";
@@ -393,7 +394,7 @@ export default async function DoctorDetailPage({ params }: PageProps) {
         locationLine={locationLine}
         whatsAppQrCodeDataUrl={whatsAppQrCodeDataUrl}
         initialReviews={liveReviews?.initial}
-        cmsText={<CmsPageTextSection text={pageText} />}
+        cmsText={<><DoctorArticles doctorId={doctor.id} doctorName={doctor.name} /><CmsPageTextSection text={pageText} /></>}
       />
     </>
   );

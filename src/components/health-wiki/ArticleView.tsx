@@ -8,6 +8,8 @@ import { doctorsLinkForCondition } from "@/lib/health-wiki/conditionSpecialty";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
 import { INSIGHTS_PATH, articleDescription, articlePath, buildArticleJsonLd, buildBreadcrumbJsonLd, jsonLdString } from "@/lib/health-wiki/seo";
 import type { HealthArticle } from "@/lib/health-wiki/types";
+import { writerLine, writerPath } from "@/lib/health-wiki/writers";
+import PersonAvatar from "@/components/health-wiki/PersonAvatar";
 import PatientTopBar from "@/components/patient/PatientTopBar";
 import PatientFooter from "@/components/patient/PatientFooter";
 import ArticleBody from "@/components/health-wiki/ArticleBody";
@@ -79,6 +81,7 @@ export default async function ArticleView({ article }: { article: HealthArticle 
   // The "find a doctor" card belongs beside a medical guide. Writing about the health sector is read by people who build and run
   // healthcare, so it gets the invitation to write instead.
   const medical = article.type === "MEDICAL";
+  const authorPath = writerPath(article.author);
   const section = medical ? { name: "Health Wiki", path: "/health" } : { name: "Insights", path: INSIGHTS_PATH };
 
   const breadcrumbs = buildBreadcrumbJsonLd([
@@ -159,6 +162,21 @@ export default async function ArticleView({ article }: { article: HealthArticle 
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" /> 100% Verified Experts
               </div>
             </div>
+            )}
+
+            {article.author && authorPath && (
+              <section aria-labelledby="about-writer-heading" className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6">
+                <h2 id="about-writer-heading" className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-4">About the writer</h2>
+                <div className="flex items-center gap-3">
+                  <PersonAvatar person={article.author} size={48} />
+                  <div className="min-w-0">
+                    <Link href={authorPath} className="font-bold text-slate-900 hover:text-brand-teal-ink">{article.author.name}</Link>
+                    {writerLine(article.author) && <p className="text-xs text-slate-600">{writerLine(article.author)}</p>}
+                  </div>
+                </div>
+                {article.author.bio && <p className="text-sm text-slate-600 leading-relaxed mt-4 line-clamp-4">{article.author.bio}</p>}
+                <Link href={authorPath} className="inline-flex items-center min-h-[44px] mt-2 text-sm font-bold text-brand-teal-ink hover:underline">See all articles by {article.author.name}</Link>
+              </section>
             )}
 
             <RelatedArticles articles={related} />

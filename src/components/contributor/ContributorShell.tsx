@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { BadgeCheck, BookOpen, CheckCircle2, Clock, FileText, Lightbulb, PenLine, Plus, User } from "lucide-react";
+import { BadgeCheck, BookOpen, Contact as IdCard, CheckCircle2, Clock, FileText, Lightbulb, PenLine, Plus, User } from "lucide-react";
 import { contributorApi } from "@/lib/contributor/client";
 import { initialsOf } from "@/hooks/usePatientIdentity";
 import { ENROL_ROLE_LABEL, isDoctorRole, type ArticleListResponse, type ContributorMe } from "@/lib/contributor/types";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 // The screens a signed-in contributor works in. The sign-in, join, finish-profile, invitation and hand-off screens have no menu.
 // The writing screens have none either: the whole width is for the article and its details, and "My articles" leads back.
-const WITH_MENU = /^\/contribute(\/(review|topics)(\/|$)|$)/;
+const WITH_MENU = /^\/contribute(\/(review|topics|profile)(\/|$)|$)/;
 
 interface Item {
   key: string;
@@ -51,6 +51,7 @@ function Menu() {
     { key: "published", label: "Published", icon: <CheckCircle2 className="w-5 h-5" />, href: "/contribute?tab=published", count: lists?.published.length, active: home && (tab === "published" || (!tab && !doctor)) },
     { key: "topics", label: "Topic requests", icon: <Lightbulb className="w-5 h-5" />, href: "/contribute/topics", active: pathname === "/contribute/topics" },
     { key: "suggest", label: "Suggest a topic", icon: <Plus className="w-5 h-5" />, href: "/contribute/topics/new", active: pathname === "/contribute/topics/new" },
+    { key: "public", label: "My public page", icon: <IdCard className="w-5 h-5" />, href: "/contribute/profile", active: pathname === "/contribute/profile" },
   ];
 
   return (
