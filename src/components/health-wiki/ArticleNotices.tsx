@@ -62,7 +62,7 @@ export function ReferencesList({ items }: { items: string[] }) {
     <section aria-labelledby="references-heading" className="mt-10 pt-6 border-t border-slate-100">
       <h2 id="references-heading" className="font-display text-lg font-bold text-slate-900 mb-3">References</h2>
       <ol className="list-decimal pl-5 space-y-1.5 text-sm text-slate-600">
-        {items.map((r, i) => <li key={i}>{linkifyReference(r)}</li>)}
+        {items.map((r, i) => <li key={i} id={`ref-${i + 1}`} className="scroll-mt-28 target:bg-teal-50 target:rounded-md">{linkifyReference(r)}</li>)}
       </ol>
     </section>
   );

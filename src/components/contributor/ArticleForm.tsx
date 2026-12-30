@@ -10,6 +10,7 @@ import { contributorApi } from "@/lib/contributor/client";
 import { CONDITION_OPTIONS } from "@/lib/contributor/conditions";
 import { messageOf } from "@/lib/contributor/hooks";
 import { IMAGE_ACCEPT, ImageProblem, checkImageFile, prepareImage } from "@/lib/contributor/prepareImage";
+import { addReference } from "@/lib/contributor/cite";
 import { toPreviewArticle } from "@/lib/contributor/preview";
 import { countWords, readingLabel } from "@/lib/health-wiki/reading";
 import { ARTICLE_TYPE_LABEL } from "@/lib/health-wiki/types";
@@ -225,6 +226,16 @@ export default function ArticleForm({ me, existing }: Props) {
     else setView("write");
   };
 
+  // "Cite a source" in the editor: the line joins the references, and the editor puts its number in the text.
+  const referencesRef = useRef(references);
+  referencesRef.current = references;
+  const cite = useCallback((line: string): number => {
+    const next = addReference(referencesRef.current, line);
+    referencesRef.current = next.references;
+    setReferences(next.references);
+    return next.number;
+  }, []);
+
   const words = useMemo(() => countWords(content), [content]);
   const sources = references.split("\n").filter((l) => l.trim()).length;
   const preview = useMemo(
@@ -316,7 +327,7 @@ export default function ArticleForm({ me, existing }: Props) {
 
           <div className="space-y-1.5">
             <span id="af-content-label" className="sr-only">Content</span>
-            <RichTextEditor initialMarkdown={existing?.content ?? ""} disabled={locked} labelledBy="af-content-label" onChange={setContent} />
+            <RichTextEditor initialMarkdown={existing?.content ?? ""} disabled={locked} labelledBy="af-content-label" onChange={setContent} onCite={cite} />
             {errors.content && <p role="alert" className="text-xs font-medium text-red-600">{errors.content}</p>}
           </div>
 
@@ -379,7 +390,7 @@ export default function ArticleForm({ me, existing }: Props) {
           )}
 
           <section className={panel}>
-            <Field label="References" htmlFor="af-refs" optional hint="One source per line: its name, then its web address. Shown at the end of the article.">
+            <Field label="References" htmlFor="af-refs" optional hint="One source per line, numbered in this order. Cite a source in the editor adds a line here and puts its number in the text.">
               <textarea id="af-refs" rows={4} className={input} value={references} disabled={locked} onChange={(e) => setReferences(e.target.value)} />
             </Field>
           </section>
