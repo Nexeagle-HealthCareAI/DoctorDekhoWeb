@@ -508,7 +508,7 @@ export default function ArticleForm({ me, existing }: Props) {
             {selfPublish
               ? "You are a verified doctor, so your article goes live as soon as you publish it. Nobody reviews it first, and every change is kept in its history. The NexEagle team can pull it back or take it down."
               : medical
-              ? "After you submit, the NexEagle team assigns a reviewing doctor, who publishes it if it is right or tells you what to change. You get a WhatsApp message either way."
+              ? `After you submit, the NexEagle team assigns a reviewing doctor, who publishes it if it is right or tells you what to change. You get ${me.signsInByEmail ? "an email" : "a WhatsApp message"} either way.`
               : "After you submit, a NexEagle editor publishes it if it is right or tells you what to change. Sector updates must not give medical advice."}
           </Banner>
           {!canSubmit && !locked && (

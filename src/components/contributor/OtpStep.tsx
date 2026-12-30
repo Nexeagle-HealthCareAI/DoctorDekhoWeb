@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, RefreshCw, ShieldCheck, Smartphone } from "lucide-react";
+import { ArrowRight, Mail, RefreshCw, ShieldCheck, Smartphone } from "lucide-react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { contributorApi } from "@/lib/contributor/client";
 import { messageOf } from "@/lib/contributor/hooks";
@@ -24,6 +24,12 @@ interface Props {
 
 export default function OtpStep({ inviteToken, role, title = "Confirm it is you", onVerified }: Props) {
   const [phase, setPhase] = useState<"mobile" | "code">("mobile");
+  // WhatsApp by default. Email is offered to anyone who did not come from an invitation link (a link belongs to a WhatsApp number).
+  const [channel, setChannel] = useState<"whatsapp" | "email">("whatsapp");
+  const [email, setEmail] = useState("");
+  const byEmail = channel === "email";
+  const cleanEmail = email.trim().toLowerCase();
+  const emailOk = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(cleanEmail);
   const [country, setCountry] = useState(DEFAULT_COUNTRY);
   const [mobile, setMobile] = useState("");
   const apiMobile = toApiMobile(country, mobile);
@@ -40,14 +46,18 @@ export default function OtpStep({ inviteToken, role, title = "Confirm it is you"
   }, [resendIn]);
 
   const send = async () => {
-    if (!apiMobile) {
+    if (byEmail && !emailOk) {
+      setError("Enter a valid email address.");
+      return;
+    }
+    if (!byEmail && !apiMobile) {
       setError(country.dial === "91" ? "Enter your 10-digit mobile number." : "Enter your WhatsApp number with the right country.");
       return;
     }
     setError(null);
     setBusy(true);
     try {
-      const r = await contributorApi.sendOtp(apiMobile, inviteToken);
+      const r = byEmail ? await contributorApi.sendEmailOtp(cleanEmail) : await contributorApi.sendOtp(apiMobile!, inviteToken);
       setDemoCode(r.devCode ?? null);
       setCode("");
       setPhase("code");
@@ -65,7 +75,7 @@ export default function OtpStep({ inviteToken, role, title = "Confirm it is you"
     setError(null);
     setBusy(true);
     try {
-      const r = await contributorApi.verifyOtp(apiMobile ?? mobile, value, { inviteToken, role });
+      const r = byEmail ? await contributorApi.verifyEmailOtp(cleanEmail, value, role) : await contributorApi.verifyOtp(apiMobile ?? mobile, value, { inviteToken, role });
       onVerified(r.needsRegistration);
     } catch (e) {
       setError(messageOf(e));
@@ -80,10 +90,32 @@ export default function OtpStep({ inviteToken, role, title = "Confirm it is you"
       {phase === "mobile" ? (
         <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); void send(); }}>
           <div className="text-center space-y-2">
-            <div className="w-12 h-12 bg-teal-50 rounded-full flex items-center justify-center mx-auto border border-teal-100"><Smartphone className="w-6 h-6 text-brand-teal" aria-hidden="true" /></div>
+            <div className="w-12 h-12 bg-teal-50 rounded-full flex items-center justify-center mx-auto border border-teal-100">{byEmail ? <Mail className="w-6 h-6 text-brand-teal" aria-hidden="true" /> : <Smartphone className="w-6 h-6 text-brand-teal" aria-hidden="true" />}</div>
             <h2 className="text-xl font-display font-bold text-slate-900">{title}</h2>
-            <p className="text-sm text-slate-500">We send a 6-digit code on WhatsApp to your mobile number.</p>
+            <p className="text-sm text-slate-500">{byEmail ? "We send a 6-digit code to your email. No mobile number is needed." : "We send a 6-digit code on WhatsApp to your mobile number."}</p>
           </div>
+          {!inviteToken && (
+            <div role="group" aria-label="Where to send the code" className="grid grid-cols-2 gap-1 bg-slate-100 rounded-xl p-1">
+              {(["whatsapp", "email"] as const).map((c) => (
+                <button key={c} type="button" aria-pressed={channel === c} onClick={() => { setChannel(c); setError(null); }}
+                  className={cn("py-2 rounded-lg text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal", channel === c ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900")}>
+                  {c === "whatsapp" ? "WhatsApp" : "Email"}
+                </button>
+              ))}
+            </div>
+          )}
+          {byEmail ? (
+            <div className="space-y-1.5">
+              <label htmlFor="otp-email" className="block text-sm font-bold text-slate-800">Email address</label>
+              <input
+                id="otp-email" type="email" inputMode="email" autoComplete="email" autoFocus value={email} maxLength={200}
+                onChange={(e) => setEmail(e.target.value)} placeholder="you@example.org" aria-invalid={!!error}
+                className={cn("w-full px-4 py-3.5 bg-slate-50 border rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-brand-teal/20", error ? "border-red-300" : "border-slate-200 focus:border-brand-teal")}
+              />
+              {error && <p role="alert" className="text-xs font-medium text-red-600">{error}</p>}
+              <p className="text-xs text-slate-500">Updates about your profile and articles will come to this email. It is never shown to readers.</p>
+            </div>
+          ) : (
           <div className="space-y-1.5">
             <label htmlFor="otp-mobile" className="block text-sm font-bold text-slate-800">WhatsApp number</label>
             <div className="flex gap-2">
@@ -103,8 +135,9 @@ export default function OtpStep({ inviteToken, role, title = "Confirm it is you"
             </div>
             {error && <p role="alert" className="text-xs font-medium text-red-600">{error}</p>}
           </div>
-          <button type="submit" disabled={busy || !apiMobile} className={cn(primaryBtn, "w-full py-3.5")}>
-            {busy ? <RefreshCw className="w-4 h-4 animate-spin" aria-label="Sending" /> : <>Send code on WhatsApp <ArrowRight className="w-4 h-4" aria-hidden="true" /></>}
+          )}
+          <button type="submit" disabled={busy || (byEmail ? !emailOk : !apiMobile)} className={cn(primaryBtn, "w-full py-3.5")}>
+            {busy ? <RefreshCw className="w-4 h-4 animate-spin" aria-label="Sending" /> : <>{byEmail ? "Send code by email" : "Send code on WhatsApp"} <ArrowRight className="w-4 h-4" aria-hidden="true" /></>}
           </button>
         </form>
       ) : (
@@ -112,7 +145,7 @@ export default function OtpStep({ inviteToken, role, title = "Confirm it is you"
           <div className="text-center space-y-2">
             <div className="w-12 h-12 bg-sky-50 rounded-full flex items-center justify-center mx-auto border border-sky-100"><ShieldCheck className="w-6 h-6 text-sky-500" aria-hidden="true" /></div>
             <h2 className="text-xl font-display font-bold text-slate-900">Enter the code</h2>
-            <p className="text-sm text-slate-500">Sent on WhatsApp to <b className="text-slate-700">{displayMobile(country, mobile)}</b>. It works for 10 minutes.</p>
+            <p className="text-sm text-slate-500">{byEmail ? "Sent by email to" : "Sent on WhatsApp to"} <b className="text-slate-700 break-all">{byEmail ? cleanEmail : displayMobile(country, mobile)}</b>. It works for 10 minutes.{byEmail ? " Check your spam folder if you do not see it." : ""}</p>
           </div>
           {demoCode && <p className="text-center text-xs rounded-lg bg-amber-50 text-amber-800 border border-amber-200 py-2">Test server only: your code is <b>{demoCode}</b></p>}
           <div className="flex justify-center">
@@ -122,7 +155,7 @@ export default function OtpStep({ inviteToken, role, title = "Confirm it is you"
           </div>
           {error && <p role="alert" className="text-center text-sm font-medium text-red-600">{error}</p>}
           <div className="flex items-center justify-between text-sm">
-            <button type="button" className="font-semibold text-slate-500 hover:text-brand-teal" onClick={() => { setPhase("mobile"); setError(null); }}>Change number</button>
+            <button type="button" className="font-semibold text-slate-500 hover:text-brand-teal" onClick={() => { setPhase("mobile"); setError(null); }}>{byEmail ? "Change email" : "Change number"}</button>
             {resendIn > 0 ? (
               <span className="text-slate-400">Resend in {resendIn}s</span>
             ) : (
