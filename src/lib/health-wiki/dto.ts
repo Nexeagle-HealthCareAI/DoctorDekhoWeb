@@ -10,6 +10,7 @@ export interface ArticlePersonDto {
   speciality?: string | null;
   qualification?: string | null;
   roleTitle?: string | null;
+  profession?: string | null;
   organisation?: string | null;
   photoUrl?: string | null;
   registrationNumber?: string | null;
@@ -37,6 +38,10 @@ export interface HealthArticleDto {
   coverImageUrl?: string | null;
   coverImageAlt?: string | null;
   relatedConditionSlug?: string | null;
+  /** The kind of sector update. */
+  kind?: string | null;
+  /** Topic slugs. */
+  tags?: string[] | null;
   disclosure?: string | null;
   /** One source per line. */
   references?: string | null;

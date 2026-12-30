@@ -1,3 +1,4 @@
+import { professionLabel } from "@/lib/health-wiki/kinds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -77,7 +78,7 @@ function ArticleRow({ a }: { a: HealthArticle }) {
   return (
     <li className="border-b border-slate-100 last:border-0">
       <Link href={articlePath(a)} className="group flex flex-col gap-2 py-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-teal rounded-lg">
-        <span><TypeBadge type={a.type} /></span>
+        <span><TypeBadge type={a.type} kind={a.kind} /></span>
         <span className="font-display text-lg sm:text-xl font-bold leading-snug text-slate-900 group-hover:text-brand-teal-ink transition-colors">{a.title}</span>
         {a.description && <span className="text-sm text-slate-600 leading-relaxed line-clamp-2">{a.description}</span>}
         <span className="text-sm text-slate-600">
@@ -164,6 +165,7 @@ export default async function WriterPage({ params }: PageProps) {
                 )}
               </div>
               {line && <p className="text-base text-slate-700 mt-2">{line}</p>}
+              {!doctor && professionLabel(p.profession) && <p className="text-sm font-semibold text-slate-500 mt-0.5">{professionLabel(p.profession)}</p>}
               {reg && <p className="text-sm text-slate-600 mt-0.5">{reg}</p>}
               {p.bio && <p className="text-base text-slate-700 leading-relaxed mt-4 max-w-2xl whitespace-pre-line">{p.bio}</p>}
 

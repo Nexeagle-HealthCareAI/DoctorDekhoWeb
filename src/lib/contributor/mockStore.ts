@@ -50,7 +50,8 @@ const person = (p: Partial<Person> & Pick<Person, "id" | "role" | "fullName" | "
 const article = (a: Partial<MyArticle> & Pick<MyArticle, "slug" | "title" | "status" | "myRole">): MyArticle => ({
   type: "MEDICAL", description: "", content: "", coverImageUrl: null, coverImageAlt: null, relatedConditionSlug: null,
   disclosure: null, references: null, authorName: "NexEagle content team", reviewerName: null, returnedComment: null,
-  waitingDays: null, awaitingVerification: false, views: null, likes: null, publishedAt: null, updatedAt: ago(1), ...a,
+  waitingDays: null, awaitingVerification: false, views: null, likes: null, publishedAt: null, updatedAt: ago(1), tags: [], ...a,
+  canChangeSlug: a.myRole === "AUTHOR" && a.status === "DRAFT" && !a.publishedAt,
 });
 
 const BP_BODY = "## Know your numbers\n\nA normal reading is below **120/80**. Readings above **140/90** on two visits usually need treatment.\n\n## Daily habits that help\n\n- Cut salt to under 5 g a day\n- Walk 30 minutes, five days a week\n- Check your pressure at home, at the same time each day";
@@ -222,6 +223,7 @@ export function register(id: string, input: RegisterInput): ContributorMe {
     registrationCouncil: doctor ? input.registrationCouncil.trim() : null,
     roleTitle: doctor ? null : input.roleTitle.trim(),
     organisation: doctor ? null : input.organisation.trim() || null,
+    profession: doctor ? null : input.profession || null,
   });
   return publicMe(p);
 }
@@ -279,9 +281,9 @@ export function publishedForPublic(): HealthArticleDto[] {
       seen.add(a.slug);
       out.push({
         id: a.slug, type: a.type, title: a.title, description: a.description, content: a.content, coverImageUrl: a.coverImageUrl,
-        coverImageAlt: a.coverImageAlt, relatedConditionSlug: a.relatedConditionSlug, disclosure: a.disclosure, references: a.references,
+        coverImageAlt: a.coverImageAlt, relatedConditionSlug: a.relatedConditionSlug, disclosure: a.disclosure, references: a.references, tags: a.tags ?? [], kind: a.kind ?? null,
         author: {
-          id: p.id, fullName: p.fullName, type: p.role, speciality: p.speciality, qualification: p.qualification, roleTitle: p.roleTitle, organisation: p.organisation,
+          id: p.id, fullName: p.fullName, type: p.role, speciality: p.speciality, qualification: p.qualification, roleTitle: p.roleTitle, organisation: p.organisation, profession: p.profession ?? null,
           photoUrl: p.photoUrl, bio: p.bio, isVerified: p.status === "VERIFIED",
           ...(p.status === "VERIFIED" ? { linkedInUrl: p.linkedInUrl, orcidId: p.orcidId, scholarUrl: p.scholarUrl, websiteUrl: p.websiteUrl } : {}),
         },
@@ -345,7 +347,15 @@ export function updateDraft(id: string, slug: string, input: ArticleDraftInput):
   const a = findArticle(id, slug);
   if (a.myRole !== "AUTHOR" || a.status !== "DRAFT") throw new MockError(409, "Only a draft can be edited.");
   if (me(id).role === "WRITER" && input.type === "MEDICAL") throw new MockError(403, "Writers can only write Sector updates.");
-  Object.assign(a, input, { updatedAt: new Date().toISOString() });
+  const { newSlug, ...text } = input;
+  if (newSlug && newSlug !== a.slug) {
+    if (!a.canChangeSlug) throw new MockError(409, "The web address cannot change once an article has been live, because links to it would stop working.");
+    if (newSlug.length > 80 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(newSlug)) throw new MockError(400, "Use only small letters, numbers and hyphens in the web address, up to 80 characters.");
+    if (state.people.some((p) => (state.articles[p.id] ?? []).some((x) => x.slug === newSlug))) throw new MockError(409, "Another article already uses that web address. Try a different one.");
+    if (state.history?.[a.slug]) { state.history[newSlug] = state.history[a.slug]; delete state.history[a.slug]; }
+    a.slug = newSlug;
+  }
+  Object.assign(a, text, { tags: text.tags ?? a.tags ?? [], kind: text.type === "SECTOR_UPDATE" ? (text.kind === undefined ? a.kind ?? null : text.kind || null) : null, updatedAt: new Date().toISOString() });
   return a;
 }
 

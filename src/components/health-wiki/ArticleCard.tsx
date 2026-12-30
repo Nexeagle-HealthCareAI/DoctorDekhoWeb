@@ -21,7 +21,7 @@ export default function ArticleCard({ article, priority = false }: { article: He
         </div>
       )}
       <div className="flex flex-col gap-3 p-5 flex-1">
-        <TypeBadge type={article.type} />
+        <TypeBadge type={article.type} kind={article.kind} />
         <h2 className="font-display text-lg font-extrabold text-slate-900 leading-snug group-hover:text-brand-teal transition-colors">{article.title}</h2>
         <p className="text-sm text-slate-500 leading-relaxed line-clamp-3">{article.description}</p>
         <div className="mt-auto pt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">

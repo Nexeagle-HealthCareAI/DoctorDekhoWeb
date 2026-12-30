@@ -1,5 +1,6 @@
 "use client";
 
+import { PROFESSIONS } from "@/lib/health-wiki/kinds";
 import { useRef, useState } from "react";
 import { Camera } from "lucide-react";
 import { contributorApi } from "@/lib/contributor/client";
@@ -28,7 +29,7 @@ export default function RegisterForm({ role, defaultName = "", onDone }: Props) 
   const photoInput = useRef<HTMLInputElement>(null);
   const [v, setV] = useState<RegisterInput>({
     fullName: defaultName, photoUrl: null, bio: "", speciality: "", qualification: "", registrationNumber: "", registrationCouncil: "",
-    registrationYear: "", roleTitle: "", organisation: "", fieldOfWork: "", consent: false,
+    registrationYear: "", roleTitle: "", organisation: "", fieldOfWork: "", profession: "", consent: false,
   });
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
@@ -140,6 +141,14 @@ export default function RegisterForm({ role, defaultName = "", onDone }: Props) 
           <Field label="Organisation" htmlFor="reg-org" optional>
             <input id="reg-org" className={input} value={v.organisation} onChange={(e) => set("organisation", e.target.value)} />
           </Field>
+          {role === "WRITER" && (
+            <Field label="What best describes you?" htmlFor="reg-profession" optional hint="Shown with your name on your public page.">
+              <select id="reg-profession" className={input} value={v.profession ?? ""} onChange={(e) => set("profession", e.target.value)}>
+                <option value="">Choose one</option>
+                {PROFESSIONS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+              </select>
+            </Field>
+          )}
           {role === "WRITER" && (
             <Field label="Field of work in health" htmlFor="reg-field" optional hint="For example: health technology, hospital operations, policy.">
               <input id="reg-field" className={input} value={v.fieldOfWork} onChange={(e) => set("fieldOfWork", e.target.value)} />

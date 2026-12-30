@@ -1,3 +1,4 @@
+import { kindInfo } from "@/lib/health-wiki/kinds";
 import { ARTICLE_TYPE_LABEL, type ArticleType } from "@/lib/health-wiki/types";
 
 const STYLE: Record<ArticleType, string> = {
@@ -5,10 +6,12 @@ const STYLE: Record<ArticleType, string> = {
   SECTOR_UPDATE: "bg-violet-50 text-violet-700 border-violet-100",
 };
 
-export default function TypeBadge({ type }: { type: ArticleType }) {
+/** The article's type, or for a sector update with a kind, that kind ("Research explained", "Opinion"). */
+export default function TypeBadge({ type, kind }: { type: ArticleType; kind?: string | null }) {
+  const label = (type === "SECTOR_UPDATE" && kindInfo(kind)?.label) || ARTICLE_TYPE_LABEL[type];
   return (
     <span className={`inline-block w-fit text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border ${STYLE[type]}`}>
-      {ARTICLE_TYPE_LABEL[type]}
+      {label}
     </span>
   );
 }

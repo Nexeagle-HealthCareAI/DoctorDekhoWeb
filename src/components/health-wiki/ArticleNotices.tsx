@@ -2,7 +2,15 @@ import type { ReactNode } from "react";
 import { Info } from "lucide-react";
 
 /** Shown on every SECTOR UPDATE. */
-export function SectorNotice() {
+export function SectorNotice({ kind }: { kind?: string | null }) {
+  if (kind === "OPINION") {
+    return (
+      <div role="note" className="flex gap-3 items-start rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600 mb-8">
+        <Info className="w-4 h-4 mt-0.5 text-slate-400 shrink-0" aria-hidden="true" />
+        <p><b className="text-slate-800">Opinion.</b> These are the writer&apos;s own views, not those of Doctor Dekho, and not medical advice. For your own health, talk to a doctor.</p>
+      </div>
+    );
+  }
   return (
     <div role="note" className="flex gap-3 items-start rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600 mb-8">
       <Info className="w-4 h-4 mt-0.5 text-slate-400 shrink-0" aria-hidden="true" />

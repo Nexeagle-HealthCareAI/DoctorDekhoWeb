@@ -14,7 +14,7 @@ export type ContributorRole = EnrolRole | "HOSPITAL_DOCTOR";
 export const ENROL_ROLE_LABEL: Record<EnrolRole, string> = {
   INDEPENDENT_DOCTOR: "Independent doctor",
   HEALTH_WORKER: "Health worker",
-  WRITER: "Writer / technologist",
+  WRITER: "Researcher, technologist or writer",
 };
 
 export const isDoctorRole = (r: ContributorRole) => r === "INDEPENDENT_DOCTOR" || r === "HOSPITAL_DOCTOR";
@@ -39,6 +39,7 @@ export interface ContributorMe {
   qualification: string | null;
   roleTitle: string | null;
   organisation: string | null;
+  profession?: string | null;
   registrationNumber: string | null;
   registrationCouncil: string | null;
   rejectReason: string | null;
@@ -81,6 +82,12 @@ export interface MyArticle {
   relatedConditionSlug: string | null;
   disclosure: string | null;
   references: string | null;
+  /** The kind of sector update (see health-wiki/kinds.ts). */
+  kind?: string | null;
+  /** Topic slugs (see health-wiki/topics.ts). */
+  tags?: string[];
+  /** The author may still choose the web address: the article has never been live. */
+  canChangeSlug?: boolean;
   status: ArticleStatus;
   myRole: MyArticleRole;
   authorName: string;
@@ -132,6 +139,12 @@ export interface ArticleDraftInput {
   relatedConditionSlug: string | null;
   disclosure: string | null;
   references: string | null;
+  /** The kind of sector update; an empty string clears it. Left out, the saved one stays. */
+  kind?: string;
+  /** Topic slugs. Left out, the saved ones stay. */
+  tags?: string[];
+  /** A new web address for an article that has never been live. */
+  newSlug?: string;
 }
 
 export type TopicStatus = "SUBMITTED" | "NEEDS_DETAIL" | "ACCEPTED" | "DECLINED" | "ARTICLE_STARTED";
@@ -194,6 +207,8 @@ export interface RegisterInput {
   roleTitle: string;
   organisation: string;
   fieldOfWork: string;
+  /** What a writer is (see health-wiki/kinds.ts). Empty when not chosen. */
+  profession?: string;
   consent: boolean;
 }
 

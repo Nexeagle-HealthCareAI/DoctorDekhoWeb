@@ -7,6 +7,7 @@ import { labSlug } from "@/data/labs";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
 import { collectWriters, writerPath } from "@/lib/health-wiki/writers";
 import { INSIGHTS_PATH, articlePath } from "@/lib/health-wiki/seo";
+import { articlesOfTopic, topicPath, topicsInUse } from "@/lib/health-wiki/topics";
 import { filterDoctorsByCondition, filterDoctorsByLocation } from "@/lib/filters/doctorLocation";
 import { getAllUnclaimedDoctors } from "@/lib/api/unclaimed";
 import { specialtyIdForCategory } from "@/lib/api/mappers";
@@ -183,6 +184,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         const path = writerPath(w.person);
         const newest = [...w.written, ...w.reviewed].map((x) => x.updatedAt).sort().pop();
         return path ? [{ url: `${BASE_URL}${path}`, ...(newest ? { lastModified: new Date(newest) } : {}), changeFrequency: "monthly" as const, priority: 0.5 }] : [];
+      }),
+      // Each topic that has at least one article.
+      ...topicsInUse(articles).map(({ topic }) => {
+        const newest = articlesOfTopic(articles, topic.slug).map((x) => x.updatedAt).sort().pop();
+        return { url: `${BASE_URL}${topicPath(topic.slug)}`, ...(newest ? { lastModified: new Date(newest) } : {}), changeFrequency: "weekly" as const, priority: 0.6 };
       }),
     ];
   } catch (err) {

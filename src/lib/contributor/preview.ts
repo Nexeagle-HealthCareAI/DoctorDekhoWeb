@@ -1,3 +1,4 @@
+import { knownTopics } from "@/lib/health-wiki/topics";
 import type { HealthArticle } from "@/lib/health-wiki/types";
 import type { ContributorMe, MyArticle } from "./types";
 
@@ -27,6 +28,8 @@ export function toPreviewArticle(a: MyArticle, opts: { reviewerAs?: ContributorM
     coverImageUrl: a.coverImageUrl,
     coverImageAlt: a.coverImageAlt,
     relatedConditionSlug: a.type === "MEDICAL" ? a.relatedConditionSlug : null,
+    topics: knownTopics(a.tags),
+    kind: a.type === "SECTOR_UPDATE" ? a.kind ?? null : null,
     disclosure: a.disclosure,
     references: lines(a.references),
     author,

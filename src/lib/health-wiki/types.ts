@@ -21,6 +21,8 @@ export interface ArticlePerson {
   qualification: string | null;
   roleTitle: string | null;
   organisation: string | null;
+  /** What a writer is (RESEARCHER, ENGINEER, ...; see kinds.ts). Not set for doctors. */
+  profession?: string | null;
   photoUrl: string | null;
   registrationNumber: string | null;
   registrationCouncil: string | null;
@@ -55,6 +57,10 @@ export interface HealthArticle {
   coverImageUrl: string | null;
   coverImageAlt: string | null;
   relatedConditionSlug: string | null;
+  /** The kind of sector update (see kinds.ts): ANALYSIS, RESEARCH, CASE_STUDY, ENGINEERING or OPINION. Null when not chosen, and for a medical article. */
+  kind?: string | null;
+  /** Topic slugs from the fixed list in topics.ts, at most three. */
+  topics?: string[];
   disclosure: string | null;
   references: string[];
   author: ArticlePerson | null;

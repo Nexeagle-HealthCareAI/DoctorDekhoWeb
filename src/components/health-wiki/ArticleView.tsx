@@ -19,6 +19,7 @@ import ArticleCover from "@/components/health-wiki/ArticleCover";
 import { Disclosure, ReferencesList, SectorNotice } from "@/components/health-wiki/ArticleNotices";
 import ArticleReactions from "@/components/health-wiki/ArticleReactions";
 import ArticleShare from "@/components/health-wiki/ArticleShare";
+import TopicChips from "@/components/health-wiki/TopicChips";
 import { CONTRIBUTOR_ENABLED } from "@/lib/contributor/session";
 import RelatedArticles from "@/components/health-wiki/RelatedArticles";
 import TypeBadge from "@/components/health-wiki/TypeBadge";
@@ -112,7 +113,7 @@ export default async function ArticleView({ article }: { article: HealthArticle 
 
         <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_22rem] gap-8 lg:gap-12">
           <article className="min-w-0 bg-white rounded-3xl p-5 sm:p-10 border border-slate-200/80 shadow-sm">
-            <div className="mb-4"><TypeBadge type={article.type} /></div>
+            <div className="mb-4"><TypeBadge type={article.type} kind={article.kind} /></div>
             <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight mb-5 break-words">{article.title}</h1>
             {article.description && <p className="text-lg text-slate-600 mb-8 leading-relaxed max-w-3xl">{article.description}</p>}
 
@@ -124,11 +125,12 @@ export default async function ArticleView({ article }: { article: HealthArticle 
             <div className="mb-8"><ArticleShare path={articlePath(article)} title={article.title} /></div>
             {/* The page is wide, but running text stays at a comfortable line length. */}
             <div className="max-w-3xl">
-              {article.type === "SECTOR_UPDATE" && <SectorNotice />}
+              {article.type === "SECTOR_UPDATE" && <SectorNotice kind={article.kind} />}
               {article.disclosure && <Disclosure text={article.disclosure} />}
 
               <ArticleBody markdown={article.content} referenceCount={article.references.length} />
               <ReferencesList items={article.references} />
+              {(article.topics?.length ?? 0) > 0 && <div className="mt-8"><TopicChips slugs={article.topics} /></div>}
               <ArticleReactions slug={article.slug} />
             </div>
           </article>

@@ -90,6 +90,17 @@ describe("articles", () => {
     expect(l.published).toHaveLength(2);
     expect(l.drafts).toHaveLength(1);
   });
+  it("lets the author choose a draft's web address and topics, and refuses an address that is taken or once the article is live", () => {
+    const id = verified();
+    const a = s.createDraft(id, { ...draft, tags: ["abdm"] });
+    expect(a.canChangeSlug).toBe(true);
+    const moved = s.updateDraft(id, a.slug, { ...draft, newSlug: "my-own-address" });
+    expect(moved.slug).toBe("my-own-address");
+    expect(moved.tags).toEqual(["abdm"]);
+    expect(s.updateDraft(id, "my-own-address", { ...draft, tags: [] }).tags).toEqual([]);
+    expect(() => s.updateDraft(id, "my-own-address", { ...draft, newSlug: "Not Valid" })).toThrowError(expect.objectContaining({ status: 400 }));
+    expect(() => s.updateDraft(id, "my-own-address", { ...draft, newSlug: "silent-heart-attack" })).toThrowError(expect.objectContaining({ status: 409 }));
+  });
   it("publishes a verified doctor's draft at once, with no reviewer", () => {
     const id = verified();
     const a = s.createDraft(id, draft);
