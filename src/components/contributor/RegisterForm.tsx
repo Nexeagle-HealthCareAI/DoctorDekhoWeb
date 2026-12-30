@@ -155,7 +155,7 @@ export default function RegisterForm({ role, defaultName = "", onDone }: Props) 
       <Banner tone="warn">
         {doctor
           ? "Our team checks your registration on the NMC register, usually within one working day. You can read and prepare drafts meanwhile, but your name and badge go live only after it is verified."
-          : "Our team approves new profiles, usually within one working day. You can prepare drafts meanwhile and submit them after approval."}
+          : "Our team approves new profiles, usually within one working day. You can write and send articles for review meanwhile."}
       </Banner>
 
       <div className="space-y-1">

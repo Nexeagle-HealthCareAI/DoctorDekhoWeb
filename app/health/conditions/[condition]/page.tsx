@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ChevronRight, ShieldCheck, Stethoscope } from "lucide-react";
+import { ChevronRight, PenLine, ShieldCheck, Stethoscope } from "lucide-react";
 import { SITE_URL } from "@/lib/site";
 import { CITIES, cityId, specialties } from "@/data/patient";
 import { getAllDoctors } from "@/lib/api/server";
@@ -16,6 +16,8 @@ import ArticleByline from "@/components/health-wiki/ArticleByline";
 import ArticleCover from "@/components/health-wiki/ArticleCover";
 import { Disclosure, ReferencesList, SectorNotice } from "@/components/health-wiki/ArticleNotices";
 import ArticleReactions from "@/components/health-wiki/ArticleReactions";
+import ArticleShare from "@/components/health-wiki/ArticleShare";
+import { CONTRIBUTOR_ENABLED } from "@/lib/contributor/session";
 import RelatedArticles from "@/components/health-wiki/RelatedArticles";
 import TypeBadge from "@/components/health-wiki/TypeBadge";
 import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
@@ -86,9 +88,17 @@ export default async function HealthArticlePage({ params }: PageProps) {
     });
   const specialistHref = conditionLink ?? "/";
 
-  // Other articles, same type first, so each page leads on to related content.
+  // Other articles: first those about the same condition, then the same type, then the rest, so each page leads on to related reading.
   const others = (await getPublishedArticles()).filter((a) => a.slug !== article.slug);
-  const related = [...others.filter((a) => a.type === article.type), ...others.filter((a) => a.type !== article.type)].slice(0, 4);
+  const sameCondition = (a: (typeof others)[number]) => !!article.relatedConditionSlug && a.relatedConditionSlug === article.relatedConditionSlug;
+  const related = [
+    ...others.filter(sameCondition),
+    ...others.filter((a) => !sameCondition(a) && a.type === article.type),
+    ...others.filter((a) => !sameCondition(a) && a.type !== article.type),
+  ].slice(0, 4);
+  // The "find a doctor" card belongs beside a medical guide. Writing about the health sector is read by people who build and run
+  // healthcare, so it gets the invitation to write instead.
+  const medical = article.type === "MEDICAL";
 
   const breadcrumbs = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
@@ -127,6 +137,7 @@ export default async function HealthArticlePage({ params }: PageProps) {
             )}
 
             <ArticleByline article={article} />
+            <div className="mb-8"><ArticleShare slug={article.slug} title={article.title} /></div>
             {/* The page is wide, but running text stays at a comfortable line length. */}
             <div className="max-w-3xl">
               {article.type === "SECTOR_UPDATE" && <SectorNotice />}
@@ -139,6 +150,17 @@ export default async function HealthArticlePage({ params }: PageProps) {
           </article>
 
           <aside className="space-y-6 min-w-0">
+            {!medical && CONTRIBUTOR_ENABLED && (
+              <section aria-labelledby="write-wiki-heading" className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6">
+                <div className="w-12 h-12 rounded-2xl bg-teal-50 border border-teal-100 flex items-center justify-center mb-4">
+                  <PenLine className="w-6 h-6 text-brand-teal" aria-hidden="true" />
+                </div>
+                <h2 id="write-wiki-heading" className="font-display text-xl font-extrabold text-slate-900 mb-2">Write for the Health Wiki</h2>
+                <p className="text-sm text-slate-600 mb-5 leading-relaxed">Doctors, health workers and people who build and run healthcare share what they know here.</p>
+                <Link href="/contribute/join" className="block w-full bg-brand-teal-ink text-white text-center py-3.5 rounded-xl font-bold text-sm hover:opacity-90 transition">Join as a contributor</Link>
+              </section>
+            )}
+            {medical && (
             <div className="bg-gradient-to-br from-brand-teal to-emerald-600 rounded-3xl p-6 text-white shadow-xl lg:sticky lg:top-24">
               <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-md mb-5 border border-white/20">
                 <Stethoscope className="w-6 h-6 text-white" aria-hidden="true" />
@@ -156,6 +178,7 @@ export default async function HealthArticlePage({ params }: PageProps) {
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" /> 100% Verified Experts
               </div>
             </div>
+            )}
 
             <RelatedArticles articles={related} />
           </aside>

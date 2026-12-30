@@ -61,12 +61,22 @@ describe("Contributor area menu", () => {
     expect(screen.getAllByRole("link", { name: /Pending at you/ })).toHaveLength(1); // only the doctor's menu
   });
 
-  it("marks a draft being edited as My drafts, and a review as Pending at you", async () => {
-    nav.pathname = "/contribute/write/my-draft";
+  it("marks a review as Pending at you", async () => {
+    nav.pathname = "/contribute/review/some-article";
     renderShell();
     await screen.findByText("Dr. Asha Rao");
-    expect(item(/My drafts/)).toHaveAttribute("aria-current", "page");
+    expect(item(/Pending at you/)).toHaveAttribute("aria-current", "page");
     expect(item(/Write an article/)).not.toHaveAttribute("aria-current");
+  });
+
+  it("gives the writing screens the whole width: no menu beside a new article or a draft", async () => {
+    for (const path of ["/contribute/write", "/contribute/write/my-draft"]) {
+      nav.pathname = path;
+      const { unmount } = renderShell();
+      expect(screen.getByText("screen")).toBeInTheDocument();
+      expect(screen.queryByRole("navigation", { name: "Your work" })).toBeNull();
+      unmount();
+    }
   });
 
   it("has no menu on the sign-in, join and finish-your-profile screens", async () => {

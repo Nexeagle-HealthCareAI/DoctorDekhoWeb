@@ -58,7 +58,7 @@ export default async function HealthWikiIndexPage({ searchParams }: { searchPara
         <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3">Health Wiki</h1>
           <p className="text-lg text-slate-600 mb-8 max-w-3xl leading-relaxed">
-            Medically reviewed guides on common conditions and symptoms, written with verified doctors
+            Health guides on common conditions and symptoms, written or reviewed by verified doctors
             {hasSectorUpdates ? ", plus updates on what is happening in the health sector" : ""}.
           </p>
 

@@ -10,7 +10,8 @@ import { ENROL_ROLE_LABEL, isDoctorRole, type ArticleListResponse, type Contribu
 import { cn } from "@/lib/utils";
 
 // The screens a signed-in contributor works in. The sign-in, join, finish-profile, invitation and hand-off screens have no menu.
-const WITH_MENU = /^\/contribute(\/(write|review|topics)(\/|$)|$)/;
+// The writing screens have none either: the whole width is for the article and its details, and "My articles" leads back.
+const WITH_MENU = /^\/contribute(\/(review|topics)(\/|$)|$)/;
 
 interface Item {
   key: string;

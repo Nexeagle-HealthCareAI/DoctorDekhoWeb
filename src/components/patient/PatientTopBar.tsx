@@ -3,7 +3,7 @@
 import { SITE_URL, BUSINESS_URL } from "@/lib/site";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ArrowLeft } from "lucide-react";
+import { ArrowRight, ArrowLeft, BookOpen } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/lib/i18n/I18nContext";
@@ -59,6 +59,12 @@ export default function PatientTopBar({
 
           {/* ── Right: Provider CTA + account ── */}
           <div className="flex items-center gap-1.5 sm:gap-5">
+
+            {/* Health Wiki: in the top menu on every patient page (a phone keeps it in the footer, where there is room) */}
+            <Link href="/health" className="hidden md:inline-flex items-center gap-2 min-h-[44px] px-2 text-sm font-bold text-slate-700 hover:text-brand-teal-ink transition-colors">
+              <BookOpen className="w-4 h-4" aria-hidden="true" />
+              <span>{t("topbar.healthWiki")}</span>
+            </Link>
 
             {/* Provider CTA */}
             <Link href={BUSINESS_URL} className="shrink-0" aria-label={t("topbar.forHospitals")}>

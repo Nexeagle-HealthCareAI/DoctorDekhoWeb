@@ -4,6 +4,7 @@ import type { en } from "./en";
 // officialese, matching the "elderly patient" persona from the feature spec.
 export const hi: Record<keyof typeof en, string> = {
   "topbar.forHospitals": "अस्पतालों के लिए",
+  "topbar.healthWiki": "हेल्थ विकी",
   "topbar.allIndia": "पूरा भारत",
   "topbar.detecting": "पता लगाया जा रहा है…",
   "topbar.allowLocationPill": "लोकेशन की अनुमति दें",
