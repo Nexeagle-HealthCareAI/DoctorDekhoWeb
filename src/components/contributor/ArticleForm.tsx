@@ -15,6 +15,7 @@ import { toPreviewArticle } from "@/lib/contributor/preview";
 import { countWords, readingLabel } from "@/lib/health-wiki/reading";
 import { MAX_TOPICS, knownTopics, topicsFor } from "@/lib/health-wiki/topics";
 import { articlePath } from "@/lib/health-wiki/seo";
+import { ARTICLE_KINDS, kindInfo } from "@/lib/health-wiki/kinds";
 import { ARTICLE_TYPE_LABEL } from "@/lib/health-wiki/types";
 import { canSelfPublish, type ArticleDraftInput, type ArticleType, type ContributorMe, type MyArticle } from "@/lib/contributor/types";
 import { cn } from "@/lib/utils";
@@ -33,7 +34,7 @@ const RichTextEditor = dynamic(() => import("./RichTextEditor"), {
 /** How long the writer must stop typing before the draft is saved for them. */
 export const AUTOSAVE_AFTER_MS = 2500;
 
-type Errors = Partial<Record<"title" | "content" | "cover" | "disclosure" | "form", string>>;
+type Errors = Partial<Record<"title" | "content" | "cover" | "disclosure" | "references" | "form", string>>;
 type SaveState = "clean" | "unsaved" | "saving" | "saved" | "failed";
 type Disclose = "none" | "yes" | null;
 
@@ -72,6 +73,7 @@ export default function ArticleForm({ me, existing }: Props) {
   const [condition, setCondition] = useState<string | null>(existing?.relatedConditionSlug ?? null);
   const [references, setReferences] = useState(existing?.references ?? "");
   const [topics, setTopics] = useState<string[]>(() => knownTopics(existing?.tags));
+  const [kind, setKind] = useState<string>(existing?.kind ?? "");
   // The article's web address: what is saved, whether the writer may still change it, and the new one being typed.
   const [slug, setSlug] = useState<string | null>(existing?.slug ?? null);
   const [canChangeSlug, setCanChangeSlug] = useState(existing?.canChangeSlug ?? !existing);
@@ -98,8 +100,8 @@ export default function ArticleForm({ me, existing }: Props) {
   const draft: ArticleDraftInput = useMemo(() => ({
     type, title: title.trim(), description: description.trim(), content,
     coverImageUrl: coverUrl, coverImageAlt: coverUrl ? coverAlt.trim() || null : null,
-    relatedConditionSlug: medical ? condition : null, disclosure: disclose === "yes" ? disclosure.trim() || null : null, references: references.trim() || null, tags: topics,
-  }), [type, title, description, content, coverUrl, coverAlt, medical, condition, disclose, disclosure, references, topics]);
+    relatedConditionSlug: medical ? condition : null, disclosure: disclose === "yes" ? disclosure.trim() || null : null, references: references.trim() || null, tags: topics, kind: medical ? "" : kind,
+  }), [type, title, description, content, coverUrl, coverAlt, medical, condition, disclose, disclosure, references, topics, kind]);
   const snapshot = useMemo(() => JSON.stringify(draft), [draft]);
 
   // What the save reads: always the newest text, whenever the save actually runs.
@@ -165,6 +167,8 @@ export default function ArticleForm({ me, existing }: Props) {
     if (submit && disclose === "yes" && !disclosure.trim()) e.disclosure = "Write what you are disclosing, or choose Nothing to disclose.";
     // Writing about the health sector often touches the writer's own employer or product, so the question must be answered.
     if (submit && !medical && disclose === null) e.disclosure = "Choose one: nothing to disclose, or explain.";
+    // An article that explains research must name the research.
+    if (submit && !medical && kind === "RESEARCH" && !references.trim()) e.references = "Add the study or paper you are explaining. Cite a source in the editor does it for you.";
     return e;
   };
 
@@ -347,7 +351,16 @@ export default function ArticleForm({ me, existing }: Props) {
               {!writer && <option value="MEDICAL">{ARTICLE_TYPE_LABEL.MEDICAL}</option>}
               <option value="SECTOR_UPDATE">{ARTICLE_TYPE_LABEL.SECTOR_UPDATE}</option>
             </select>
-            <span className="text-xs text-slate-500">{medical ? "A guide for patients and families." : "News and trends in the health sector. No medical advice."}</span>
+            {!medical && (
+              <>
+                <label htmlFor="af-kind" className="text-sm font-bold text-slate-800 sm:ml-2">Kind</label>
+                <select id="af-kind" className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-brand-teal disabled:opacity-60" value={kind} disabled={locked} onChange={(e) => setKind(e.target.value)}>
+                  <option value="">Not chosen</option>
+                  {ARTICLE_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
+                </select>
+              </>
+            )}
+            <span className="text-xs text-slate-500 basis-full sm:basis-auto">{medical ? "A guide for patients and families." : kindInfo(kind)?.hint ?? "News and trends in the health sector. No medical advice."}</span>
           </div>
 
           <div>
@@ -472,6 +485,7 @@ export default function ArticleForm({ me, existing }: Props) {
             <Field label="References" htmlFor="af-refs" optional hint="One source per line, numbered in this order. Cite a source in the editor adds a line here and puts its number in the text.">
               <textarea id="af-refs" rows={4} className={input} value={references} disabled={locked} onChange={(e) => setReferences(e.target.value)} />
             </Field>
+            {errors.references && <p role="alert" className="text-xs font-medium text-red-600">{errors.references}</p>}
           </section>
 
           <section className={panel} aria-labelledby="af-disclose">

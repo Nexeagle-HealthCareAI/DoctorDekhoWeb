@@ -14,7 +14,7 @@ import { card, primaryBtn } from "./ui";
 const ROLES: { role: EnrolRole; Icon: typeof Stethoscope; blurb: string; can: string }[] = [
   { role: "INDEPENDENT_DOCTOR", Icon: Stethoscope, blurb: "A registered doctor who does not work through EasyHMS.", can: "Review articles, write articles and suggest topics. Your registration is checked before your badge shows." },
   { role: "HEALTH_WORKER", Icon: UserRound, blurb: "Nurse, pharmacist, lab technician, community health worker and similar.", can: "Write updates about the health sector and suggest topics." },
-  { role: "WRITER", Icon: Laptop, blurb: "Writer or technologist working on health, technology or policy.", can: "Write updates about the health sector and suggest topics." },
+  { role: "WRITER", Icon: Laptop, blurb: "Researcher, engineer, founder, policy professional, journalist or student working on health.", can: "Write updates about the health sector and suggest topics." },
 ];
 
 type Step = "role" | "otp" | "register";

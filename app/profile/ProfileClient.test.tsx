@@ -95,7 +95,7 @@ describe("Profile menu: Health Wiki is for contributors only", () => {
   it("says the profile is under review for a contributor who is not verified yet", async () => {
     tagIs({ isContributor: true, role: "WRITER", status: "PENDING", fullName: "Rohan" });
     renderPage();
-    expect((await screen.findAllByText(/Writer \/ technologist · Under review/)).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/Researcher, technologist or writer · Under review/)).length).toBeGreaterThan(0);
     expect(screen.getAllByText("My Health Wiki articles").length).toBeGreaterThan(0);
   });
 

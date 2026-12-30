@@ -1,3 +1,4 @@
+import { ARTICLE_KINDS } from "@/lib/health-wiki/kinds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -24,10 +25,14 @@ export const metadata: Metadata = {
 
 export const revalidate = 300;
 
-export default async function InsightsIndexPage() {
-  const articles = (await getPublishedArticles()).filter((a) => a.type === "SECTOR_UPDATE");
+export default async function InsightsIndexPage({ searchParams }: { searchParams?: { kind?: string | string[] } }) {
+  const every = (await getPublishedArticles()).filter((a) => a.type === "SECTOR_UPDATE");
+  // The kinds that have at least one article, and the one being looked at (/insights?kind=research). The page's own address stays /insights.
+  const kinds = ARTICLE_KINDS.filter((k) => every.some((a) => a.kind === k.value));
+  const chosen = kinds.find((k) => k.param === searchParams?.kind) ?? null;
+  const articles = chosen ? every.filter((a) => a.kind === chosen.value) : every;
 
-  const topics = topicsInUse(articles).map((t) => t.topic.slug);
+  const topics = topicsInUse(every).map((t) => t.topic.slug);
 
   const breadcrumbs = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
@@ -66,6 +71,19 @@ export default async function InsightsIndexPage() {
             <div className="min-w-0">
               <WikiSearchBox />
               <TypeFilter value="insights" />
+              {kinds.length > 0 && (
+                <nav aria-label="Kind of article" className="flex flex-wrap gap-2 mb-6 -mt-3">
+                  {[{ param: "", label: "All" }, ...kinds].map((k) => {
+                    const on = (chosen?.param ?? "") === k.param;
+                    return (
+                      <Link key={k.param} href={k.param ? `${INSIGHTS_PATH}?kind=${k.param}` : INSIGHTS_PATH} aria-current={on ? "page" : undefined}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal ${on ? "bg-violet-50 text-violet-700 border-violet-200" : "bg-white text-slate-600 border-slate-200 hover:border-violet-200"}`}>
+                        {k.label}
+                      </Link>
+                    );
+                  })}
+                </nav>
+              )}
               {topics.length > 0 && <div className="mb-8 -mt-3"><TopicChips slugs={topics} label="Browse by topic" /></div>}
 
               {articles.length === 0 ? (

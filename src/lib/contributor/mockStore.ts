@@ -223,6 +223,7 @@ export function register(id: string, input: RegisterInput): ContributorMe {
     registrationCouncil: doctor ? input.registrationCouncil.trim() : null,
     roleTitle: doctor ? null : input.roleTitle.trim(),
     organisation: doctor ? null : input.organisation.trim() || null,
+    profession: doctor ? null : input.profession || null,
   });
   return publicMe(p);
 }
@@ -280,9 +281,9 @@ export function publishedForPublic(): HealthArticleDto[] {
       seen.add(a.slug);
       out.push({
         id: a.slug, type: a.type, title: a.title, description: a.description, content: a.content, coverImageUrl: a.coverImageUrl,
-        coverImageAlt: a.coverImageAlt, relatedConditionSlug: a.relatedConditionSlug, disclosure: a.disclosure, references: a.references, tags: a.tags ?? [],
+        coverImageAlt: a.coverImageAlt, relatedConditionSlug: a.relatedConditionSlug, disclosure: a.disclosure, references: a.references, tags: a.tags ?? [], kind: a.kind ?? null,
         author: {
-          id: p.id, fullName: p.fullName, type: p.role, speciality: p.speciality, qualification: p.qualification, roleTitle: p.roleTitle, organisation: p.organisation,
+          id: p.id, fullName: p.fullName, type: p.role, speciality: p.speciality, qualification: p.qualification, roleTitle: p.roleTitle, organisation: p.organisation, profession: p.profession ?? null,
           photoUrl: p.photoUrl, bio: p.bio, isVerified: p.status === "VERIFIED",
           ...(p.status === "VERIFIED" ? { linkedInUrl: p.linkedInUrl, orcidId: p.orcidId, scholarUrl: p.scholarUrl, websiteUrl: p.websiteUrl } : {}),
         },
@@ -354,7 +355,7 @@ export function updateDraft(id: string, slug: string, input: ArticleDraftInput):
     if (state.history?.[a.slug]) { state.history[newSlug] = state.history[a.slug]; delete state.history[a.slug]; }
     a.slug = newSlug;
   }
-  Object.assign(a, text, { tags: text.tags ?? a.tags ?? [], updatedAt: new Date().toISOString() });
+  Object.assign(a, text, { tags: text.tags ?? a.tags ?? [], kind: text.type === "SECTOR_UPDATE" ? (text.kind === undefined ? a.kind ?? null : text.kind || null) : null, updatedAt: new Date().toISOString() });
   return a;
 }
 

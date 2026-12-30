@@ -106,7 +106,7 @@ describe("OnboardingFlow: already signed in on Doctor Dekho", () => {
     patient.loggedIn = true;
     api.sessionFromPatient.mockResolvedValue({ signedIn: true, needsRegistration: true });
     render(<OnboardingFlow />);
-    await userEvent.click(screen.getByRole("radio", { name: /Writer/ }));
+    await userEvent.click(screen.getByRole("radio", { name: /technologist or writer/ }));
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
     await waitFor(() => expect(api.sessionFromPatient).toHaveBeenCalledWith("WRITER"));
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/contribute/register"));
@@ -127,7 +127,7 @@ describe("OnboardingFlow: already signed in on Doctor Dekho", () => {
     const { ApiError } = await import("@/lib/contributor/client");
     api.sessionFromPatient.mockRejectedValue(new ApiError(401, "Please log in again."));
     render(<OnboardingFlow />);
-    await userEvent.click(screen.getByRole("radio", { name: /Writer/ }));
+    await userEvent.click(screen.getByRole("radio", { name: /technologist or writer/ }));
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(await screen.findByText("Confirm it is you")).toBeInTheDocument();
   });
@@ -156,7 +156,7 @@ describe("OnboardingFlow", () => {
     api.verifyOtp.mockResolvedValue({ signedIn: true, needsRegistration: true });
     api.me.mockResolvedValue({ role: "INDEPENDENT_DOCTOR", fullName: "" });
     render(<OnboardingFlow />);
-    await userEvent.click(screen.getByRole("radio", { name: /Writer/ }));
+    await userEvent.click(screen.getByRole("radio", { name: /technologist or writer/ }));
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
     await userEvent.type(screen.getByLabelText("WhatsApp number"), "9876543210");
     await userEvent.click(screen.getByRole("button", { name: /Send code/ }));

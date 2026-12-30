@@ -1,3 +1,4 @@
+import { kindInfo, knownProfession } from "./kinds";
 import { knownTopics } from "./topics";
 import type { ArticlePersonDto, HealthArticleDto } from "./dto";
 import {
@@ -67,6 +68,7 @@ export function mapPerson(dto: ArticlePersonDto | null | undefined): ArticlePers
     qualification: text(dto.qualification),
     roleTitle: text(dto.roleTitle),
     organisation: text(dto.organisation),
+    profession: knownProfession(dto.profession),
     photoUrl: safeImageUrl(dto.photoUrl),
     registrationNumber: text(dto.registrationNumber),
     registrationCouncil: text(dto.registrationCouncil),
@@ -110,6 +112,7 @@ export function mapArticle(dto: HealthArticleDto): HealthArticle | null {
     coverImageAlt: cover ? text(dto.coverImageAlt) ?? "" : null,
     relatedConditionSlug: type === "MEDICAL" ? text(dto.relatedConditionSlug) : null,
     topics: knownTopics(dto.tags),
+    kind: type === "SECTOR_UPDATE" ? kindInfo(dto.kind)?.value ?? null : null,
     disclosure: text(dto.disclosure),
     references: (typeof dto.references === "string" ? dto.references : "")
       .split("\n")

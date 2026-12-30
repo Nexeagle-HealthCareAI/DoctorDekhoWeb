@@ -29,6 +29,7 @@ export function toPreviewArticle(a: MyArticle, opts: { reviewerAs?: ContributorM
     coverImageAlt: a.coverImageAlt,
     relatedConditionSlug: a.type === "MEDICAL" ? a.relatedConditionSlug : null,
     topics: knownTopics(a.tags),
+    kind: a.type === "SECTOR_UPDATE" ? a.kind ?? null : null,
     disclosure: a.disclosure,
     references: lines(a.references),
     author,

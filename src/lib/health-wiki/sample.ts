@@ -42,7 +42,7 @@ export const sampleArticles: HealthArticle[] = [
     description: "What the Ayushman Bharat Digital Mission means for how hospitals store and share patient records.",
     content: "## What is changing\n\nHospitals are linking patient records to a national health ID so that records can follow the patient from one hospital to another.\n\n## What it means for hospitals\n\n- Digital records instead of paper files\n- Consent-based sharing between hospitals\n- A common format for lab reports and discharge summaries\n\n## What to watch\n\nSmaller clinics need affordable software that supports the new format.",
     coverImageUrl: "/health-wiki-sample/sector-cover.svg", coverImageAlt: "Abstract teal and navy gradient",
-    relatedConditionSlug: null, topics: ["abdm", "digital-health"], disclosure: null, references: [],
+    relatedConditionSlug: null, kind: "ANALYSIS", topics: ["abdm", "digital-health"], disclosure: null, references: [],
     author: rohan, reviewer: null, publishedAt: "2026-10-03T08:00:00Z", updatedAt: "2026-10-03T08:00:00Z",
   },
   {
