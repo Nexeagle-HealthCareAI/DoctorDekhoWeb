@@ -127,7 +127,7 @@ export default async function ArticleView({ article }: { article: HealthArticle 
               {article.type === "SECTOR_UPDATE" && <SectorNotice />}
               {article.disclosure && <Disclosure text={article.disclosure} />}
 
-              <ArticleBody markdown={article.content} />
+              <ArticleBody markdown={article.content} referenceCount={article.references.length} />
               <ReferencesList items={article.references} />
               <ArticleReactions slug={article.slug} />
             </div>

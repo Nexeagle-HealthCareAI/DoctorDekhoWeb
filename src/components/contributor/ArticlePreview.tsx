@@ -17,7 +17,7 @@ export default function ArticlePreview({ article }: { article: HealthArticle }) 
       <ArticleByline article={article} />
       {article.type === "SECTOR_UPDATE" && <SectorNotice />}
       {article.disclosure && <Disclosure text={article.disclosure} />}
-      <ArticleBody markdown={article.content} />
+      <ArticleBody markdown={article.content} referenceCount={article.references.length} />
       <ReferencesList items={article.references} />
     </article>
   );
