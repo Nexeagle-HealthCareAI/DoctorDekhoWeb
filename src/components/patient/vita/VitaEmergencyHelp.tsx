@@ -35,7 +35,7 @@ export default function VitaEmergencyHelp({ emergency, active, onShareLocation }
 
   if (emergency.needsLocation) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-white p-4 text-sm text-slate-900">
+      <div className="rounded-2xl border border-red-200 bg-white p-4 text-sm text-dd-ink">
         <p className="font-semibold">{t("vita.emNeedLocation")}</p>
         {active && onShareLocation && (
           <button type="button" onClick={onShareLocation}
@@ -56,7 +56,7 @@ export default function VitaEmergencyHelp({ emergency, active, onShareLocation }
   return (
     <section aria-label={t("vita.emNearest")} className="flex flex-col gap-2">
       <h4 className="text-sm font-extrabold uppercase tracking-wide text-red-700">{t("vita.emNearest")}</h4>
-      {(emergency.alerted ?? 0) > 0 || emergency.repeated ? <p className="text-sm text-slate-700">{t("vita.emTold")}</p> : null}
+      {(emergency.alerted ?? 0) > 0 || emergency.repeated ? <p className="text-sm text-dd-text">{t("vita.emTold")}</p> : null}
       <ol className="flex flex-col gap-2">
         {places.map((p) => <Place key={p.settingId} place={p} eventId={eventId} />)}
       </ol>
@@ -72,12 +72,12 @@ function Place({ place, eventId }: { place: VitaEmergencyPlace; eventId: string 
     if (eventId) logCall(eventId, place.settingId);
   };
   return (
-    <li className="rounded-2xl border border-slate-200 bg-white p-3 text-sm shadow-[0_1px_2px_rgba(16,48,45,0.08)]">
+    <li className="rounded-2xl border border-dd-line bg-white p-3 text-sm shadow-[0_1px_2px_rgba(16,48,45,0.08)]">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="font-bold text-slate-900">{place.name}</p>
-        {place.distanceKm != null && <span className="shrink-0 font-semibold text-slate-700">{place.distanceKm} km</span>}
+        <p className="font-bold text-dd-ink">{place.name}</p>
+        {place.distanceKm != null && <span className="shrink-0 font-semibold text-dd-text">{place.distanceKm} km</span>}
       </div>
-      {where && <p className="text-slate-600">{where}</p>}
+      {where && <p className="text-dd-text">{where}</p>}
       <div className="mt-2 flex flex-wrap gap-2">
         <a href={`tel:${place.phone}`} onClick={tapped} aria-label={t("vita.emCallName", { name: place.name, phone: place.phone })}
           className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-red-600 px-4 font-bold text-white hover:bg-red-700">
@@ -92,7 +92,7 @@ function Place({ place, eventId }: { place: VitaEmergencyPlace; eventId: string 
         )}
         {place.mapUrl && (
           <a href={place.mapUrl} target="_blank" rel="noopener noreferrer"
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 font-semibold text-slate-800 hover:bg-slate-50">
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-dd-edge bg-white px-3 font-semibold text-dd-ink hover:bg-dd-ground">
             <MapPin className="h-4 w-4" aria-hidden="true" /> {t("vita.directions")}
           </a>
         )}
@@ -130,15 +130,15 @@ function ShareNumber({ eventId }: { eventId: string }) {
 
   if (state === "sent") {
     return (
-      <p role="status" className="flex items-start gap-2 rounded-2xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">
+      <p role="status" className="flex items-start gap-2 rounded-2xl bg-dd-tint p-3 text-sm font-semibold text-dd-deep">
         <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {t("vita.emShared")}
       </p>
     );
   }
 
   return (
-    <form onSubmit={send} aria-label={t("vita.emShareTitle")} className="rounded-2xl border border-slate-200 bg-white p-3 text-sm">
-      <p className="font-semibold text-slate-900">{t("vita.emShareTitle")}</p>
+    <form onSubmit={send} aria-label={t("vita.emShareTitle")} className="rounded-2xl border border-dd-line bg-white p-3 text-sm">
+      <p className="font-semibold text-dd-ink">{t("vita.emShareTitle")}</p>
       <label className="mt-2 flex items-start gap-2">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 accent-red-600" />
         <span>{t("vita.emConsent")}</span>
@@ -147,14 +147,14 @@ function ShareNumber({ eventId }: { eventId: string }) {
         <div className="mt-2 flex gap-2">
           <input type="tel" inputMode="tel" autoComplete="tel-national" value={mobile} onChange={(e) => setMobile(e.target.value)}
             placeholder={t("vita.emMobile")} aria-label={t("vita.emMobile")} maxLength={16}
-            className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-slate-300 px-3 text-base focus:border-red-600 focus:outline-none" />
+            className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-dd-edge px-3 text-base focus:border-red-600 focus:outline-none" />
           <button type="submit" disabled={state === "sending"}
             className="min-h-[44px] rounded-xl bg-red-600 px-4 font-bold text-white disabled:opacity-50">
             {t("vita.emSend")}
           </button>
         </div>
       )}
-      <p className="mt-1 text-xs text-slate-500">{t("vita.emConsentNote")}</p>
+      <p className="mt-1 text-xs text-dd-dim">{t("vita.emConsentNote")}</p>
       {state === "bad" && <p role="alert" className="mt-1 text-xs font-semibold text-red-700">{t("vita.emBadMobile")}</p>}
       {state === "failed" && <p role="alert" className="mt-1 text-xs font-semibold text-red-700">{t("vita.emShareFailed")}</p>}
     </form>

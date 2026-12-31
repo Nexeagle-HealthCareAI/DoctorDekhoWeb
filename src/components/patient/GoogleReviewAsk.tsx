@@ -23,11 +23,11 @@ export default function GoogleReviewAsk() {
 
   if (!url) return null;
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-5 text-sm shadow-sm" aria-label={t("googleReview.title")}>
-      <p className="font-bold text-slate-900">{t("googleReview.title")}</p>
-      <p className="mt-1 text-slate-600">{t("googleReview.body")}</p>
+    <section className="rounded-[14px] border border-dd-line bg-white p-5 text-sm" aria-label={t("googleReview.title")}>
+      <p className="font-bold text-dd-ink">{t("googleReview.title")}</p>
+      <p className="mt-1 text-dd-text">{t("googleReview.body")}</p>
       <a href={url} target="_blank" rel="noopener noreferrer"
-        className="mt-3 inline-flex min-h-[48px] items-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 font-semibold text-slate-800">
+        className="mt-3 inline-flex min-h-[48px] items-center gap-2 rounded-xl border-[1.5px] border-dd-teal bg-white px-4 font-semibold text-dd-ink">
         {t("googleReview.button")} <ExternalLink className="h-4 w-4" aria-hidden="true" />
       </a>
     </section>

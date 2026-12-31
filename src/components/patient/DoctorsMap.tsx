@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useRef } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
-import type { Doctor } from "@/data/patient";
 import { useTranslation } from "@/lib/i18n/I18nContext";
+
+interface Place { id: string; name: string; latitude?: number; longitude?: number }
 
 /** You and the doctors round you. A pin is a hospital: one doctor's name, or how many sit there; a press brings them to the top. */
 export default function DoctorsMap({ doctors, point, selected, onSelect }: {
-  doctors: Doctor[]; point: { lat: number; lon: number } | null; selected: string[]; onSelect: (ids: string[]) => void;
+  doctors: Place[]; point: { lat: number; lon: number } | null; selected: string[]; onSelect: (ids: string[]) => void;
 }) {
   const { t } = useTranslation();
   const box = useRef<HTMLDivElement>(null);
@@ -17,7 +18,7 @@ export default function DoctorsMap({ doctors, point, selected, onSelect }: {
   onSelectNow.current = onSelect;
 
   const places = useMemo(() => {
-    const by = new Map<string, Doctor[]>();
+    const by = new Map<string, Place[]>();
     for (const d of doctors) {
       if (d.latitude == null || d.longitude == null) continue;
       const key = `${d.latitude.toFixed(4)},${d.longitude.toFixed(4)}`;

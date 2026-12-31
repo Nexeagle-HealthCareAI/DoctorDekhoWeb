@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { getDirectionsUrl } from "@/data/patient";
 import { useCreateAppointment, useDoctorAvailability } from "@/lib/api/hooks";
 import { reportEngagement } from "@/lib/pwaInstall";
+import { usePatientAuth } from "@/hooks/usePatientAuth";
+import { usePatientProfile } from "@/hooks/usePatientProfile";
+import { useFamilyMembers } from "@/hooks/useFamilyMembers";
+import { getBookFor, setBookFor } from "@/lib/bookFor";
 import { useGuestAppointments } from "@/hooks/useGuestAppointments";
 import { trackEvent } from "@/lib/analytics";
 import { useNavigation } from "@/components/navigation/NavigationProvider";
@@ -18,12 +22,13 @@ import { useKindOfDoctor } from "../kindOfDoctor";
 import { useBooking } from "./BookingContext";
 
 type Sex = "Male" | "Female" | "Other";
-type Who = "Me" | "Mother" | "Father" | "Child";
+type AgeUnit = "Y" | "M" | "D";
 const SEXES: { id: Sex; labelKey: TranslationKey }[] = [
   { id: "Female", labelKey: "booking.sexFemale" }, { id: "Male", labelKey: "booking.sexMale" }, { id: "Other", labelKey: "booking.sexOther" },
 ];
-const PEOPLE: { id: Who; labelKey: TranslationKey; sex?: Sex }[] = [
-  { id: "Me", labelKey: "who.me" }, { id: "Mother", labelKey: "who.mother", sex: "Female" }, { id: "Father", labelKey: "who.father", sex: "Male" }, { id: "Child", labelKey: "who.child" },
+// Offered when no family is saved; with a saved family, the people themselves are offered instead.
+const RELATIVES: { id: string; labelKey: TranslationKey; sex?: Sex }[] = [
+  { id: "Mother", labelKey: "who.mother", sex: "Female" }, { id: "Father", labelKey: "who.father", sex: "Male" }, { id: "Child", labelKey: "who.child" },
 ];
 
 // Hinglish is read in Latin script, so it keeps English weekday and month names.
@@ -71,12 +76,44 @@ export default function BookingPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, doctor.id]);
 
-  const [who, setWho] = useState<Who>("Me");
+  // "Me", a saved family member's id, one of RELATIVES, or "Someone else".
+  const [who, setWho] = useState<string>(() => getBookFor()?.id ?? "Me");
   const [name, setName] = useState("");
   const [age, setAge] = useState("");
   // Never preselected for "Me": a wrong sex on a hospital record is worse than one more tap.
   const [sex, setSex] = useState<Sex | "">("");
+  const [unit, setUnit] = useState<AgeUnit>("Y");
   const [phone, setPhone] = useState("");
+
+  // Signed in: the patient's own details and saved family fill the form, until something is typed over them.
+  const { isLoggedIn, mobile } = usePatientAuth();
+  const me = usePatientProfile(isLoggedIn).data;
+  const { members } = useFamilyMembers(isLoggedIn);
+  const typed = useRef(false);
+  const member = members.find((m) => m.memberId === who);
+  const saved = member ?? (who === "Me" && isLoggedIn ? me : undefined);
+  useEffect(() => {
+    if (typed.current || !saved) return;
+    setName(saved.fullName ?? "");
+    setAge(saved.age != null ? String(saved.age) : "");
+    setUnit((saved.ageUnit as AgeUnit) || "Y");
+    setSex((saved.sex as Sex) || "");
+  }, [saved]);
+  useEffect(() => {
+    if (mobile) setPhone((p) => p || mobile);
+  }, [mobile]);
+
+  function chooseWho(next: string, presetSex: Sex | "" = "") {
+    const from = who;
+    setWho(next);
+    setErrors({});
+    // Details that came from a saved person go when another person is chosen; details typed by hand for a new person stay.
+    if (!typed.current || members.some((m) => m.memberId === next || m.memberId === from)) {
+      setName(""); setAge(""); setUnit("Y");
+      typed.current = false;
+    }
+    setSex(presetSex);
+  }
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -93,7 +130,7 @@ export default function BookingPanel() {
     if (submitting) return;
     const wrong: Record<string, string> = {};
     if (!name.trim()) wrong.name = t("booking.errorNameRequired");
-    if (!/^\d{1,3}$/.test(age) || +age <= 0 || +age > 120) wrong.age = t("booking.errorAgeRequired");
+    if (!/^\d{1,3}$/.test(age) || +age <= 0 || +age > 120 || (unit === "D" && +age > 60)) wrong.age = t("booking.errorAgeRequired");
     if (!sex) wrong.sex = t("booking.errorSexRequired");
     if (!/^[6-9]\d{9}$/.test(phone)) wrong.phone = t("booking.errorMobileRequired");
     setErrors(wrong);
@@ -108,15 +145,16 @@ export default function BookingPanel() {
     try {
       const res = await createAppointment.mutateAsync({
         doctorId: doctor.id,
-        patient: { fullName: name.trim(), mobile: phone, age: +age, sex, ageUnit: "years" },
+        patient: { fullName: name.trim(), mobile: phone, age: +age, sex, ageUnit: unit === "Y" ? "years" : unit },
         preferredDate: date,
-        reason: [`Preferred window: ${w.name} (${w.time})`, who !== "Me" && `Booked by family, for: ${who}`].filter(Boolean).join(" | "),
+        reason: [`Preferred window: ${w.name} (${w.time})`, who !== "Me" && `Booked by family, for: ${member?.relation ?? (/^[A-Z][a-z ]+$/.test(who) ? who : "family")}`].filter(Boolean).join(" | "),
         referrerUrl: document.referrer || undefined,
       });
       // No reference means the hospital's system did not record it, so the patient must not be told it was sent.
       if (!res.reference) throw new Error("No booking reference returned");
       addAppointment(res.reference, phone);
       reportEngagement("booking_success");
+      setBookFor(null);
       setSent({ reference: res.reference, when });
     } catch {
       setFailed(true);
@@ -198,29 +236,45 @@ export default function BookingPanel() {
     <form onSubmit={submit} noValidate className="flex flex-col gap-3.5">
       <fieldset>
         <legend className={LABEL}>{t("booking.who")}</legend>
-        <div className="grid grid-cols-4 gap-2">
-          {PEOPLE.map((p) => (
-            <button key={p.id} type="button" aria-pressed={who === p.id} onClick={() => { setWho(p.id); setSex(p.sex ?? ""); }} className={cn(choice(who === p.id), "h-[46px]")}>{t(p.labelKey)}</button>
+        <div className={members.length > 0 ? "flex flex-wrap gap-2" : "grid grid-cols-4 gap-2"}>
+          {[
+            { id: "Me", label: t("who.me") },
+            ...(members.length > 0
+              ? [...members.map((m) => ({ id: m.memberId, label: m.firstName })), { id: "Someone else", label: t("who.other") }]
+              : RELATIVES.map((r) => ({ id: r.id, label: t(r.labelKey), sex: r.sex }))),
+          ].map((p: { id: string; label: string; sex?: Sex }) => (
+            <button key={p.id} type="button" aria-pressed={who === p.id} onClick={() => chooseWho(p.id, p.sex)} className={cn(choice(who === p.id), "h-[46px]", members.length > 0 && "px-4")}>{p.label}</button>
           ))}
         </div>
       </fieldset>
       <Field id={`${id}-name`} label={t("booking.patientName")} error={errors.name}>
-        {(a) => <input {...a} value={name} onChange={(e) => setName(e.target.value)} autoComplete={who === "Me" ? "name" : "off"} className={input(errors.name)} />}
+        {(a) => <input {...a} value={name} onChange={(e) => { typed.current = true; setName(e.target.value); }} autoComplete={who === "Me" ? "name" : "off"} className={input(errors.name)} />}
       </Field>
       <div className="grid grid-cols-[68px_minmax(0,1fr)] gap-2.5">
         <Field id={`${id}-age`} label={t("booking.age")} error={errors.age}>
-          {(a) => <input {...a} value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, "").slice(0, 3))} inputMode="numeric" className={input(errors.age)} />}
+          {(a) => <input {...a} value={age} onChange={(e) => { typed.current = true; setAge(e.target.value.replace(/\D/g, "").slice(0, 3)); }} inputMode="numeric" className={input(errors.age)} />}
         </Field>
         <fieldset aria-describedby={errors.sex ? `${id}-sex-error` : undefined}>
           <legend className={LABEL}>{t("booking.patientIs")}</legend>
           <div className="grid grid-cols-3 gap-2">
             {SEXES.map((s, i) => (
-              <button key={s.id} id={i === 0 ? `${id}-sex` : undefined} type="button" aria-pressed={sex === s.id} onClick={() => setSex(s.id)} className={cn(choice(sex === s.id, errors.sex), "h-[50px]")}>{t(s.labelKey)}</button>
+              <button key={s.id} id={i === 0 ? `${id}-sex` : undefined} type="button" aria-pressed={sex === s.id} onClick={() => { typed.current = true; setSex(s.id); }} className={cn(choice(sex === s.id, errors.sex), "h-[50px]")}>{t(s.labelKey)}</button>
             ))}
           </div>
           {errors.sex && <p id={`${id}-sex-error`} className={ERROR}>{errors.sex}</p>}
         </fieldset>
       </div>
+      {/* A baby's age is asked in months or days; for everyone else years are assumed and nothing extra is shown. */}
+      {(who === "Child" || unit !== "Y" || member?.relation === "Son" || member?.relation === "Daughter" || who === "Someone else") && (
+        <fieldset>
+          <legend className={LABEL}>{t("booking.ageIn")}</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {([["Y", "family.years"], ["M", "family.months"], ["D", "family.days"]] as const).map(([u, key]) => (
+              <button key={u} type="button" aria-pressed={unit === u} onClick={() => { typed.current = true; setUnit(u); }} className={cn(choice(unit === u), "h-11")}>{t(key)}</button>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <Field id={`${id}-phone`} label={t("booking.phone")} error={errors.phone}>
         {(a) => (
           <input {...a} value={phone} type="tel" autoComplete="tel-national" inputMode="numeric" placeholder={t("booking.tenDigits")} className={input(errors.phone)}

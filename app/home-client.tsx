@@ -11,6 +11,8 @@ import { CITIES, resolveCity, specialties, type CityOption, type Doctor } from "
 import { useDoctors } from "@/lib/api/hooks";
 import { useSharedLocation } from "@/lib/location/store";
 import { usePatientPoint } from "@/lib/location/usePatientPoint";
+import { getBookFor, setBookFor, type BookFor } from "@/lib/bookFor";
+import { useTranslation } from "@/lib/i18n/I18nContext";
 import { cn } from "@/lib/utils";
 
 interface HomeClientProps {
@@ -62,6 +64,9 @@ export default function HomeClient({
   const [anywhere, setAnywhere] = useState(false);
   const { point } = usePatientPoint();
   const { city: sharedCity } = useSharedLocation();
+  const { t } = useTranslation();
+  const [bookFor, setFor] = useState<BookFor | null>(null);
+  useEffect(() => setFor(getBookFor()), []);
   const newPlace = () => { setPageCity(null); setAnywhere(false); };
 
   const [query, setQuery] = useState(initialQuery);
@@ -111,6 +116,12 @@ export default function HomeClient({
         <PatientTopBar location onLocationChange={newPlace} />
         {breadcrumb}
       </div>
+      {bookFor && (
+        <p className="w-full max-w-none border-b border-dd-line bg-dd-tint px-4 text-center text-sm">
+          {t("family.bookingFor", { name: bookFor.name })}{" "}
+          <button type="button" onClick={() => { setBookFor(null); setFor(null); }} className="min-h-[44px] font-semibold text-dd-teal underline underline-offset-[3px]">{t("family.bookingForStop")}</button>
+        </p>
+      )}
 
       <main className="w-full flex-1 min-[1200px]:mx-auto min-[1200px]:grid min-[1200px]:max-w-[1360px] min-[1200px]:grid-cols-[290px_minmax(0,1fr)_340px] min-[1200px]:gap-7 min-[1200px]:px-8 min-[1200px]:pb-8 min-[1200px]:pt-6">
         <div className={cn(results && "max-md:hidden")}>

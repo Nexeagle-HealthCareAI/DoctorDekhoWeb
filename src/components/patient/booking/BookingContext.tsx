@@ -15,17 +15,17 @@ const Context = createContext<Value | null>(null);
 const WIDE = "(min-width: 1200px)";
 
 /** One booking at a time for the page: beside the doctors on a wide screen (BookingAside), otherwise in a sheet. */
-export function BookingProvider({ children }: { children: ReactNode }) {
+export function BookingProvider({ children, aside = true }: { children: ReactNode; /** False on a page without BookingAside: the form is then always a sheet. */ aside?: boolean }) {
   const [pick, setPick] = useState<Pick | null>(null);
   const [wide, setWide] = useState(false);
   useEffect(() => {
     const m = window.matchMedia?.(WIDE);
-    if (!m) return;
+    if (!m || !aside) return;
     const read = () => setWide(m.matches);
     read();
     m.addEventListener("change", read);
     return () => m.removeEventListener("change", read);
-  }, []);
+  }, [aside]);
   const choose = useCallback((doctor: Doctor, date = "", windowId: WindowId | "" = "") => setPick({ doctor, date, windowId }), []);
   const close = useCallback(() => setPick(null), []);
   const value = useMemo(() => ({ pick, choose, close, wide }), [pick, choose, close, wide]);

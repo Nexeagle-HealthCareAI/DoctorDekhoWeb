@@ -8,8 +8,8 @@ import { usePatientIdentity } from "@/hooks/usePatientIdentity";
 import { ENROL_ROLE_LABEL } from "@/lib/contributor/types";
 import { cn } from "@/lib/utils";
 
-const ITEM = "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:text-brand-teal hover:bg-teal-50 transition-colors";
-const ICON = "flex items-center justify-center w-8 h-8 rounded-xl bg-slate-50 border border-slate-200/60 text-slate-500 shrink-0";
+const ITEM = "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-dd-text hover:text-dd-teal hover:bg-dd-tint transition-colors";
+const ICON = "flex items-center justify-center w-8 h-8 rounded-xl bg-dd-ground border border-dd-line/60 text-dd-dim shrink-0";
 
 /**
  * The account button at the right of the top bar. Signed in, it shows the person (picture, name) and a menu with their profile card and
@@ -55,27 +55,27 @@ export default function AccountMenu() {
       </button>
 
       {open && (
-        <div role="menu" className="absolute right-0 top-[calc(100%+10px)] w-72 max-w-[calc(100vw-1.5rem)] bg-white border border-slate-200/70 rounded-xl shadow-lg z-50 p-2">
+        <div role="menu" className="absolute right-0 top-[calc(100%+10px)] w-72 max-w-[calc(100vw-1.5rem)] bg-white border border-dd-line/70 rounded-xl shadow-lg z-50 p-2">
           {isLoggedIn ? (
-            <Link href="/profile" onClick={() => setOpen(false)} role="menuitem" className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors mb-1">
+            <Link href="/profile" onClick={() => setOpen(false)} role="menuitem" className="flex items-center gap-3 p-3 rounded-xl hover:bg-dd-ground transition-colors mb-1">
               <span className="w-12 h-12 shrink-0 rounded-full bg-dd-teal text-white font-bold flex items-center justify-center shadow-sm" aria-hidden="true">{initials}</span>
               <span className="min-w-0">
-                <span className="block font-bold text-slate-900 truncate">{shownName}</span>
-                {name && mobile && <span className="block text-xs text-slate-500">+91 {mobile}</span>}
+                <span className="block font-bold text-dd-ink truncate">{shownName}</span>
+                {name && mobile && <span className="block text-xs text-dd-dim">+91 {mobile}</span>}
                 {tag?.isContributor && tag.role && (
-                  <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-brand-teal">
+                  <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-dd-teal">
                     {tag.status === "VERIFIED" ? <BadgeCheck className="w-3 h-3" aria-hidden="true" /> : <BookOpen className="w-3 h-3" aria-hidden="true" />}
                     Health Wiki · {ENROL_ROLE_LABEL[tag.role]}
                   </span>
                 )}
-                <span className="block text-[11px] font-semibold text-slate-400 mt-0.5">See your profile</span>
+                <span className="block text-[11px] font-semibold text-dd-dim mt-0.5">See your profile</span>
               </span>
             </Link>
           ) : (
             !isLoading && (
               <div className="p-3">
-                <p className="text-sm font-bold text-slate-900">Welcome to Doctor Dekho</p>
-                <p className="text-xs text-slate-500 mt-0.5 mb-3">Log in to see your appointments and records on any device.</p>
+                <p className="text-sm font-bold text-dd-ink">Welcome to Doctor Dekho</p>
+                <p className="text-xs text-dd-dim mt-0.5 mb-3">Log in to see your appointments and records on any device.</p>
                 <Link href="/login" onClick={() => setOpen(false)} role="menuitem" className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-dd-teal text-white text-sm font-bold transition-colors">
                   <LogIn className="w-4 h-4" aria-hidden="true" /> Log in / Register
                 </Link>
@@ -83,14 +83,14 @@ export default function AccountMenu() {
             )
           )}
 
-          <div className="border-t border-slate-100 pt-1">
+          <div className="border-t border-dd-line pt-1">
             {isLoggedIn && (
               <Link href="/profile" onClick={() => setOpen(false)} role="menuitem" className={ITEM}>
                 <span className={ICON}><User className="w-4 h-4" aria-hidden="true" /></span> Profile
               </Link>
             )}
             <Link href="/appointments" onClick={() => setOpen(false)} role="menuitem" className={ITEM}>
-              <span className={ICON}><Calendar className="w-4 h-4" aria-hidden="true" /></span> Appointments
+              <span className={ICON}><Calendar className="w-4 h-4" aria-hidden="true" /></span> My visits
             </Link>
             {isLoggedIn && (
               <Link href="/profile/health-locker" onClick={() => setOpen(false)} role="menuitem" className={ITEM}>
@@ -107,7 +107,7 @@ export default function AccountMenu() {
           </div>
 
           {isLoggedIn && (
-            <div className="border-t border-slate-100 mt-1 pt-1">
+            <div className="border-t border-dd-line mt-1 pt-1">
               <button
                 type="button"
                 role="menuitem"

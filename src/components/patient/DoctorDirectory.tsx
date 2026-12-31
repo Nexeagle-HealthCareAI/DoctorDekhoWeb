@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { openVita } from "@/lib/vita/open";
 import { useIsRestoring } from "@tanstack/react-query";
 import { fuzzyMatches } from "@/lib/filters/fuzzyMatch";
 import dynamic from "next/dynamic";
 import { ChevronLeft, ChevronRight, Loader2, Map as MapIcon } from "lucide-react";
+import AskVita from "./AskVita";
 import DoctorCard from "./DoctorCard";
 import LocationButton from "./LocationSheet";
 import { problemFor } from "./problems";
@@ -716,9 +716,7 @@ export default function DoctorDirectory({
                 <button type="button" onClick={onAnywhere} className={WIDEN}>{t("directory.allPlaces")}</button>
               )}
             </div>
-            <button type="button" onClick={openVita} className="mt-3 min-h-[44px] text-sm">
-              {t("hero.notSure")} <span className="font-semibold text-dd-teal underline underline-offset-[3px]">{t("vita.askCta")}</span>
-            </button>
+            <AskVita className="mt-3" />
           </div>
         )}
       </div>

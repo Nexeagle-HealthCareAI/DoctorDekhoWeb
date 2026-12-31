@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Mic, Search, X } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/I18nContext";
-import { openVita } from "@/lib/vita/open";
 import { cn } from "@/lib/utils";
+import AskVita from "./AskVita";
 import { PROBLEMS } from "./problems";
 import Sheet from "./Sheet";
 
@@ -104,9 +104,7 @@ export default function PatientHero({ pageHeading, main = true, query, onQueryCh
         })}
       </div>
 
-      <button type="button" onClick={openVita} data-vita-peek="home" className="-my-1.5 min-h-[44px] text-left text-sm text-dd-ink min-[1200px]:text-[15px]">
-        {t("hero.notSure")} <span className="font-semibold text-dd-teal underline underline-offset-[3px]">{t("vita.askCta")}</span>
-      </button>
+      <AskVita className="-my-1.5 min-[1200px]:text-[15px]" />
 
       {heard !== null && (
         <Sheet title={t("speak.title")} sub={t("speak.sub")} onClose={stopListening}>

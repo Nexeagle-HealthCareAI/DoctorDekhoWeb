@@ -22,8 +22,7 @@ interface Row {
 }
 
 /**
- * The sections of the signed-in account, as one list. On a phone it is the profile page itself; on a large screen it is the menu at the
- * left with the current section highlighted, the way social sites lay out an account. Sign out is not here: it is in the top bar menu.
+ * The sections of the signed-in account, as one list. It is the profile page itself. Sign out is not here: it is in the top bar menu.
  */
 export default function ProfileNav({ className = "" }: { className?: string }) {
   const pathname = usePathname();
@@ -46,8 +45,8 @@ export default function ProfileNav({ className = "" }: { className?: string }) {
 
   const rows: Row[] = [
     { key: "info", label: "Personal Information", icon: <User className="w-5 h-5" />, href: "/profile/personal-information" },
-    { key: "family", label: "Family Members", hint: "Keep your child's and family's health records", icon: <Users className="w-5 h-5" />, href: "/profile/family" },
-    { key: "appointments", label: "My Appointments", icon: <Calendar className="w-5 h-5" />, href: "/appointments" },
+    { key: "family", label: "Family", hint: "Keep your child's and family's health records", icon: <Users className="w-5 h-5" />, href: "/profile/family" },
+    { key: "appointments", label: "My visits", icon: <Calendar className="w-5 h-5" />, href: "/appointments" },
     { key: "locker", label: "Health Locker", icon: <FolderHeart className="w-5 h-5" />, href: "/profile/health-locker" },
   ];
   // Health Wiki is in this menu only for contributors. A patient who is not one sees nothing about it here (the Health Wiki itself is open to
@@ -64,19 +63,19 @@ export default function ProfileNav({ className = "" }: { className?: string }) {
 
   const cell = (r: Row) => {
     // the profile page itself opens on the first section, so it counts as Personal Information
-    const active = r.href ? pathname === r.href || (r.key === "info" && pathname === "/profile") : false;
+    const active = r.href ? pathname === r.href : false;
     const base = cn(
-      "w-full text-left flex items-center gap-4 p-4 lg:p-3.5 transition-colors border-b border-slate-100 last:border-b-0 lg:border-b-0 lg:rounded-xl hover:bg-slate-50 active:bg-slate-100 disabled:opacity-60",
-      active && "bg-teal-50 hover:bg-teal-50"
+      "w-full text-left flex items-center gap-4 p-4 border-b border-dd-line last:border-b-0 hover:bg-dd-ground active:bg-dd-ground disabled:opacity-60",
+      active && "bg-dd-tint hover:bg-dd-tint"
     );
     const inner = (
       <>
-        <span className={cn("w-10 h-10 shrink-0 rounded-xl flex items-center justify-center", r.tone === "teal" || active ? "bg-teal-50 text-brand-teal lg:bg-white" : "bg-slate-50 text-slate-400")}>{r.icon}</span>
+        <span className={cn("w-10 h-10 shrink-0 rounded-xl flex items-center justify-center", r.tone === "teal" || active ? "bg-dd-tint text-dd-teal" : "bg-dd-ground text-dd-dim")}>{r.icon}</span>
         <span className="flex-1 min-w-0">
-          <span className={cn("block font-semibold text-sm", active ? "text-brand-teal" : "text-slate-900")}>{r.label}</span>
-          {r.hint && <span className="block text-xs text-slate-400 mt-0.5 lg:hidden">{r.hint}</span>}
+          <span className={cn("block font-semibold text-sm", active ? "text-dd-teal" : "text-dd-ink")}>{r.label}</span>
+          {r.hint && <span className="block text-[13px] text-dd-dim mt-0.5">{r.hint}</span>}
         </span>
-        <ChevronRight className="w-4 h-4 text-slate-300 lg:hidden" aria-hidden="true" />
+        <ChevronRight className="w-4 h-4 text-dd-edge" aria-hidden="true" />
       </>
     );
     if (r.onClick) return <button key={r.key} type="button" onClick={r.onClick} disabled={r.busy} className={base}>{inner}</button>;
@@ -85,7 +84,7 @@ export default function ProfileNav({ className = "" }: { className?: string }) {
   };
 
   return (
-    <nav aria-label="Your account" className={cn("bg-white rounded-3xl shadow-[0_4px_20px_rgb(0,0,0,0.03)] border border-slate-100 overflow-hidden lg:p-2", className)}>
+    <nav aria-label="Your account" className={cn("bg-white rounded-[14px] border border-dd-line overflow-hidden", className)}>
       {rows.map(cell)}
     </nav>
   );

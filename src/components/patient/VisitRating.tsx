@@ -11,8 +11,8 @@ import GoogleReviewAsk from "./GoogleReviewAsk";
 // here. 1HMS checks that the appointment is a finished Doctor Dekho visit with this doctor and shows the rating on the doctor's page
 // as "Visited through Doctor Dekho". Then, for everyone, the Google ask.
 
-export default function VisitRating({ appointmentId, doctorId, doctorName, ratedStars, canRate }:
-  { appointmentId: string; doctorId: string; doctorName: string; ratedStars?: number | null; canRate?: boolean }) {
+export default function VisitRating({ appointmentId, doctorId, doctorName, ratedStars, canRate, plain = false }:
+  { appointmentId: string; doctorId: string; doctorName: string; ratedStars?: number | null; canRate?: boolean; /** Inside a visit card: no frame, no Google ask, and the patient is told why it is asked now. */ plain?: boolean }) {
   const { t } = useTranslation();
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState("");
@@ -51,40 +51,41 @@ export default function VisitRating({ appointmentId, doctorId, doctorName, rated
   if (done != null)
     return (
       <>
-        <p role="status" className="flex items-center gap-2 text-sm text-emerald-800">
+        <p role="status" className="flex items-center gap-2 text-sm text-dd-text">
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> {justSent ? t("rate.thanks") : t("rate.already", { n: String(done) })}
         </p>
-        <GoogleReviewAsk />
+        {!plain && <GoogleReviewAsk />}
       </>
     );
 
   return (
-    <section className="rounded-3xl bg-white p-5 text-sm shadow-sm" aria-label={t("rate.title", { doctor: doctorName })}>
-      <p className="font-bold text-slate-900">{t("rate.title", { doctor: doctorName })}</p>
+    <section className={cn("text-sm", !plain && "rounded-[14px] border border-dd-line bg-white p-4")} aria-label={t("rate.title", { doctor: doctorName })}>
+      <p className="font-bold text-dd-ink">{t("rate.title", { doctor: doctorName })}</p>
       <div className="mt-3 flex gap-1" role="radiogroup" aria-label={t("rate.title", { doctor: doctorName })}>
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} type="button" role="radio" aria-checked={stars === n} aria-label={t("rate.star", { n: String(n) })}
             onClick={() => setStars(n)} className="flex h-12 w-12 items-center justify-center rounded-xl">
-            <Star className={cn("h-8 w-8", n <= stars ? "fill-amber-400 text-amber-400" : "text-slate-300")} aria-hidden="true" />
+            <Star className={cn("h-8 w-8", n <= stars ? "fill-dd-teal text-dd-teal" : "text-dd-edge")} aria-hidden="true" />
           </button>
         ))}
       </div>
+      {stars === 0 && <p className="mt-1 text-dd-dim">{t("visits.whyNow")}</p>}
       {stars > 0 && (
         <div className="mt-3 space-y-3">
           <label className="block">
-            <span className="text-slate-700">{t("rate.commentLabel")}</span>
+            <span className="text-dd-text">{t("rate.commentLabel")}</span>
             <textarea value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000} rows={3}
-              className="mt-1 w-full rounded-2xl border border-slate-300 p-3 text-[15px]" />
+              className="mt-1 w-full rounded-[10px] border-[1.5px] border-dd-edge p-3 text-base" />
           </label>
           <label className="block">
-            <span className="text-slate-700">{t("rate.nameLabel")}</span>
+            <span className="text-dd-text">{t("rate.nameLabel")}</span>
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40}
-              className="mt-1 h-12 w-full rounded-2xl border border-slate-300 px-3 text-[15px]" />
+              className="mt-1 h-12 w-full rounded-[10px] border-[1.5px] border-dd-edge px-3 text-base" />
           </label>
-          <p className="text-xs text-slate-500">{t("rate.public")}</p>
-          {error && <p role="alert" className="text-rose-700">{error}</p>}
+          <p className="text-[13px] text-dd-dim">{t("rate.public")}</p>
+          {error && <p role="alert" className="font-semibold text-[#a3301a]">{error}</p>}
           <button type="button" onClick={send} disabled={busy}
-            className="inline-flex min-h-[48px] items-center rounded-2xl bg-[#0B5E57] px-5 font-bold text-white disabled:opacity-60">
+            className="inline-flex min-h-[48px] items-center rounded-xl bg-dd-teal px-5 font-bold text-white disabled:opacity-60">
             {t("rate.send")}
           </button>
         </div>

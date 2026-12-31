@@ -148,12 +148,12 @@ export default function ShareButton({ title, text, url, className = "" }: ShareB
           </DialogHeader>
           <div className="flex flex-col items-center justify-center p-6 bg-white rounded-xl">
             <QRCode id="qr-code-svg" value={url} size={256} className="h-auto max-w-full" />
-            <p className="mt-4 text-sm text-center text-slate-500 mb-4">
+            <p className="mt-4 text-sm text-center text-dd-dim mb-4">
               {t("shareButton.scanToView") || "Scan this code with a mobile device to view this profile."}
             </p>
             <button
               onClick={handleDownloadQr}
-              className="flex items-center gap-2 px-4 py-2 bg-brand-teal text-white rounded-lg text-sm font-semibold hover:bg-brand-teal/90 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-dd-teal text-white rounded-lg text-sm font-semibold hover:bg-dd-teal/90 transition-colors"
             >
               <Download className="w-4 h-4" />
               Download QR Code

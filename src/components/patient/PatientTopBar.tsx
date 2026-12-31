@@ -40,7 +40,8 @@ export default function PatientTopBar({ showBackButton = false, wide = false, lo
           <Link href="/appointments" className={ITEM}>{t("nav.myVisits")}</Link>
           <Link href="/health" className={ITEM}>{t("topbar.healthWiki")}</Link>
           <LanguageToggle />
-          <AccountMenu />
+          {/* A phone has no room for back, logo, place, language and a name in one line; the account is under Family there. */}
+          <div className={showBackButton && location ? "max-md:hidden" : "contents"}><AccountMenu /></div>
         </div>
       </div>
     </header>

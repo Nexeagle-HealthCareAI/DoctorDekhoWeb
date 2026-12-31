@@ -30,13 +30,13 @@ export default function VitaPeek({
       type="button"
       onClick={openVita}
       data-vita-peek={where}
-      className={`vita-peek group flex w-full max-w-xl items-center gap-3 rounded-2xl border border-teal-100 bg-white/90 px-3 py-2 text-left shadow-sm transition hover:border-brand-teal/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal ${className}`}
+      className={`vita-peek group flex w-full max-w-xl items-center gap-3 rounded-2xl border border-dd-line bg-white/90 px-3 py-2 text-left shadow-sm transition hover:border-dd-teal/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dd-teal ${className}`}
     >
       <span className="vita-peek-eagle shrink-0">
         <Eagle mood={mood} size={size} />
       </span>
-      <span className="min-w-0 flex-1 text-sm font-semibold leading-snug text-slate-700">{text}</span>
-      <span className="shrink-0 rounded-xl bg-brand-teal px-3 py-2 text-xs font-bold text-white group-hover:bg-brand-teal/90">{cta}</span>
+      <span className="min-w-0 flex-1 text-sm font-semibold leading-snug text-dd-text">{text}</span>
+      <span className="shrink-0 rounded-xl bg-dd-teal px-3 py-2 text-xs font-bold text-white group-hover:bg-dd-teal/90">{cta}</span>
     </button>
   );
 }

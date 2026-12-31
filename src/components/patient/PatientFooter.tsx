@@ -4,6 +4,7 @@ import { BUSINESS_URL } from "@/lib/site";
 import { openConsentChoices } from "@/lib/analytics";
 import Link from "next/link";
 import { Phone, Mail, Building2 } from "lucide-react";
+import AskVita from "./AskVita";
 import BrandMark from "./BrandMark";
 import { useTranslation } from "@/lib/i18n/I18nContext";
 
@@ -25,6 +26,7 @@ export default function PatientFooter() {
           <div className="sm:col-span-2 lg:col-span-1">
             <BrandMark />
             <p className="mt-4 text-sm text-dd-dim leading-relaxed max-w-sm">{t("footer.brandBlurb")}</p>
+            <AskVita className="mt-2" />
           </div>
 
           <nav aria-label="Explore">

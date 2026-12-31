@@ -241,7 +241,7 @@ export default function ChatWidget() {
             role="dialog"
             aria-label={t("vita.title")}
             aria-modal="true"
-            className={`fixed z-[70] inset-0 h-[100dvh] w-full bg-white overflow-hidden flex flex-col md:inset-auto md:rounded-3xl md:border md:border-slate-200/70 md:shadow-[0_16px_48px_rgba(0,0,0,0.18)] ${
+            className={`fixed z-[70] inset-0 h-[100dvh] w-full bg-white overflow-hidden flex flex-col md:inset-auto md:rounded-3xl md:border md:border-dd-line/70 md:shadow-[0_16px_48px_rgba(0,0,0,0.18)] ${
               expanded
                 ? "md:top-4 md:bottom-4 md:right-4 md:h-auto md:w-[min(760px,calc(100vw-2rem))]"
                 : "md:bottom-[6.5rem] md:right-6 md:w-[400px] md:h-[min(700px,80svh)]"

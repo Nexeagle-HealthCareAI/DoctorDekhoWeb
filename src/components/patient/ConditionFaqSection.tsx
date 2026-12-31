@@ -6,23 +6,23 @@ import type { FaqItem } from "@/lib/seo/doctorFaq";
 export default function ConditionFaqSection({ title, faqs, article }: { title: string; faqs: FaqItem[]; article?: { href: string; title: string } | null }) {
   if (faqs.length === 0 && !article) return null;
   return (
-    <section aria-labelledby="condition-faq-title" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 border-t border-slate-200">
+    <section aria-labelledby="condition-faq-title" className="max-w-[1360px] mx-auto px-4 md:px-6 min-[1200px]:px-8 py-10 border-t border-dd-line">
       {faqs.length > 0 && (
         <>
-          <h2 id="condition-faq-title" className="font-display text-2xl font-extrabold text-slate-900 mb-6">{title}</h2>
+          <h2 id="condition-faq-title" className="font-display text-xl font-semibold tracking-normal text-dd-ink mb-6">{title}</h2>
           <dl className="max-w-3xl space-y-5">
             {faqs.map((f) => (
               <div key={f.q}>
-                <dt className="font-bold text-slate-900">{f.q}</dt>
-                <dd className="mt-1 text-sm text-slate-600 leading-relaxed">{f.a}</dd>
+                <dt className="font-bold text-dd-ink">{f.q}</dt>
+                <dd className="mt-1 text-sm text-dd-text leading-relaxed">{f.a}</dd>
               </div>
             ))}
           </dl>
         </>
       )}
       {article && (
-        <p className="mt-8 text-sm text-slate-600">
-          Read more: <Link href={article.href} className="font-bold text-brand-teal underline">{article.title}</Link>
+        <p className="mt-8 text-sm text-dd-text">
+          Read more: <Link href={article.href} className="font-bold text-dd-teal underline">{article.title}</Link>
         </p>
       )}
     </section>

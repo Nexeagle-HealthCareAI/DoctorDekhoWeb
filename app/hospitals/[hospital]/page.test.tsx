@@ -4,42 +4,35 @@ import type { Doctor } from "@/data/patient";
 
 const state = vi.hoisted(() => ({ doctors: [] as Doctor[] }));
 vi.mock("@/lib/api/server", () => ({ getAllDoctors: async () => ({ doctors: state.doctors, notConfigured: false }) }));
-vi.mock("@/app/home-client", () => ({ default: () => null }));
+vi.mock("./HospitalClient", () => ({ default: () => null }));
 
 import HospitalPage from "./page";
 
 const doctor = (over: Partial<Doctor>) =>
   ({ id: "d1", name: "Dr A", specialty: "Urology", hospitalName: "Sparsh Hospital", city: "Kishanganj", state: "Bihar", ...over }) as Doctor;
 
-/** The props the page gives its listing component. */
-async function listingProps(slug: string) {
+/** The props the page gives its screen. */
+async function screenProps(slug: string) {
   const page = (await HospitalPage({ params: { hospital: slug } })) as ReactElement<{ children: ReactElement[] }>;
   const children = ([] as ReactElement[]).concat(page.props.children);
-  const listing = children.find((c) => c && typeof c === "object" && "pageHeading" in (c.props ?? {}));
-  return (listing?.props ?? {}) as { pageHeading?: string; initialCityId?: string };
+  return (children.find((c) => c && typeof c === "object" && "hospital" in (c.props ?? {}))?.props ?? {}) as { hospital: { name: string; city?: string }; doctors: Doctor[] };
 }
 
 describe("hospital page", () => {
-  it("names the hospital and its own town in the heading, like its title does", async () => {
-    state.doctors = [doctor({})];
-    const props = await listingProps("sparsh-hospital");
-    expect(props.pageHeading).toBe("Doctors at Sparsh Hospital, Kishanganj");
+  it("shows the hospital, its own town and its doctors only", async () => {
+    state.doctors = [doctor({}), doctor({ id: "d2", hospitalName: "Other Hospital" })];
+    const props = await screenProps("sparsh-hospital");
+    expect(props.hospital).toMatchObject({ name: "Sparsh Hospital", city: "Kishanganj" });
+    expect(props.doctors.map((d) => d.id)).toEqual(["d1"]);
   });
 
-  it("does not carry a stray space from the hospital's name into the heading", async () => {
+  it("does not carry a stray space from the hospital's name", async () => {
     state.doctors = [doctor({ hospitalName: "Sparsh Hospital " })];
-    expect((await listingProps("sparsh-hospital")).pageHeading).toBe("Doctors at Sparsh Hospital, Kishanganj");
+    expect((await screenProps("sparsh-hospital")).hospital.name).toBe("Sparsh Hospital");
   });
 
-  it("shows the hospital's own town, not the visitor's", async () => {
-    state.doctors = [doctor({})];
-    expect((await listingProps("sparsh-hospital")).initialCityId).toBe("kishanganj-bihar");
-  });
-
-  it("keeps a plain heading, and no town, when the hospital's town is not known", async () => {
+  it("gives no town when the hospital's town is not known", async () => {
     state.doctors = [doctor({ city: "", state: "" })];
-    const props = await listingProps("sparsh-hospital");
-    expect(props.pageHeading).toBe("Doctors at Sparsh Hospital");
-    expect(props.initialCityId).toBeUndefined();
+    expect((await screenProps("sparsh-hospital")).hospital.city).toBeFalsy();
   });
 });

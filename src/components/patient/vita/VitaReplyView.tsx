@@ -122,7 +122,7 @@ export default function VitaReplyView({
             {reply.message}
           </div>
           {(speech || onVote || vote !== undefined) && (
-            <div className="mt-0.5 flex items-center gap-0.5 pl-1 text-slate-500">
+            <div className="mt-0.5 flex items-center gap-0.5 pl-1 text-dd-dim">
               {speech && (
                 <button type="button" onClick={speech.speaking ? speech.stop : speech.speak}
                   aria-label={speech.speaking ? t("vita.stopListening") : t("vita.listen")} aria-pressed={speech.speaking}
@@ -150,7 +150,7 @@ export default function VitaReplyView({
       </div>
 
       {lookupFailed && (
-        <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-slate-800">
+        <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-dd-ink">
           {primary && <p className="font-semibold">{t("vita.specialtyWas", { name: primary })}</p>}
           <p>{t("vita.errorUnavailable")}</p>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -187,19 +187,19 @@ export default function VitaReplyView({
       )}
 
       {reply.availability && reply.availability.days.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-3 text-sm">
-          <p className="mb-1 font-semibold text-slate-900">{t("vita.workingDays")}</p>
-          <ul className="space-y-0.5 text-slate-700">
+        <div className="rounded-xl border border-dd-line bg-white p-3 text-sm">
+          <p className="mb-1 font-semibold text-dd-ink">{t("vita.workingDays")}</p>
+          <ul className="space-y-0.5 text-dd-text">
             {reply.availability.days.map((d) => (
               <li key={d.date} className="flex justify-between gap-3">
                 <span>{new Date(`${d.date}T00:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</span>
-                <span className={d.isAvailable ? "" : "text-slate-500"}>
+                <span className={d.isAvailable ? "" : "text-dd-dim"}>
                   {d.isAvailable ? d.shifts.map((s) => `${s.start ?? ""}–${s.end ?? ""}`).join(", ") : t("vita.dayOff")}
                 </span>
               </li>
             ))}
           </ul>
-          <p className="mt-1 text-xs text-slate-500">{t("vita.hospitalConfirms")}</p>
+          <p className="mt-1 text-xs text-dd-dim">{t("vita.hospitalConfirms")}</p>
         </div>
       )}
 
@@ -216,12 +216,12 @@ export default function VitaReplyView({
       {deadEnd && (
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={off} onClick={actions.startOver}
-            className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-full border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+            className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-full border border-dd-edge bg-white px-3 text-sm font-semibold text-dd-text hover:bg-dd-ground disabled:opacity-50">
             <RotateCcw className="h-4 w-4" aria-hidden="true" /> {t("vita.startOver")}
           </button>
           {/* A person calls back to help choose a doctor (unclaimed doctors, option 5). */}
           <a href="/call-me-back?from=vita"
-            className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-full border border-[#075E54]/40 bg-white px-3 text-sm font-semibold text-[#0B5E57] hover:bg-emerald-50">
+            className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-full border border-[#075E54]/40 bg-white px-3 text-sm font-semibold text-[#0B5E57] hover:bg-dd-tint">
             Ask a person to call me
           </a>
         </div>
@@ -231,7 +231,7 @@ export default function VitaReplyView({
         <div className="flex flex-wrap gap-2" role="group" aria-label={clarify.question ?? undefined}>
           {clarify.options.map((o) => (
             <button key={o.id + o.label} type="button" disabled={off} onClick={() => onOption(o)}
-              className="min-h-[44px] rounded-full border border-[#075E54]/40 bg-white px-3.5 text-sm font-medium text-[#0B5E57] hover:bg-emerald-50 disabled:opacity-50">
+              className="min-h-[44px] rounded-full border border-[#075E54]/40 bg-white px-3.5 text-sm font-medium text-[#0B5E57] hover:bg-dd-tint disabled:opacity-50">
               {o.label}
             </button>
           ))}
@@ -271,7 +271,7 @@ function DoctorList({ block, actions, off, chosenId, active, language }: {
       )}
       {groups.map((g) => (
         <section key={g.title ?? "all"} className="flex flex-col gap-2">
-          {g.title && <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-600">{g.title}</h4>}
+          {g.title && <h4 className="text-xs font-semibold uppercase tracking-wide text-dd-text">{g.title}</h4>}
           {g.items.map((d) => (
             <VitaDoctorCard key={d.doctorId} doctor={d} onChoose={choose} disabled={off} chosen={chosenId === d.doctorId} />
           ))}
@@ -279,17 +279,17 @@ function DoctorList({ block, actions, off, chosenId, active, language }: {
       ))}
       {block.hasMore && (
         <button type="button" disabled={off} onClick={() => actions.showMore(block)}
-          className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50">
+          className="min-h-[44px] rounded-lg border border-dd-edge bg-white px-3 text-sm font-medium text-dd-ink hover:bg-dd-ground disabled:opacity-50">
           {t("vita.showMore")}
         </button>
       )}
       {active && block.items.length > 1 && refines.length > 0 && (
         <div className="flex flex-col gap-1" role="group" aria-label={t("vita.refineLabel")}>
-          <p className="text-xs font-semibold text-slate-600">{t("vita.refineLabel")}</p>
+          <p className="text-xs font-semibold text-dd-text">{t("vita.refineLabel")}</p>
           <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
             {refines.map((k) => (
               <button key={k} type="button" disabled={off} onClick={() => actions.refine(k, language)}
-                className="inline-flex min-h-[40px] shrink-0 items-center rounded-full border border-[#9CC5BD] bg-white px-3 text-[13px] font-semibold text-[#0B5E57] hover:bg-emerald-50 disabled:opacity-50">
+                className="inline-flex min-h-[40px] shrink-0 items-center rounded-full border border-[#9CC5BD] bg-white px-3 text-[13px] font-semibold text-[#0B5E57] hover:bg-dd-tint disabled:opacity-50">
                 {t(REFINE_LABEL[k])}
               </button>
             ))}
@@ -313,10 +313,10 @@ function SelectedDoctor({ doctor, onOthers, off, bookingHere }: {
       <Eagle mood="joyful" size={150} />
       <p className="mt-1 text-xs font-bold uppercase tracking-wider text-[#0B6B4F]">{t("vita.yourDoctor")}</p>
       <p className="mt-0.5 text-xl font-extrabold text-[#10302D]">{doctor.name}</p>
-      {doctor.specialtyName && <p className="text-slate-600">{doctor.specialtyName}</p>}
-      {h?.name && <p className="mt-1 text-slate-700">{h.name}</p>}
-      {(h?.address || h?.city) && <p className="text-slate-600">{[h?.address, h?.city].filter(Boolean).join(", ")}</p>}
-      {fee != null && <p className="mt-1 font-semibold text-slate-900">₹{fee}</p>}
+      {doctor.specialtyName && <p className="text-dd-text">{doctor.specialtyName}</p>}
+      {h?.name && <p className="mt-1 text-dd-text">{h.name}</p>}
+      {(h?.address || h?.city) && <p className="text-dd-text">{[h?.address, h?.city].filter(Boolean).join(", ")}</p>}
+      {fee != null && <p className="mt-1 font-semibold text-dd-ink">₹{fee}</p>}
       <div className="mt-3 flex w-full flex-col gap-2">
         {!bookingHere && (
           <Link href={`${doctorHref(doctor)}#book`}
@@ -325,11 +325,11 @@ function SelectedDoctor({ doctor, onOthers, off, bookingHere }: {
           </Link>
         )}
         <button type="button" disabled={off} onClick={onOthers}
-          className="min-h-[44px] rounded-2xl border border-[#C9DAD6] px-3 font-semibold text-[#10302D] hover:bg-slate-50 disabled:opacity-50">
+          className="min-h-[44px] rounded-2xl border border-[#C9DAD6] px-3 font-semibold text-[#10302D] hover:bg-dd-ground disabled:opacity-50">
           {t("vita.seeOthers")}
         </button>
       </div>
-      <p className="mt-2 text-xs text-slate-500">{t("vita.hospitalConfirms")}</p>
+      <p className="mt-2 text-xs text-dd-dim">{t("vita.hospitalConfirms")}</p>
     </div>
   );
 }
@@ -362,7 +362,7 @@ function Rows({ booking, showMobile }: { booking: VitaBooking; showMobile: boole
     <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-left">
       {rows.filter(([, v]) => v).map(([k, v]) => (
         <div key={k} className="contents">
-          <dt className="text-slate-500">{k}</dt>
+          <dt className="text-dd-dim">{k}</dt>
           <dd className="font-medium text-[#10302D]">{v}</dd>
         </div>
       ))}
@@ -377,7 +377,7 @@ function BookingSummary({ booking }: { booking: VitaBooking }) {
     <section aria-label={t("vita.confirmTitle")} className="rounded-2xl border border-[#C9DAD6] bg-white p-3.5 text-sm shadow-[0_1px_2px_rgba(16,48,45,0.08)]">
       <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#0B6B4F]">{t("vita.confirmTitle")}</p>
       <Rows booking={booking} showMobile />
-      <p className="mt-2 text-xs text-slate-500">{t("vita.hospitalConfirms")}</p>
+      <p className="mt-2 text-xs text-dd-dim">{t("vita.hospitalConfirms")}</p>
     </section>
   );
 }
@@ -406,11 +406,11 @@ function BookedCard({ booking }: { booking: VitaBooking }) {
           </a>
         )}
         <Link href="/appointments"
-          className="inline-flex min-h-[44px] items-center justify-center rounded-2xl border border-[#C9DAD6] px-3 font-semibold text-[#10302D] hover:bg-slate-50">
+          className="inline-flex min-h-[44px] items-center justify-center rounded-2xl border border-[#C9DAD6] px-3 font-semibold text-[#10302D] hover:bg-dd-ground">
           {t("vita.myAppointments")}
         </Link>
       </div>
-      <p className="mt-2 text-xs text-slate-500">{t("vita.hospitalConfirms")}</p>
+      <p className="mt-2 text-xs text-dd-dim">{t("vita.hospitalConfirms")}</p>
     </section>
   );
 }
@@ -441,12 +441,12 @@ function VisitCard({ reply, active, off, onCheckIn }: { reply: VitaReply; active
       <div className="flex flex-wrap gap-2">
         {!visit.cancelled && !reply.journey && (
           <a href={visit.mapUrl} target="_blank" rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 font-semibold text-slate-800 hover:bg-slate-50">
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-dd-edge bg-white px-3 font-semibold text-dd-ink hover:bg-dd-ground">
             <MapPin className="h-4 w-4" aria-hidden="true" /> {t("vita.directions")}
           </a>
         )}
         <Link href={`/appointments/visit/${visit.appointmentId}`}
-          className="inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-3 font-semibold text-[#0B5E57] hover:bg-slate-50">
+          className="inline-flex min-h-[44px] items-center rounded-xl border border-dd-edge bg-white px-3 font-semibold text-[#0B5E57] hover:bg-dd-ground">
           {t("visit.details")}
         </Link>
       </div>
@@ -462,7 +462,7 @@ function JourneyButtons({ reply, off }: { reply: VitaReply; off: boolean }) {
   const visit = reply.visit!;
   const journey = reply.journey!;
   const link = (id: string) => journey.links.find((l) => l.id === id)?.url;
-  const ext = "inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 font-semibold text-slate-800 hover:bg-slate-50";
+  const ext = "inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-dd-edge bg-white px-3 font-semibold text-dd-ink hover:bg-dd-ground";
   return (
     <div className="flex flex-col gap-2">
       {journey.etaMinutes ? (
@@ -497,7 +497,7 @@ function JourneyButtons({ reply, off }: { reply: VitaReply; off: boolean }) {
           </a>
         )}
       </div>
-      {journey.share && <p className="text-xs text-slate-500">{t("journey.shared")}</p>}
+      {journey.share && <p className="text-xs text-dd-dim">{t("journey.shared")}</p>}
     </div>
   );
 }

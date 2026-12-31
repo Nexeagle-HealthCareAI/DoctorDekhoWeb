@@ -52,7 +52,7 @@ export default function LanguageToggle() {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-48 p-1.5 rounded-xl border-dd-line shadow-lg z-[100]">
-        <p className="px-3 pb-2 pt-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wide">
+        <p className="px-3 pb-2 pt-1.5 text-[10px] font-bold text-dd-dim uppercase tracking-wide">
           {t("language.choose")}
         </p>
         {LOCALES.map((l) => (
@@ -62,8 +62,8 @@ export default function LanguageToggle() {
             className={cn(
               "w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm transition-all cursor-pointer",
               l.code === locale
-                ? "text-brand-teal bg-teal-50/80 font-bold"
-                : "text-slate-600 font-medium hover:bg-slate-50 focus:bg-slate-50"
+                ? "text-dd-teal bg-dd-tint/80 font-bold"
+                : "text-dd-text font-medium hover:bg-dd-ground focus:bg-dd-ground"
             )}
           >
             <div className="flex flex-col items-start leading-tight">

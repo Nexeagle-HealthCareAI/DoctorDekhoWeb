@@ -42,30 +42,30 @@ export default function RequestTracker({ reference, doctorName, promise }: { ref
   ];
 
   return (
-    <div className="rounded-3xl border border-slate-200/80 bg-white shadow-sm p-5 space-y-4" role="status" aria-label={`Request ${reference}`}>
-      <span className="block text-[10px] font-bold text-brand-teal uppercase tracking-widest">Request {reference}</span>
-      <h3 className="text-base font-extrabold text-slate-900">{step >= 3 && !end ? `Confirmed: see ${doctorName}` : `We’re arranging your visit to ${doctorName}`}</h3>
+    <div className="rounded-[14px] border border-dd-line bg-white p-5 space-y-4" role="status" aria-label={`Request ${reference}`}>
+      <span className="block text-xs font-bold text-dd-teal">Request {reference}</span>
+      <h3 className="text-base font-bold text-dd-ink">{step >= 3 && !end ? `Confirmed: see ${doctorName}` : `We’re arranging your visit to ${doctorName}`}</h3>
       <ol className="space-y-3">
         {steps.map((s, i) => {
           const n = i + 1, done = n < step || (n === step && n >= 3), now = n === step && !done;
           return (
             <li key={s.title} className="flex gap-3 items-start">
-              <span className={cn("w-6 h-6 rounded-full shrink-0 grid place-items-center text-xs font-bold",
-                done ? "bg-brand-teal text-white" : now ? "border-2 border-brand-teal text-brand-teal" : "border-2 border-slate-200")}>
+              <span className={cn("w-6 h-6 rounded-full shrink-0 grid place-items-center text-[13px] font-bold",
+                done ? "bg-dd-teal text-white" : now ? "border-2 border-dd-teal text-dd-teal" : "border-2 border-dd-line")}>
                 {done ? <Check className="w-3.5 h-3.5" /> : now ? "•" : ""}
               </span>
               <div>
-                <b className={cn("text-sm", n <= step ? "text-slate-900" : "text-slate-400")}>{s.title}</b>
-                {n <= step && s.sub && <p className="text-xs text-slate-500">{s.sub}</p>}
+                <b className={cn("text-sm", n <= step ? "text-dd-ink" : "text-dd-dim")}>{s.title}</b>
+                {n <= step && s.sub && <p className="text-[13px] text-dd-dim">{s.sub}</p>}
               </div>
             </li>
           );
         })}
       </ol>
-      {end === "suggested" && <p className="rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">The clinic offered {day(r?.suggestedDate)}{r?.suggestedTime ? `, ${clock(r.suggestedTime)}` : ""}. Accept or choose another doctor from our WhatsApp message.</p>}
-      {(end === "declined" || end === "expired") && <p className="rounded-2xl bg-rose-50 p-3 text-sm text-rose-900">The clinic couldn’t take this request. We’ve sent you other doctors nearby on WhatsApp.</p>}
-      {end === "cancelled" && <p className="text-sm text-slate-600">This request was cancelled.</p>}
-      {step < 3 && !end && <p className="text-xs text-slate-500">Not confirmed yet: please don’t go until you get the confirmation.</p>}
+      {end === "suggested" && <p className="rounded-[14px] bg-amber-50 p-3 text-sm text-amber-900">The clinic offered {day(r?.suggestedDate)}{r?.suggestedTime ? `, ${clock(r.suggestedTime)}` : ""}. Accept or choose another doctor from our WhatsApp message.</p>}
+      {(end === "declined" || end === "expired") && <p className="rounded-[14px] bg-rose-50 p-3 text-sm text-rose-900">The clinic couldn’t take this request. We’ve sent you other doctors nearby on WhatsApp.</p>}
+      {end === "cancelled" && <p className="text-sm text-dd-text">This request was cancelled.</p>}
+      {step < 3 && !end && <p className="text-[13px] text-dd-dim">Not confirmed yet: please don’t go until you get the confirmation.</p>}
     </div>
   );
 }

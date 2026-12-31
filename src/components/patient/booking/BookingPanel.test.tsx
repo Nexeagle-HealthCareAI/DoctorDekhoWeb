@@ -10,6 +10,10 @@ vi.mock("@/lib/api/hooks", () => ({
   useDoctorAvailability: () => ({ data: { isAvailable: true, windows: [{ label: "", startTime: "09:00:00", endTime: "12:00:00" }], notConfigured: false }, isLoading: false, isError: false }),
   useCreateAppointment: () => ({ mutateAsync: async (b: Record<string, unknown>) => { api.sent.push(b); return api.reply; } }),
 }));
+const account = vi.hoisted(() => ({ isLoggedIn: false, mobile: undefined as string | undefined, me: undefined as unknown, members: [] as unknown[] }));
+vi.mock("@/hooks/usePatientAuth", () => ({ usePatientAuth: () => account }));
+vi.mock("@/hooks/usePatientProfile", () => ({ usePatientProfile: () => ({ data: account.me }) }));
+vi.mock("@/hooks/useFamilyMembers", () => ({ useFamilyMembers: () => ({ members: account.members }) }));
 vi.mock("@/hooks/useGuestAppointments", () => ({ useGuestAppointments: () => ({ addAppointment: (r: string) => api.saved.push(r) }) }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
 vi.mock("@/lib/pwaInstall", () => ({ reportEngagement: vi.fn() }));
@@ -37,7 +41,7 @@ async function fill() {
   await userEvent.type(screen.getByLabelText("Mobile number, for WhatsApp"), "9812345678");
 }
 
-beforeEach(() => { api.sent = []; api.saved = []; api.reply = { reference: "APT-1", notConfigured: false }; });
+beforeEach(() => { Object.assign(account, { isLoggedIn: false, mobile: undefined, me: undefined, members: [] }); window.sessionStorage.clear(); api.sent = []; api.saved = []; api.reply = { reference: "APT-1", notConfigured: false }; });
 
 describe("booking a visit", () => {
   it("offers only the hours the doctor sits, then asks for the patient", async () => {
@@ -82,5 +86,38 @@ describe("booking a visit", () => {
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("couldn't be submitted"));
     expect(screen.getByLabelText("Patient's name")).toHaveValue("Sunita Devi");
     expect(api.saved).toEqual([]);
+  });
+
+  describe("signed in, with a saved family", () => {
+    const signIn = () => Object.assign(account, {
+      isLoggedIn: true, mobile: "9800000001", me: { fullName: "Ravi Kumar", age: 40, ageUnit: "Y", sex: "Male" },
+      members: [{ memberId: "m1", firstName: "Sunita", fullName: "Sunita Devi", relation: "Mother", age: 62, ageUnit: "Y", sex: "Female" }, { memberId: "m2", firstName: "Ayaan", fullName: "Ayaan Kumar", relation: "Son", age: 7, ageUnit: "M", sex: "Male" }],
+    });
+
+    it("fills in the patient, and changes everything when another person is chosen", async () => {
+      signIn();
+      show(tomorrow, "morning");
+      expect(screen.getByLabelText("Patient's name")).toHaveValue("Ravi Kumar");
+      expect(screen.getByLabelText("Mobile number, for WhatsApp")).toHaveValue("9800000001");
+      await userEvent.click(screen.getByRole("button", { name: "Sunita" }));
+      expect(screen.getByLabelText("Patient's name")).toHaveValue("Sunita Devi");
+      expect(screen.getByLabelText("Age")).toHaveValue("62");
+      expect(screen.getByRole("button", { name: "Female" })).toHaveAttribute("aria-pressed", "true");
+      await userEvent.click(screen.getByRole("button", { name: "Someone else" }));
+      expect(screen.getByLabelText("Patient's name")).toHaveValue("");
+      for (const s of ["Female", "Male", "Other"]) expect(screen.getByRole("button", { name: s })).toHaveAttribute("aria-pressed", "false");
+    });
+
+    it("books a baby in months, starting from Book for Ayaan", async () => {
+      signIn();
+      window.sessionStorage.setItem("dd_book_for", JSON.stringify({ id: "m2", name: "Ayaan" }));
+      show(tomorrow, "morning");
+      expect(screen.getByLabelText("Patient's name")).toHaveValue("Ayaan Kumar");
+      expect(screen.getByRole("button", { name: "months" })).toHaveAttribute("aria-pressed", "true");
+      await send();
+      await screen.findByText("Request sent to the hospital");
+      expect(api.sent[0]).toMatchObject({ patient: { fullName: "Ayaan Kumar", age: 7, ageUnit: "M", sex: "Male" }, reason: expect.stringContaining("for: Son") });
+      expect(window.sessionStorage.getItem("dd_book_for")).toBeNull();
+    });
   });
 });

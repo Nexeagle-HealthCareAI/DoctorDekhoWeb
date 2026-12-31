@@ -3,8 +3,7 @@
 import { useRef, useState } from "react";
 import Eagle from "@/components/patient/vita/Eagle";
 import { toast } from "sonner";
-import PatientTopBar from "@/components/patient/PatientTopBar";
-import ProfileShell from "@/components/patient/ProfileShell";
+import ProfileShell, { Loading, LoginNeeded } from "@/components/patient/ProfileShell";
 import { usePatientAuth } from "@/hooks/usePatientAuth";
 import { useHealthLocker, type HealthLockerDocument, type LockerScope } from "@/hooks/useHealthLocker";
 import { FileText, Upload, Trash2, LogIn, ShieldCheck, Stethoscope, User, Users } from "lucide-react";
@@ -51,39 +50,8 @@ export default function HealthLockerClient() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  if (authLoading) {
-    return (
-      <main className="min-h-screen bg-slate-50 flex flex-col pb-24 md:pb-0">
-        <PatientTopBar showBackButton={true} wide />
-        <div className="flex-1 w-full max-w-3xl mx-auto px-4 py-10 flex items-center justify-center">
-          <div className="w-8 h-8 border-4 border-brand-teal/20 border-t-brand-teal rounded-full animate-spin" />
-        </div>
-      </main>
-    );
-  }
-
-  if (!isLoggedIn) {
-    return (
-      <main className="min-h-screen bg-slate-50 flex flex-col pb-24 md:pb-0">
-        <PatientTopBar showBackButton={true} wide />
-        <div className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 md:py-10">
-          <div className="flex flex-col items-center justify-center text-center py-16 bg-white rounded-[2rem] border border-dashed border-slate-200 shadow-sm px-6">
-            <div className="w-16 h-16 rounded-2xl bg-teal-50 text-brand-teal flex items-center justify-center mb-4 border border-teal-100">
-              <ShieldCheck className="w-7 h-7" />
-            </div>
-            <h3 className="font-display font-bold text-lg text-slate-900 mb-2">You&apos;re not logged in</h3>
-            <p className="text-sm text-slate-500 mb-6 max-w-sm">Log in with WhatsApp from your profile to use your Health Locker.</p>
-            <Link
-              href="/profile"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-teal text-white font-bold text-sm shadow-[0_4px_14px_0_rgba(20,184,166,0.3)] hover:bg-teal-600 transition-colors"
-            >
-              <LogIn className="w-4 h-4" /> Go to Profile
-            </Link>
-          </div>
-        </div>
-      </main>
-    );
-  }
+  if (authLoading) return <ProfileShell><Loading /></ProfileShell>;
+  if (!isLoggedIn) return <LoginNeeded title="Health Locker" text="Log in to keep prescriptions and reports for you and your family." next="/profile/health-locker" />;
 
   const handleUpload = async () => {
     if (!selectedFile) {
@@ -126,8 +94,8 @@ export default function HealthLockerClient() {
 
   return (
     <ProfileShell>
-        <h1 className="text-2xl font-display font-extrabold text-slate-900 tracking-tight mb-1">Health Locker</h1>
-        <p className="text-sm text-slate-500 mb-5">
+        <h1 className="font-display text-[22px] font-bold leading-tight tracking-[-0.02em] md:text-[26px] text-dd-ink mb-1">Health Locker</h1>
+        <p className="text-sm text-dd-dim mb-5">
           Keep prescriptions, lab reports and other medical documents for you and your family, and link each one to the doctor visit it came from.
         </p>
 
@@ -140,7 +108,7 @@ export default function HealthLockerClient() {
                 role="tab"
                 aria-selected={scope === t.key}
                 onClick={() => router.replace(t.key === "all" ? pathname : `${pathname}?member=${t.key}`)}
-                className={`px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${scope === t.key ? "bg-brand-teal text-white border-brand-teal" : "bg-white text-slate-600 border-slate-200 hover:border-brand-teal hover:text-brand-teal"}`}
+                className={`min-h-[44px] px-4 rounded-[10px] text-sm font-semibold border ${scope === t.key ? "bg-dd-teal text-white border-dd-teal" : "bg-white text-dd-text border-dd-line hover:border-dd-teal hover:text-dd-teal"}`}
               >
                 {t.label}
               </button>
@@ -149,25 +117,25 @@ export default function HealthLockerClient() {
         )}
 
         {/* Upload card */}
-        <div className="bg-white rounded-3xl p-5 mb-6 shadow-[0_4px_20px_rgb(0,0,0,0.03)] border border-slate-100 space-y-4">
+        <div className="bg-white rounded-[14px] p-5 mb-6 border border-dd-line space-y-4">
           <div>
-            <label htmlFor="hl-for" className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">This record is for</label>
+            <label htmlFor="hl-for" className="block text-sm font-semibold text-dd-ink mb-1.5">This record is for</label>
             {scope !== "all" && scope !== "me" ? (
-              <p id="hl-for" className="text-sm font-semibold text-slate-900">{who ? `${who.fullName} (${who.relation})` : ""}</p>
+              <p id="hl-for" className="text-sm font-semibold text-dd-ink">{who ? `${who.fullName} (${who.relation})` : ""}</p>
             ) : (
-              <select id="hl-for" value={forMember} onChange={(e) => setForMember(e.target.value)} className="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-teal/30 focus:border-brand-teal">
+              <select id="hl-for" value={forMember} onChange={(e) => setForMember(e.target.value)} className="w-full h-[50px] rounded-[10px] border-[1.5px] border-dd-edge bg-white px-3 text-base font-medium text-dd-ink focus:outline-none focus:ring-2 focus:ring-dd-teal focus:border-dd-teal">
                 <option value="">Me</option>
                 {members.map((m) => <option key={m.memberId} value={m.memberId}>{m.fullName} ({m.relation})</option>)}
               </select>
             )}
             {members.length === 0 && (
-              <p className="text-xs text-slate-400 mt-1.5">Keeping records for your child or parent too? <Link href="/profile/family" className="font-semibold text-brand-teal hover:underline">Add a family member</Link></p>
+              <p className="text-[13px] text-dd-dim mt-1.5">Keeping records for your child or parent too? <Link href="/profile/family" className="font-semibold text-dd-teal hover:underline">Add a family member</Link></p>
             )}
           </div>
 
           <div>
-            <label htmlFor="hl-visit" className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">Doctor visit <span className="font-normal normal-case text-slate-400">(optional)</span></label>
-            <select id="hl-visit" value={visit} onChange={(e) => setVisit(e.target.value as typeof visit)} className="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-teal/30 focus:border-brand-teal">
+            <label htmlFor="hl-visit" className="block text-sm font-semibold text-dd-ink mb-1.5">Doctor visit <span className="font-normal normal-case text-dd-dim">(optional)</span></label>
+            <select id="hl-visit" value={visit} onChange={(e) => setVisit(e.target.value as typeof visit)} className="w-full h-[50px] rounded-[10px] border-[1.5px] border-dd-edge bg-white px-3 text-base font-medium text-dd-ink focus:outline-none focus:ring-2 focus:ring-dd-teal focus:border-dd-teal">
               <option value="none">Not linked to a visit</option>
               {appointments.length > 0 && <option value="appointment">A visit from my appointments</option>}
               <option value="other">A doctor who is not listed here</option>
@@ -176,8 +144,8 @@ export default function HealthLockerClient() {
 
           {visit === "appointment" && (
             <div>
-              <label htmlFor="hl-appt" className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">Which visit</label>
-              <select id="hl-appt" value={apptId} onChange={(e) => setApptId(e.target.value)} className="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-teal/30 focus:border-brand-teal">
+              <label htmlFor="hl-appt" className="block text-sm font-semibold text-dd-ink mb-1.5">Which visit</label>
+              <select id="hl-appt" value={apptId} onChange={(e) => setApptId(e.target.value)} className="w-full h-[50px] rounded-[10px] border-[1.5px] border-dd-edge bg-white px-3 text-base font-medium text-dd-ink focus:outline-none focus:ring-2 focus:ring-dd-teal focus:border-dd-teal">
                 <option value="">Choose a visit</option>
                 {appointments.map((a) => (
                   <option key={a.appointmentId} value={a.appointmentId}>{`${a.doctorName} · ${a.hospitalName} · ${formatDate(a.apptDate)}`}</option>
@@ -187,35 +155,35 @@ export default function HealthLockerClient() {
           )}
 
           {visit === "other" && (
-            <fieldset className="space-y-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
-              <legend className="px-1 text-xs font-semibold text-slate-500">Add the doctor</legend>
+            <fieldset className="space-y-4 rounded-[14px] border border-dd-line bg-dd-ground p-4">
+              <legend className="px-1 text-[13px] font-semibold text-dd-dim">Add the doctor</legend>
               <div>
-                <label htmlFor="hl-doc" className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">Doctor&apos;s name</label>
-                <input id="hl-doc" value={doctorName} maxLength={200} onChange={(e) => setDoctorName(e.target.value)} className="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-teal/30 focus:border-brand-teal" placeholder="For example: Dr. Rao" />
+                <label htmlFor="hl-doc" className="block text-sm font-semibold text-dd-ink mb-1.5">Doctor&apos;s name</label>
+                <input id="hl-doc" value={doctorName} maxLength={200} onChange={(e) => setDoctorName(e.target.value)} className="w-full h-[50px] rounded-[10px] border-[1.5px] border-dd-edge bg-white px-3 text-base font-medium text-dd-ink focus:outline-none focus:ring-2 focus:ring-dd-teal focus:border-dd-teal" placeholder="For example: Dr. Rao" />
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="hl-clinic" className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">Clinic or hospital <span className="font-normal normal-case text-slate-400">(optional)</span></label>
-                  <input id="hl-clinic" value={clinicName} maxLength={200} onChange={(e) => setClinicName(e.target.value)} className="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-teal/30 focus:border-brand-teal" />
+                  <label htmlFor="hl-clinic" className="block text-sm font-semibold text-dd-ink mb-1.5">Clinic or hospital <span className="font-normal normal-case text-dd-dim">(optional)</span></label>
+                  <input id="hl-clinic" value={clinicName} maxLength={200} onChange={(e) => setClinicName(e.target.value)} className="w-full h-[50px] rounded-[10px] border-[1.5px] border-dd-edge bg-white px-3 text-base font-medium text-dd-ink focus:outline-none focus:ring-2 focus:ring-dd-teal focus:border-dd-teal" />
                 </div>
                 <div>
-                  <label htmlFor="hl-loc" className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">Location <span className="font-normal normal-case text-slate-400">(optional)</span></label>
-                  <input id="hl-loc" value={location} maxLength={300} onChange={(e) => setLocation(e.target.value)} className="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-teal/30 focus:border-brand-teal" placeholder="Area and city" />
+                  <label htmlFor="hl-loc" className="block text-sm font-semibold text-dd-ink mb-1.5">Location <span className="font-normal normal-case text-dd-dim">(optional)</span></label>
+                  <input id="hl-loc" value={location} maxLength={300} onChange={(e) => setLocation(e.target.value)} className="w-full h-[50px] rounded-[10px] border-[1.5px] border-dd-edge bg-white px-3 text-base font-medium text-dd-ink focus:outline-none focus:ring-2 focus:ring-dd-teal focus:border-dd-teal" placeholder="Area and city" />
                 </div>
               </div>
               <div>
-                <label htmlFor="hl-date" className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">Date of visit <span className="font-normal normal-case text-slate-400">(optional)</span></label>
-                <input id="hl-date" type="date" value={visitDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setVisitDate(e.target.value)} className="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-teal/30 focus:border-brand-teal sm:w-56" />
+                <label htmlFor="hl-date" className="block text-sm font-semibold text-dd-ink mb-1.5">Date of visit <span className="font-normal normal-case text-dd-dim">(optional)</span></label>
+                <input id="hl-date" type="date" value={visitDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setVisitDate(e.target.value)} className="w-full h-[50px] rounded-[10px] border-[1.5px] border-dd-edge bg-white px-3 text-base font-medium text-dd-ink focus:outline-none focus:ring-2 focus:ring-dd-teal focus:border-dd-teal sm:w-56" />
               </div>
             </fieldset>
           )}
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">Document type</label>
+            <label className="block text-sm font-semibold text-dd-ink mb-1.5">Document type</label>
             <select
               value={documentType}
               onChange={(e) => setDocumentType(e.target.value)}
-              className="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-teal/30 focus:border-brand-teal"
+              className="w-full h-[50px] rounded-[10px] border-[1.5px] border-dd-edge bg-white px-3 text-base font-medium text-dd-ink focus:outline-none focus:ring-2 focus:ring-dd-teal focus:border-dd-teal"
             >
               {DOCUMENT_TYPES.map((type) => (
                 <option key={type} value={type}>{type}</option>
@@ -224,8 +192,8 @@ export default function HealthLockerClient() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">File</label>
-            <label className="flex flex-col items-center gap-2 border-2 border-dashed border-slate-200 hover:border-brand-teal/40 rounded-xl p-5 text-sm text-slate-600 cursor-pointer transition-colors bg-slate-50">
+            <label className="block text-sm font-semibold text-dd-ink mb-1.5">File</label>
+            <label className="flex flex-col items-center gap-2 border-2 border-dashed border-dd-line hover:border-dd-teal rounded-xl p-5 text-sm text-dd-text cursor-pointer bg-dd-ground">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -233,26 +201,26 @@ export default function HealthLockerClient() {
                 className="hidden"
                 onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
               />
-              <Upload className="w-5 h-5 text-slate-400" />
+              <Upload className="w-5 h-5 text-dd-dim" />
               <span>{selectedFile ? selectedFile.name : "Tap to choose a file (PDF or image)"}</span>
             </label>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">Notes (optional)</label>
+            <label className="block text-sm font-semibold text-dd-ink mb-1.5">Notes (optional)</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
               placeholder="e.g. Annual checkup, Dr. Sharma's clinic"
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal/30 focus:border-brand-teal"
+              className="w-full rounded-xl border border-dd-line px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-dd-teal focus:border-dd-teal"
             />
           </div>
 
           <button
             onClick={handleUpload}
             disabled={upload.isPending || !selectedFile}
-            className="w-full h-11 rounded-xl bg-brand-teal text-white font-bold text-sm shadow-[0_4px_14px_0_rgba(20,184,166,0.3)] hover:bg-teal-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full h-[52px] rounded-xl bg-dd-teal text-white font-bold text-sm hover:bg-dd-deep disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {upload.isPending ? "Uploading..." : "Save to Health Locker"}
           </button>
@@ -261,22 +229,22 @@ export default function HealthLockerClient() {
         {/* Documents list */}
         {isLoading ? (
           <div className="flex justify-center py-10">
-            <div className="w-6 h-6 border-2 border-brand-teal/20 border-t-brand-teal rounded-full animate-spin" />
+            <div className="w-6 h-6 border-2 border-dd-teal border-t-dd-teal rounded-full animate-spin" />
           </div>
         ) : documents.length === 0 ? (
-          <div className="flex flex-col items-center justify-center text-center py-12 bg-white rounded-[2rem] border border-dashed border-slate-200 shadow-sm px-6">
+          <div className="flex flex-col items-center justify-center text-center py-12 bg-white rounded-[14px] border border-dashed border-dd-line px-6">
             <span className="vita-peek mb-2">
               <span className="vita-peek-eagle block">
                 <Eagle mood="wave" size={96} />
               </span>
             </span>
-            <p className="text-sm text-slate-500">No documents saved yet.</p>
+            <p className="text-sm text-dd-dim">No documents saved yet.</p>
           </div>
         ) : (
-          <div className="bg-white rounded-3xl shadow-[0_4px_20px_rgb(0,0,0,0.03)] border border-slate-100 overflow-hidden">
+          <div className="bg-white rounded-[14px] border border-dd-line overflow-hidden">
             {documents.map((doc) => (
-              <div key={doc.documentId} className="flex items-center gap-3 p-4 border-b border-slate-100 last:border-b-0">
-                <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 shrink-0">
+              <div key={doc.documentId} className="flex items-center gap-3 p-4 border-b border-dd-line last:border-b-0">
+                <div className="w-10 h-10 rounded-xl bg-dd-ground flex items-center justify-center text-dd-dim shrink-0">
                   <FileText className="w-5 h-5" />
                 </div>
                 <a
@@ -285,18 +253,18 @@ export default function HealthLockerClient() {
                   rel="noopener noreferrer"
                   className="min-w-0 flex-1"
                 >
-                  <p className="text-sm font-semibold text-slate-900 truncate">{doc.fileName || doc.documentType || "Document"}</p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-sm font-semibold text-dd-ink truncate">{doc.fileName || doc.documentType || "Document"}</p>
+                  <p className="text-sm text-dd-dim">
                     {doc.documentType && <span>{doc.documentType} · </span>}
                     {formatDate(doc.uploadedAt)}
                   </p>
                   {visitLine(doc) && (
-                    <p className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1 min-w-0">
+                    <p className="text-sm text-dd-dim mt-0.5 flex items-center gap-1 min-w-0">
                       <Stethoscope className="w-3 h-3 shrink-0" aria-hidden="true" /> <span className="truncate">{visitLine(doc)}</span>
                     </p>
                   )}
                   {members.length > 0 && (
-                    <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-teal-50 text-[11px] font-semibold text-brand-teal">
+                    <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-dd-tint text-sm font-semibold text-dd-teal">
                       {doc.memberId ? <Users className="w-3 h-3" aria-hidden="true" /> : <User className="w-3 h-3" aria-hidden="true" />}
                       {nameOf(doc.memberId)?.fullName ?? "Me"}
                     </span>
@@ -305,7 +273,7 @@ export default function HealthLockerClient() {
                 <button
                   onClick={() => handleDelete(doc.documentId)}
                   disabled={remove.isPending}
-                  className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors shrink-0"
+                  className="w-9 h-9 rounded-xl flex items-center justify-center text-dd-dim hover:text-red-500 hover:bg-red-50 shrink-0"
                   aria-label="Delete document"
                 >
                   <Trash2 className="w-4 h-4" />

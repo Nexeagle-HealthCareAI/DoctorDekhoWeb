@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
+import { maySaveOnPhone } from "@/lib/api/personalCache";
 import { I18nProvider } from "@/lib/i18n/I18nContext";
 import { NavigationProvider } from "@/components/navigation/NavigationProvider";
 
@@ -55,7 +56,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, maxAge: ONE_DAY_MS }}>
+    <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, maxAge: ONE_DAY_MS, buster: "no-personal-1", dehydrateOptions: { shouldDehydrateQuery: maySaveOnPhone } }}>
       <I18nProvider>
         <TooltipProvider>
           <NavigationProvider>{children}</NavigationProvider>

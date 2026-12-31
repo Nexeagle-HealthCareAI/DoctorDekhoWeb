@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { getPageText, withPageText } from "@/lib/cms/site";
 import { notFound } from "next/navigation";
-import HomeClient from "@/app/home-client";
+import HospitalClient from "./HospitalClient";
 import HospitalPageViewTracker from "@/components/patient/HospitalPageViewTracker";
 import { getAllDoctors } from "@/lib/api/server";
 import { filterDoctorsByHospital } from "@/lib/filters/doctorLocation";
-import { cityId, type Doctor } from "@/data/patient";
+import type { Doctor } from "@/data/patient";
 import { SITE_URL } from "@/lib/site";
 import { descriptions, titles } from "@/lib/seo/titles";
 import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
@@ -118,9 +118,6 @@ export default async function HospitalPage({ params }: PageProps) {
   const faqs = buildHospitalFaq({ name: hospitalName, doctors: initialDoctors });
 
   const hospitalCity = locationSource?.city?.trim();
-  // Same words as the page title ("Doctors at Sparsh Hospital, Kishanganj").
-  const pageHeading = `Doctors at ${hospitalName}${hospitalCity ? `, ${hospitalCity}` : ""}`;
-  const hospitalCityId = hospitalCity && locationSource?.state ? cityId(hospitalCity, locationSource.state) : undefined;
 
   const breadcrumbItems = [
     { label: "Home", href: "/" },
@@ -152,18 +149,15 @@ export default async function HospitalPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      {/* Not initialQuery={hospitalName}: the free-text search filter matches doctor
-          name/specialty/focusAreas, never hospitalName, so seeding it here would
-          silently filter the correctly hospital-scoped initialDoctors back to zero. */}
       <HospitalPageViewTracker hospitalId={locationSource?.hospitalId} />
-      <HomeClient
-        // The page is about one hospital: say so in the heading, and show that hospital's own town rather than
-        // whichever town the visitor's location resolves to (a Kishanganj hospital was headed "Purnea").
-        pageHeading={pageHeading}
-        initialCityId={hospitalCityId}
-        initialDoctors={initialDoctors}
+      <HospitalClient
+        hospital={{
+          name: hospitalName, city: hospitalCity, address: locationSource?.address, state: locationSource?.state, pincode: locationSource?.pincode,
+          phone: locationSource?.hospitalPhone, latitude: locationSource?.latitude, longitude: locationSource?.longitude,
+        }}
+        doctors={initialDoctors}
         breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
-        guide={<ConditionFaqSection title={`Common questions about ${hospitalName}`} faqs={faqs} />}
+        faq={<ConditionFaqSection title={`Common questions about ${hospitalName}`} faqs={faqs} />}
       />
     </>
   );

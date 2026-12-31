@@ -19,15 +19,15 @@ export default function RelatedLinksSection({ hospitals = [], conditions = [], g
   ].filter((g) => g.links.length > 0);
   if (groups.length === 0 && !language) return null;
   return (
-    <nav aria-label="Related pages" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 border-t border-slate-200">
+    <nav aria-label="Related pages" className="max-w-[1360px] mx-auto px-4 md:px-6 min-[1200px]:px-8 py-10 border-t border-dd-line">
       <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {groups.map((g) => (
           <div key={g.title}>
-            <h2 className="font-display text-lg font-extrabold text-slate-900 mb-3">{g.title}</h2>
+            <h2 className="font-display text-xl font-semibold tracking-normal text-dd-ink mb-3">{g.title}</h2>
             <ul className="space-y-2 text-sm">
               {g.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="font-semibold text-brand-teal underline">{l.label}</Link>
+                  <Link href={l.href} className="font-semibold text-dd-teal underline">{l.label}</Link>
                 </li>
               ))}
             </ul>
@@ -36,7 +36,7 @@ export default function RelatedLinksSection({ hospitals = [], conditions = [], g
       </div>
       {language && (
         <p className="mt-8 text-sm">
-          <a href={language.href} hrefLang={language.lang} lang={language.lang} className="font-semibold text-brand-teal underline">{language.label}</a>
+          <a href={language.href} hrefLang={language.lang} lang={language.lang} className="font-semibold text-dd-teal underline">{language.label}</a>
         </p>
       )}
     </nav>

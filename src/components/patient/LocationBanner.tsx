@@ -35,11 +35,11 @@ export default function LocationBanner({ status, city, cities, onSelect }: Locat
   const detecting = status === "detecting" || status === "idle";
 
   return (
-    <div className="flex items-center gap-2 px-4 sm:px-0 py-2.5 text-xs text-slate-600 bg-slate-50 sm:bg-transparent border-b sm:border-0 border-slate-100">
+    <div className="flex items-center gap-2 px-4 sm:px-0 py-2.5 text-xs text-dd-text bg-dd-ground sm:bg-transparent border-b sm:border-0 border-dd-line">
       {detecting ? (
-        <span className="w-1.5 h-1.5 rounded-full bg-brand-teal animate-pulse shrink-0" />
+        <span className="w-1.5 h-1.5 rounded-full bg-dd-teal animate-pulse shrink-0" />
       ) : (
-        <MapPin className="w-3.5 h-3.5 text-brand-teal shrink-0" />
+        <MapPin className="w-3.5 h-3.5 text-dd-teal shrink-0" />
       )}
       <span className="min-w-0 truncate">
         {detecting ? (
@@ -52,7 +52,7 @@ export default function LocationBanner({ status, city, cities, onSelect }: Locat
             return (
               <>
                 {before}
-                <b className="font-bold text-slate-900">{cityLabel(city)}</b>
+                <b className="font-bold text-dd-ink">{cityLabel(city)}</b>
                 {after}
               </>
             );
@@ -65,7 +65,7 @@ export default function LocationBanner({ status, city, cities, onSelect }: Locat
         value={city?.id ?? ALL_VALUE}
         onChange={handleChange}
         aria-label={t("location.allLocations")}
-        className="ml-auto shrink-0 bg-transparent text-xs font-bold text-brand-teal focus:outline-none cursor-pointer"
+        className="ml-auto shrink-0 bg-transparent text-xs font-bold text-dd-teal focus:outline-none cursor-pointer"
       >
         <option value={ALL_VALUE}>{t("location.allLocations")}</option>
         {cities.map((c) => (
