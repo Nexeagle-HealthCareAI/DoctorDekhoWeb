@@ -20,7 +20,7 @@ describe("ReaderComments", () => {
     expect(await screen.findByRole("heading", { name: "Comments (1)" })).toBeInTheDocument();
     expect(screen.getByText("Reviewing doctor")).toBeInTheDocument();
     expect(screen.getByText(/not medical advice/)).toBeInTheDocument();
-    expect(screen.getByText(/cannot be removed later/)).toBeInTheDocument();
+    expect(screen.getByText(/cannot edit or remove it later/)).toBeInTheDocument();
   });
 
   it("posts a comment, shows it at once and remembers the name", async () => {

@@ -40,6 +40,14 @@ describe("ReaderCommentsInbox", () => {
     await waitFor(() => expect(api.readerCommentAction).toHaveBeenCalledWith("p", "reply", "Thank you for reading."));
   });
 
+  it("shows a comment the team took down, with the reason and nothing to do", () => {
+    render(<ReaderCommentsInbox comments={[c({ id: "d", takenDown: true, takenDownReason: "Names a patient", newReports: 3 })]} onChange={() => undefined} />);
+    expect(screen.getByText("Taken down by the NexEagle team")).toBeInTheDocument();
+    expect(screen.getByText(/Reason: Names a patient/)).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /Needs you/ })).not.toBeInTheDocument();
+  });
+
   it("marks reports as looked at", async () => {
     api.readerCommentAction.mockResolvedValue({ ...reported, newReports: 0 });
     render(<ReaderCommentsInbox comments={[reported]} onChange={() => undefined} />);

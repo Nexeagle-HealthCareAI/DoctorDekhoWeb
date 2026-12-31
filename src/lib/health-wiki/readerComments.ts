@@ -8,6 +8,9 @@ export interface ReaderReply {
   role: "AUTHOR" | "COAUTHOR" | "REVIEWER";
   body: string;
   createdAt: string;
+  /** Taken down by the NexEagle team. Readers never get such a reply; the article's people see it marked. */
+  takenDown?: boolean;
+  takenDownReason?: string | null;
 }
 
 export interface ReaderComment {
@@ -24,6 +27,9 @@ export interface ReaderComment {
   articleType?: string | null;
   /** Reports nobody has looked at yet. */
   newReports?: number | null;
+  /** Taken down by the NexEagle team: readers no longer see it. */
+  takenDown?: boolean;
+  takenDownReason?: string | null;
 }
 
 export interface ReaderCommentsData {

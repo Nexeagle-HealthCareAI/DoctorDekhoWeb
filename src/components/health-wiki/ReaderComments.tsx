@@ -90,7 +90,7 @@ export default function ReaderComments({ slug, medical }: { slug: string; medica
               className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20" />
           </div>
           <p id={`${id}-note`} className="text-xs text-slate-600">
-            Shown to everyone with your name, and it cannot be removed later. No web addresses, email addresses or phone numbers.
+            Shown to everyone with your name, and you cannot edit or remove it later. No web addresses, email addresses or phone numbers.
             {medical && " Comments are not medical advice: for your own health, please see a doctor."}
           </p>
           {error && <p role="alert" className="text-sm font-medium text-red-600">{error}</p>}

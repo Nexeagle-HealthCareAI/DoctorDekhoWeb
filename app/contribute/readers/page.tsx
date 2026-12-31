@@ -20,7 +20,7 @@ export default function ReaderCommentsPage() {
       <BackLink href="/contribute">My articles</BackLink>
       <PageTitle title="Reader comments" sub="What readers wrote under the articles you wrote or reviewed." />
       <div className="mb-6">
-        <Banner tone="info">Comments show to readers as soon as they are posted and cannot be removed. You can reply, allow a comment that was held back for its wording, and look at comments readers have reported.</Banner>
+        <Banner tone="info">Comments show to readers as soon as they are posted. You can reply, allow a comment that was held back for its wording, and look at comments readers have reported. Only the NexEagle team can take a comment down; if one should go, write to the team.</Banner>
       </div>
       <ReaderCommentsInbox comments={data.comments} onChange={(next) => list.setData({ ...data, comments: data.comments.map((c) => (c.id === next.id ? next : c)) })} />
     </div>
