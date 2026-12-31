@@ -28,7 +28,10 @@ export class MockError extends Error {
 }
 
 interface Person extends ContributorMe {
+  /** What the person first signed in with: a number, or an email. */
   mobile: string;
+  /** An email added later to sign in with. */
+  loginEmail?: string;
 }
 
 interface Invite extends Omit<InviteInfo, "maskedMobile"> {
@@ -43,7 +46,7 @@ const mask = (m: string) => (m.includes("@") ? `${m.slice(0, 2)}•••${m.sli
 const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 120);
 
 const person = (p: Partial<Person> & Pick<Person, "id" | "role" | "fullName" | "mobile" | "status">): Person => ({
-  mobileMasked: mask(p.mobile), signsInByEmail: p.mobile.includes("@"), speciality: null, qualification: null, roleTitle: null, organisation: null,
+  mobileMasked: mask(p.mobile), signsInByEmail: p.mobile.includes("@"), loginEmailMasked: p.mobile.includes("@") ? mask(p.mobile) : null, speciality: null, qualification: null, roleTitle: null, organisation: null,
   registrationNumber: null, registrationCouncil: null, rejectReason: null, ...p,
 });
 
@@ -178,7 +181,7 @@ export function verifyOtp(
   mobile: string, code: string, opts: { inviteToken?: string | null; role?: EnrolRole | null },
 ): { sessionId: string; needsRegistration: boolean } {
   if (!/^\d{6}$/.test(code) || code === "000000") throw new MockError(401, "That code is wrong or has expired. Request a new one.");
-  let found = state.people.find((p) => p.mobile === mobile);
+  let found = state.people.find((p) => p.mobile === mobile || p.loginEmail === mobile);
   if (!found) {
     const inv = opts.inviteToken ? state.invites[opts.inviteToken] : null;
     const role = inv?.role ?? opts.role;
@@ -239,6 +242,18 @@ export function register(id: string, input: RegisterInput): ContributorMe {
 export const getMe = (id: string) => publicMe(me(id));
 
 /** Example backend only: the same checks, in short, as the real one makes on the public profile. */
+/** A signed-in person adds an email to sign in with. */
+export function addSignInEmail(id: string, email: string, code: string): ContributorMe {
+  const p = me(id);
+  if (!EMAIL.test(email)) throw new MockError(400, "Enter a valid email address.");
+  if (!/^\d{6}$/.test(code) || code === "000000") throw new MockError(400, "That code is wrong or has expired. Request a new one.");
+  if (state.people.some((x) => x.id !== id && (x.mobile === email || x.loginEmail === email)))
+    throw new MockError(409, "That email already signs in to another Health Wiki account. Use a different email.");
+  p.loginEmail = email;
+  p.loginEmailMasked = mask(email);
+  return p;
+}
+
 export function updateProfile(id: string, input: ProfileInput): ContributorMe {
   const p = me(id);
   const https = (v: string, host?: (h: string) => boolean): string | null => {

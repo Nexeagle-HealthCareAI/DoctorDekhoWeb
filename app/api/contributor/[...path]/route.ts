@@ -64,6 +64,10 @@ async function handle(req: NextRequest, segments: string[]): Promise<NextRespons
   }
   if (method === "POST" && a === "register") return json(store.register(who(), await body<RegisterInput>()));
   if (method === "GET" && a === "me") return json(store.getMe(who()));
+  if (method === "POST" && a === "me" && b === "email") {
+    const { email, code } = await body<{ email?: string; code?: string }>();
+    return json(store.addSignInEmail(who(), (email ?? "").trim().toLowerCase(), digits(code)));
+  }
   if (method === "PATCH" && a === "me") { const r = store.updateProfile(who(), await body<ProfileInput>()); revalidateTag("health-articles"); return json(r); }
   if (method === "POST" && a === "logout") {
     store.logout(sessionId);

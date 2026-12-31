@@ -36,6 +36,8 @@ export interface ContributorMe {
   mobileMasked: string;
   /** The person signs in by email and has given no mobile number: their notices go by email. */
   signsInByEmail?: boolean;
+  /** The email the person can sign in with, masked ("ne•••@example.org"). Not set when they have not added one. */
+  loginEmailMasked?: string | null;
   status: ContributorStatus;
   speciality: string | null;
   qualification: string | null;

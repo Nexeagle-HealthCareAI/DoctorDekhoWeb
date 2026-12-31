@@ -1,6 +1,7 @@
 "use client";
 
 import ProfileForm from "@/components/contributor/ProfileForm";
+import SignInEmailCard from "@/components/contributor/SignInEmailCard";
 import { BackLink, ErrorBox, Loading, PageTitle } from "@/components/contributor/ui";
 import { contributorApi } from "@/lib/contributor/client";
 import { useContributor, useLoad } from "@/lib/contributor/hooks";
@@ -18,6 +19,7 @@ export default function PublicProfilePage() {
       <BackLink href="/contribute">My articles</BackLink>
       <PageTitle title="My public page" sub="What readers see about you beside your articles: your photo, a few lines about you, and where else to find you." />
       <ProfileForm me={me} hasPublicPage={hasPublicPage} />
+      <SignInEmailCard me={me} />
     </div>
   );
 }

@@ -67,6 +67,8 @@ export const contributorApi = {
     call<{ signedIn: true; needsRegistration: boolean }>("otp/verify", send("POST", { mobile, code, ...opts })),
   /** The same two steps with the code sent to an email address instead of WhatsApp. */
   sendEmailOtp: (email: string) => call<{ sent: true; devCode?: string }>("otp/send", send("POST", { email })),
+  /** Adds an email a signed-in contributor can sign in with. The code is one sent to that email by sendEmailOtp. */
+  addSignInEmail: (email: string, code: string) => call<ContributorMe>("me/email", send("POST", { email, code })),
   verifyEmailOtp: (email: string, code: string, role?: EnrolRole | null) =>
     call<{ signedIn: true; needsRegistration: boolean }>("otp/verify", send("POST", { email, code, role })),
   /**
