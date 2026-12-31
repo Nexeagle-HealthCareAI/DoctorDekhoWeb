@@ -263,3 +263,32 @@ export interface ArticleComment {
   createdAt: string;
   resolved: boolean;
 }
+
+/** How a writer's live articles are being read. Days are UTC days, as the counters are kept. */
+export interface WriterStats {
+  days: number;
+  totalViews: number;
+  totalLikes: number;
+  periodViews: number;
+  periodLikes: number;
+  /** The same number of days just before this period. */
+  previousViews: number;
+  /** Readers who get this writer's new articles by email. Missing from a backend that does not have it yet. */
+  followers?: number;
+  daily: { date: string; views: number; likes: number }[];
+  articles: WriterStatsArticle[];
+}
+
+export interface WriterStatsArticle {
+  slug: string;
+  type: ArticleType;
+  title: string;
+  publishedAt: string | null;
+  myRole: "AUTHOR" | "COAUTHOR";
+  views: number;
+  likes: number;
+  periodViews: number;
+  periodLikes: number;
+}
+
+export const STATS_PERIODS = [7, 30, 90] as const;

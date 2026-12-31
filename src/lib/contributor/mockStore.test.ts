@@ -293,3 +293,13 @@ describe("publishing date", () => {
   });
 });
 
+describe("readership", () => {
+  it("covers the writer's live articles for the period asked, and falls back to 30 days", () => {
+    const id = s.contributorForSession(s.verifyOtp("9891122002", "123456", {}).sessionId);
+    const week = s.writerStats(id, 7);
+    expect(week.daily).toHaveLength(7);
+    expect(week.articles.map((a) => a.slug)).toEqual(["silent-heart-attack", "cholesterol-what-to-eat"]);
+    expect(week.totalViews).toBe(499);
+    expect(s.writerStats(id, 12).days).toBe(30);
+  });
+});

@@ -101,6 +101,7 @@ async function handle(req: NextRequest, segments: string[]): Promise<NextRespons
   }
 
   // co-authors
+  if (method === "GET" && a === "stats" && !b) return json(store.writerStats(who(), Number.parseInt(new URL(req.url).searchParams.get("days") ?? "", 10)));
   if (method === "GET" && a === "people") return json(store.findPeople(who(), new URL(req.url).searchParams.get("q") ?? ""));
   if (a === "coauthor-invites") {
     if (method === "GET" && !b) return json(store.listCoAuthorInvites(who()));
@@ -138,8 +139,10 @@ const GENERIC = "Something went wrong. Try again.";
 async function proxy(req: NextRequest, segments: string[]): Promise<NextResponse> {
   const [first] = segments;
   if (!first || !(ALLOWED_SEGMENTS as readonly string[]).includes(first)) return json({ message: "Not found." }, 404);
-  // The name search is the one call whose question travels in the address.
-  const path = segments.map(encodeURIComponent).join("/") + (first === "people" ? `?q=${encodeURIComponent(req.nextUrl.searchParams.get("q") ?? "")}` : "");
+  // The name search and the readership period are the only calls whose question travels in the address.
+  const query = first === "people" ? `?q=${encodeURIComponent(req.nextUrl.searchParams.get("q") ?? "")}`
+    : first === "stats" ? `?days=${Number.parseInt(req.nextUrl.searchParams.get("days") ?? "", 10) || 30}` : "";
+  const path = segments.map(encodeURIComponent).join("/") + query;
   const token = req.cookies.get(CONTRIBUTOR_SESSION_COOKIE)?.value ?? null;
   const isImage = first === "images" && req.method === "POST";
   // The profile page asks as the signed-in patient: their login cookie goes upstream as the bearer token, and without it there is nothing to answer.
