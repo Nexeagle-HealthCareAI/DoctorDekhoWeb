@@ -13,6 +13,7 @@ import { IMAGE_ACCEPT, ImageProblem, checkImageFile, prepareImage } from "@/lib/
 import { addReference } from "@/lib/contributor/cite";
 import CoAuthorsPanel from "./CoAuthorsPanel";
 import ArticleComments from "./ArticleComments";
+import PublishDatePanel, { formatWhen } from "./PublishDatePanel";
 import { toPreviewArticle } from "@/lib/contributor/preview";
 import { countWords, readingLabel } from "@/lib/health-wiki/reading";
 import { MAX_TOPICS, knownTopics, topicsFor } from "@/lib/health-wiki/topics";
@@ -77,6 +78,8 @@ export default function ArticleForm({ me, existing }: Props) {
   const [references, setReferences] = useState(existing?.references ?? "");
   const [topics, setTopics] = useState<string[]>(() => knownTopics(existing?.tags));
   const [kind, setKind] = useState<string>(existing?.kind ?? "");
+  // The date the article goes live, when the author chose one. A new article can have one as soon as it is saved.
+  const [schedule, setSchedule] = useState({ scheduledFor: existing?.scheduledFor ?? null, waitingForDate: !!existing?.waitingForDate, canSchedule: !!existing?.canSchedule });
   // The article's web address: what is saved, whether the writer may still change it, and the new one being typed.
   const [slug, setSlug] = useState<string | null>(existing?.slug ?? null);
   const [canChangeSlug, setCanChangeSlug] = useState(existing?.canChangeSlug ?? !existing);
@@ -140,6 +143,7 @@ export default function ArticleForm({ me, existing }: Props) {
       }
       seenUpdatedAt.current = saved.updatedAt ?? null;
       setCanChangeSlug(saved.canChangeSlug ?? false);
+      setSchedule((s) => (s.canSchedule === !!saved.canSchedule ? s : { ...s, canSchedule: !!saved.canSchedule }));
       if (!slugRef.current) {
         slugRef.current = saved.slug;
         setSlug(saved.slug);
@@ -342,7 +346,9 @@ export default function ArticleForm({ me, existing }: Props) {
         </Banner>
       )}
       {coAuthor && <Banner tone="info">You are a co-author of this draft{existing?.authorName ? ` by ${existing.authorName}` : ""}. You can edit it; only the author can send it for review.</Banner>}
-      {locked && <Banner tone="info">This article is {existing?.status === "IN_REVIEW" ? "in review" : "published"}, so it can no longer be edited here.</Banner>}
+      {locked && <Banner tone="info">{schedule.waitingForDate && schedule.scheduledFor
+        ? `This article is approved and goes live on ${formatWhen(schedule.scheduledFor)}. It can no longer be edited here; you can still change the date.`
+        : `This article is ${existing?.status === "IN_REVIEW" ? "in review" : "published"}, so it can no longer be edited here.`}</Banner>}
 
       {/* Stays in view while writing: whether the draft is saved, the Write / Preview switch, and the buttons. */}
       <div className="sticky top-2 z-30 bg-white/95 backdrop-blur rounded-2xl border border-slate-200 shadow-sm px-3 py-2.5 flex flex-wrap items-center gap-3">
@@ -501,6 +507,8 @@ export default function ArticleForm({ me, existing }: Props) {
               )}
             </section>
           )}
+
+          {slug && <PublishDatePanel slug={slug} scheduledFor={schedule.scheduledFor} waiting={schedule.waitingForDate} canSchedule={schedule.canSchedule && !coAuthor} selfPublish={selfPublish} onChange={setSchedule} panelClass={panel} titleClass={panelTitle} />}
 
           {slug && <ArticleComments slug={slug} className={panel} titleClass={panelTitle} />}
 

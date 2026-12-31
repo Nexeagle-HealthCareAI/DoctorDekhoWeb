@@ -325,6 +325,28 @@ export function answerCoAuthorInvite(id: string, slug: string, accept: boolean):
   return listCoAuthorInvites(id);
 }
 
+// ---------------------------------------------------------------------------------------------- publishing date
+
+const aheadOfNow = (iso: string | null | undefined) => !!iso && new Date(iso).getTime() > Date.now();
+/** Brings the three date fields up to the present moment. */
+const withSchedule = <T extends MyArticle>(a: T): T => Object.assign(a, {
+  waitingForDate: a.status === "PUBLISHED" && aheadOfNow(a.scheduledFor),
+  canSchedule: a.myRole === "AUTHOR" && (a.status !== "PUBLISHED" || aheadOfNow(a.scheduledFor)),
+});
+
+export function scheduleArticle(id: string, slug: string, scheduledFor: string | null): MyArticle {
+  const a = findArticle(id, slug);
+  if (a.myRole !== "AUTHOR") throw new MockError(404, "Article not found.");
+  if (a.status === "PUBLISHED" && !aheadOfNow(a.scheduledFor)) throw new MockError(409, "This article is already live, so its date can no longer be changed.");
+  if (scheduledFor !== null) {
+    const t = new Date(scheduledFor).getTime();
+    if (Number.isNaN(t) || t <= Date.now()) throw new MockError(400, "Choose a date and time in the future.");
+    if (t > Date.now() + 365 * 86_400_000) throw new MockError(400, "Choose a date within the next year.");
+  }
+  a.scheduledFor = scheduledFor;
+  return withSchedule(a);
+}
+
 // ---------------------------------------------------------------------------------------------- working comments
 
 /** What the person is on this article, or null when they have no part in it. */
@@ -405,7 +427,7 @@ export function updateProfile(id: string, input: ProfileInput): ContributorMe {
 
 export function listArticles(id: string): ArticleListResponse {
   me(id);
-  const all = mine(id);
+  const all = mine(id).map(withSchedule);
   const byNewest = (a: MyArticle, b: MyArticle) => b.updatedAt.localeCompare(a.updatedAt);
   return {
     pending: all.filter((a) => a.status === "IN_REVIEW" && a.myRole === "REVIEWER").sort((a, b) => (b.waitingDays ?? 0) - (a.waitingDays ?? 0)),
@@ -420,7 +442,7 @@ export function listArticles(id: string): ArticleListResponse {
 
 export const getArticle = (id: string, slug: string) => {
   const shared = mine(id).some((x) => x.slug === slug) ? null : coDraft(id, slug);
-  return shared ? asCoAuthor(shared) : findArticle(id, slug);
+  return shared ? asCoAuthor(shared) : withSchedule(findArticle(id, slug));
 };
 
 /** Example backend only: the published articles as the public Health Wiki lists them, so what a doctor publishes here shows on /health. */
@@ -429,7 +451,7 @@ export function publishedForPublic(): HealthArticleDto[] {
   const out: HealthArticleDto[] = [];
   for (const p of state.people) {
     for (const a of state.articles[p.id] ?? []) {
-      if (a.status !== "PUBLISHED" || a.myRole !== "AUTHOR" || a.awaitingVerification || seen.has(a.slug)) continue;
+      if (a.status !== "PUBLISHED" || a.myRole !== "AUTHOR" || a.awaitingVerification || seen.has(a.slug) || aheadOfNow(a.scheduledFor)) continue;
       seen.add(a.slug);
       out.push({
         id: a.slug, type: a.type, title: a.title, description: a.description, content: a.content, coverImageUrl: a.coverImageUrl,
@@ -496,7 +518,7 @@ export function createDraft(id: string, input: ArticleDraftInput): MyArticle {
   const a = article({ ...input, slug, status: "DRAFT", myRole: "AUTHOR", authorName: p.fullName || "You", updatedAt: new Date().toISOString() });
   mine(id).unshift(a);
   log(slug, "CREATED", "Draft started", { id, name: p.fullName || "You" });
-  return a;
+  return withSchedule(a);
 }
 
 export function updateDraft(id: string, slug: string, input: ArticleDraftInput): MyArticle {
@@ -517,7 +539,7 @@ export function updateDraft(id: string, slug: string, input: ArticleDraftInput):
     a.slug = newSlug;
   }
   Object.assign(a, text, { tags: text.tags ?? a.tags ?? [], kind: text.type === "SECTOR_UPDATE" ? (text.kind === undefined ? a.kind ?? null : text.kind || null) : null, updatedAt: new Date().toISOString() });
-  return shared ? asCoAuthor(a) : a;
+  return shared ? asCoAuthor(a) : withSchedule(a);
 }
 
 export function submitArticle(id: string, slug: string): MyArticle {
@@ -533,7 +555,7 @@ export function submitArticle(id: string, slug: string): MyArticle {
   const who = { id, name: p.fullName || "You" };
   if (selfPublish) log(a.slug, "SELF_PUBLISHED", "Published, no review needed", who);
   else log(a.slug, "SUBMITTED", "Sent for review", who);
-  return a;
+  return withSchedule(a);
 }
 
 export function reviewArticle(id: string, slug: string, d: ReviewDecision): MyArticle {

@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 // A doctor publishing (or a reviewer approving) changes what /health lists: drop the cached list now instead of after five minutes.
 const changesPublishedList = (method: string, a?: string, c?: string) =>
-  (method === "POST" && a === "articles" && (c === "submit" || c === "review")) || (method === "PATCH" && a === "me")
+  (method === "POST" && a === "articles" && (c === "submit" || c === "review" || c === "schedule")) || (method === "PATCH" && a === "me")
   // A co-author accepting, or being taken off, changes the names on a live article.
   || (method === "POST" && a === "coauthor-invites") || (method === "DELETE" && a === "articles" && c === "coauthors");
 
@@ -83,6 +83,7 @@ async function handle(req: NextRequest, segments: string[]): Promise<NextRespons
     if (method === "GET" && !b) return json(store.listArticles(who()));
     if (method === "GET" && b && !c) return json(store.getArticle(who(), b));
     if (method === "GET" && b && c === "history") return json(store.getHistory(who(), b));
+    if (method === "POST" && b && c === "schedule") { const r = store.scheduleArticle(who(), b, (await body<{ scheduledFor?: string | null }>()).scheduledFor ?? null); revalidateTag("health-articles"); return json(r); }
     if (b && c === "comments") {
       if (method === "GET") return json(store.listComments(who(), b));
       if (method === "POST" && !d) { const { body: text, quote } = await body<{ body?: string; quote?: string | null }>(); return json(store.addComment(who(), b, text ?? "", quote ?? null)); }

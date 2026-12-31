@@ -22,7 +22,7 @@ function Thumb({ a }: { a: MyArticle }) {
 
 function Row({ a, tab, canEditLive }: { a: MyArticle; tab: ArticleListTab; canEditLive: boolean }) {
   // A verified doctor opens their live article to edit it; everyone else opens it as readers see it.
-  const href = tab === "pending" ? `/contribute/review/${a.slug}` : tab === "drafts" || (tab === "published" && canEditLive && a.myRole === "AUTHOR" && !a.holdForReview) ? `/contribute/write/${a.slug}` : articlePath(a);
+  const href = tab === "pending" ? `/contribute/review/${a.slug}` : tab === "drafts" || (a.waitingForDate && a.myRole === "AUTHOR") || (tab === "published" && canEditLive && a.myRole === "AUTHOR" && !a.holdForReview) ? `/contribute/write/${a.slug}` : articlePath(a);
   return (
     <li>
       <Link href={href} className={cn(card, "flex gap-4 items-center p-3 sm:p-4 hover:border-brand-teal/40 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal")}>
@@ -38,7 +38,8 @@ function Row({ a, tab, canEditLive }: { a: MyArticle; tab: ArticleListTab; canEd
             {a.myRole === "COAUTHOR" && <Chip tone="sky">Co-author{a.authorName ? ` · by ${a.authorName}` : ""}</Chip>}
             {tab === "drafts" && a.returnedComment && <Chip tone="amber">Changes requested</Chip>}
             {tab === "published" && a.awaitingVerification && <Chip tone="amber">Live after your registration is verified</Chip>}
-            {tab === "published" && a.publishedAt && !a.awaitingVerification && <span>Published {formatDate(a.publishedAt)}</span>}
+            {tab === "published" && a.waitingForDate && a.scheduledFor && <Chip tone="amber">Goes live {formatDate(a.scheduledFor)}</Chip>}
+            {tab === "published" && a.publishedAt && !a.awaitingVerification && !a.waitingForDate && <span>Published {formatDate(a.publishedAt)}</span>}
           </div>
         </div>
         {tab === "published" && a.views !== null && (
