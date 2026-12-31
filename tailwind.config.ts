@@ -35,6 +35,11 @@ const config: Config = {
                     'teal-ink': 'hsl(var(--brand-teal-ink))',
                     sky: 'hsl(var(--brand-sky))',
                     iris: 'hsl(var(--brand-iris))',
+                },
+                // Doctor Dekho's own colours, from the approved design.
+                dd: {
+                    ink: '#0e2144', teal: '#15796f', deep: '#0f5f57', text: '#2d3a4f', dim: '#4d5a70',
+                    line: '#dbe1e9', edge: '#8593a8', ground: '#f6f8fa', tint: '#eaf1f3',
                 }
 			},
             keyframes: {

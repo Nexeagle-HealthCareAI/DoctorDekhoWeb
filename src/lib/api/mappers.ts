@@ -232,6 +232,8 @@ export interface AvailabilityWindow {
   label: string;
   /** Raw "HH:mm:ss" shift start, for preferredTime — undefined for the mock fallback. */
   startTime?: string;
+  /** Raw "HH:mm:ss" shift end. */
+  endTime?: string;
 }
 
 export interface AvailabilityResult {
@@ -251,7 +253,7 @@ export function mapAvailability(dto: AvailabilityDto | undefined): AvailabilityR
     .map((s) => {
       const label = s.name?.trim();
       const range = `${formatTime(s.startTime)} – ${formatTime(s.endTime)}`;
-      return { label: label ? `${label} (${range})` : range, startTime: s.startTime ?? undefined };
+      return { label: label ? `${label} (${range})` : range, startTime: s.startTime ?? undefined, endTime: s.endTime ?? undefined };
     });
 
   return { isAvailable: dto.isAvailable, reason: dto.reason ?? undefined, windows };

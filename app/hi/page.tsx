@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import HomeClient from "../home-client";
-import { getAllDoctors, getWhatsAppEntryQrCodeDataUrl } from "@/lib/api/server";
+import { getAllDoctors } from "@/lib/api/server";
 import { SITE_URL } from "@/lib/site";
 import { hiDescriptions, hiTitles, languageAlternates } from "@/lib/seo/hindi";
 
@@ -25,6 +25,5 @@ export const metadata: Metadata = {
 
 export default async function HindiHomePage() {
   const { doctors } = await getAllDoctors();
-  const whatsAppQrCodeDataUrl = await getWhatsAppEntryQrCodeDataUrl();
-  return <HomeClient initialDoctors={doctors} whatsAppQrCodeDataUrl={whatsAppQrCodeDataUrl} />;
+  return <HomeClient initialDoctors={doctors} />;
 }

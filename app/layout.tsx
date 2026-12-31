@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Providers } from "./providers";
-import CursorGlow from "@/components/ui/CursorGlow";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Inter, Poppins } from "next/font/google";
@@ -160,7 +159,6 @@ export default function RootLayout({
       <body className="min-h-screen bg-white">
         <Providers>
           <LaunchSplash />
-          <CursorGlow />
           <Toaster />
           <Sonner />
           <ConnectionStatusBanner />

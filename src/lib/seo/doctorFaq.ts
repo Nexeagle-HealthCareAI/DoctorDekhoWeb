@@ -45,7 +45,7 @@ export function buildDoctorFaq(d: Doctor): FaqItem[] {
 
   items.push({
     q: `How do I book an appointment with ${name}?`,
-    a: `You can book an appointment with ${name} on Doctor Dekho: choose a time slot, enter your details and verify your mobile number with an OTP. No app or login is needed.`,
+    a: `You can book an appointment with ${name} on Doctor Dekho: choose a day and time, enter the patient's details and send the request. The hospital confirms your time. No app or login is needed.`,
   });
 
   return items;

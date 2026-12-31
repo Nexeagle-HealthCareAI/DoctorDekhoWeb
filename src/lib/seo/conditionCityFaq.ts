@@ -63,7 +63,7 @@ function buildListingFaq(w: Wording, doctors: Doctor[]): FaqItem[] {
 
   items.push({
     q: w.bookQ,
-    a: `Open a doctor's profile on Doctor Dekho, choose a day and time, and send an appointment request. You verify with an OTP, and no login is needed.`,
+    a: `Open a doctor's profile on Doctor Dekho, choose a day and time, and send an appointment request. The hospital confirms your time, and no login is needed.`,
   });
   return items;
 }

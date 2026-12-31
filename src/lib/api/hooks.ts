@@ -229,6 +229,8 @@ export function useDoctorAvailability(doctorId: string | undefined, date: string
       if (json?.notConfigured) return { isAvailable: false, windows: [], notConfigured: true };
       return { ...mapAvailability(json), notConfigured: false };
     },
+    // The card and the booking form ask about the same day; one answer serves both.
+    staleTime: 60 * 1000,
   });
 }
 

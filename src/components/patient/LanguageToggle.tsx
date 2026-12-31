@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Globe, ChevronDown } from "lucide-react";
+import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "@/lib/i18n/I18nContext";
 import type { Locale } from "@/lib/i18n/types";
@@ -41,23 +41,17 @@ export default function LanguageToggle() {
     if (code === "hi" && !onHindi && target) router.push(target);
     else if (code !== "hi" && onHindi) router.push(target ?? (here.slice(3) || "/"));
   };
-  const current = LOCALES.find((l) => l.code === locale) ?? LOCALES[0];
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
-          aria-label={t("language.choose")}
-          className="flex items-center justify-center gap-1 sm:gap-1.5 h-10 px-2.5 sm:px-4 rounded-full border border-slate-200/60 bg-white/80 backdrop-blur-md text-sm font-semibold text-slate-700 hover:border-brand-teal/40 hover:text-brand-teal hover:bg-white hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
-        >
-          <Globe className="w-4 h-4 text-brand-teal shrink-0" />
-          <span className="hidden sm:inline">{current.nativeLabel}</span>
-          <span className="sm:hidden">{current.shortLabel}</span>
-          <ChevronDown className="w-3.5 h-3.5 opacity-50 shrink-0" />
+        {/* Shows the language you would change to: हिन्दी, or English once the page is in another language. */}
+        <button aria-label={t("language.choose")} className="h-11 px-2 text-sm font-semibold text-dd-ink hover:text-dd-teal md:text-[15px]">
+          {locale === "en" ? <span lang="hi">हिन्दी</span> : "English"}
         </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-48 p-1.5 rounded-2xl border-slate-100 shadow-xl shadow-teal-900/5 z-[100]">
+      <DropdownMenuContent align="end" className="w-48 p-1.5 rounded-xl border-dd-line shadow-lg z-[100]">
         <p className="px-3 pb-2 pt-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wide">
           {t("language.choose")}
         </p>

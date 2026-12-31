@@ -10,7 +10,7 @@ import CmsPageTextSection from "@/components/patient/CmsPageTextSection";
 import UnclaimedDoctorView from "@/components/patient/unclaimed/UnclaimedDoctorView";
 import { getPartnerAlternatives, getUnclaimedDoctor, type UnclaimedDoctor } from "@/lib/api/unclaimed";
 import Link from "next/link";
-import { getDoctorById, getDoctorQrCodeDataUrl, easyhmsFetch } from "@/lib/api/server";
+import { getDoctorById, easyhmsFetch } from "@/lib/api/server";
 import { canonicalSlugFor, lookupDoctorSlug } from "@/lib/api/doctorSlugs";
 import { mapDoctors } from "@/lib/api/mappers";
 import { buildDoctorFaq, doctorFaqSchema, doctorWebPageSchema } from "@/lib/seo/doctorFaq";
@@ -252,13 +252,9 @@ export default async function DoctorDetailPage({ params }: PageProps) {
   if (params.doctorSlug !== canonicalSlug) permanentRedirect(`/doctors/${canonicalSlug}`);
 
   const similarDoctors = await getSimilarDoctors(doctor);
-  const whatsAppQrCodeDataUrl = await getDoctorQrCodeDataUrl(doctor.id);
   const liveReviews = await getLiveReviews(doctor.id);
   // Text applied for this page in the CMS (Marketing → Manage Website → Pages): intro, questions, Hindi intro, related links.
   const pageText = await getPageText(`/doctors/${canonicalSlug}`);
-
-  const locationLine =
-    [doctor.hospitalName, doctor.city].filter(Boolean).join(", ") || doctor.clinic;
 
   const pageUrl = `${SITE_URL}/doctors/${canonicalSlug}`;
   const physicianId = `${pageUrl}#physician`;
@@ -391,8 +387,6 @@ export default async function DoctorDetailPage({ params }: PageProps) {
         faqs={faqs}
         similarDoctors={similarDoctors}
         canonicalSlug={canonicalSlug}
-        locationLine={locationLine}
-        whatsAppQrCodeDataUrl={whatsAppQrCodeDataUrl}
         initialReviews={liveReviews?.initial}
         cmsText={<><DoctorArticles doctorId={doctor.id} doctorName={doctor.name} /><CmsPageTextSection text={pageText} /></>}
       />

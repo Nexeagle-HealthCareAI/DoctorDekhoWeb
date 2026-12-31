@@ -103,7 +103,7 @@ export default function ShareButton({ title, text, url, className = "" }: ShareB
     return (
       <button
         onClick={handleShare}
-        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition-colors text-xs font-bold ${className}`}
+        className={`inline-flex items-center gap-1.5 h-12 px-4 rounded-xl border border-dd-edge bg-white text-[15px] font-semibold text-dd-ink ${className}`}
         title={t("shareButton.share") || "Share"}
       >
         <Share2 className="w-3.5 h-3.5" />
@@ -118,7 +118,7 @@ export default function ShareButton({ title, text, url, className = "" }: ShareB
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition-colors text-xs font-bold ${className}`}
+            className={`inline-flex items-center gap-1.5 h-12 px-4 rounded-xl border border-dd-edge bg-white text-[15px] font-semibold text-dd-ink ${className}`}
             title={t("shareButton.share") || "Share"}
           >
             <Share2 className="w-3.5 h-3.5" />

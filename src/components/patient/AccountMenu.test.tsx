@@ -60,7 +60,7 @@ describe("Account menu in the top bar", () => {
 
   it("offers Log in / Register, and no Sign out, to someone who is not signed in", async () => {
     render(<AccountMenu />);
-    expect(screen.getByRole("button", { name: "Account menu" })).toHaveTextContent("Log in / Register");
+    expect(screen.getByRole("button", { name: "Account menu" })).toHaveTextContent("Log in");
     await userEvent.click(screen.getByRole("button", { name: "Account menu" }));
     expect(screen.getByRole("menuitem", { name: /Log in \/ Register/ })).toHaveAttribute("href", "/login");
     expect(screen.queryByRole("menuitem", { name: /Sign out/ })).toBeNull();

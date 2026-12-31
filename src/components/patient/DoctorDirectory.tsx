@@ -1,43 +1,51 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import VitaPeek from "@/components/patient/vita/VitaPeek";
+import { openVita } from "@/lib/vita/open";
 import { useIsRestoring } from "@tanstack/react-query";
 import { fuzzyMatches } from "@/lib/filters/fuzzyMatch";
-import { motion, useReducedMotion } from "framer-motion";
-import { Loader2, ChevronDown, ChevronLeft, ChevronRight, SlidersHorizontal, MapPin, Sparkles } from "lucide-react";
+import dynamic from "next/dynamic";
+import { ChevronLeft, ChevronRight, Loader2, Map as MapIcon } from "lucide-react";
 import DoctorCard from "./DoctorCard";
+import LocationButton from "./LocationSheet";
+import { problemFor } from "./problems";
 import EmergencyBanner from "./EmergencyBanner";
 import SearchFollowUp from "./SearchFollowUp";
-import { specialties, cityLabel } from "@/data/patient";
+import { specialties } from "@/data/patient";
 import type { CityOption, Doctor } from "@/data/patient";
 import { useDoctorNameSearch, usePaginatedDoctors, useSmartSearch, type SmartSearchIntent } from "@/lib/api/hooks";
 import { looksLikeDoctorName, nameMatches, nameWords } from "@/lib/filters/doctorName";
-import { haversineDistance, getDrivingDistances, type GeoStatus } from "@/lib/geo";
+import { haversineDistance, getDrivingDistances } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 import { trackEvent, recordLead } from "@/lib/analytics";
 import { useTranslation } from "@/lib/i18n/I18nContext";
 import { translateSpecialty } from "@/lib/i18n/specialties";
-import type { TranslationKey } from "@/lib/i18n/dictionaries/en";
 
 // Doctors shown per pagination page (numbered Previous/Next controls), independent of the
 // server's own fetch batch size (still 24/request — see usePaginatedDoctors) — that's an
 // internal loading-efficiency detail, not what a patient sees on screen at once.
 const PAGE_SIZE = 10;
 
+const WIDEN = "h-12 rounded-xl border-[1.5px] border-dd-teal bg-white px-4 text-sm font-semibold text-dd-deep";
+
 interface DoctorDirectoryProps {
+  /** A page made for one place (/specialties/{specialty}/{city}) lists only that place. */
   city: CityOption | null;
-  cities: CityOption[];
   area?: string;
-  geoStatus: GeoStatus;
+  /** Where distances are measured from; null when it is not known. */
   coords?: { lat: number; lon: number } | null;
-  onCityChange: (city: CityOption | null) => void;
+  /** The patient chose another place to measure from. */
+  onNewPlace: () => void;
+  /** "Show doctors in all places". */
+  onAnywhere: () => void;
   query: string;
   specialtyId: string;
   /** Server-fetched, already-filtered doctors for this route (see src/lib/api/server.ts's
    * getAllDoctors + src/lib/filters/doctorLocation.ts). Seeds the first render — server AND
    * client hydration pass — with real content instead of an empty array. */
   initialDoctors?: Doctor[];
+  /** On a phone the list has the screen to itself after a problem is chosen; this goes back to the problems. */
+  onBack?: () => void;
 }
 
 // Builds the compact page-number list for the pagination bar — all pages when there are few
@@ -55,32 +63,37 @@ function paginationItems(current: number, total: number): (number | "ellipsis")[
   return items;
 }
 
-type SortKey = "relevance" | "distance" | "experience" | "patients" | "fee" | "rating";
-
-const sortOptions: { key: SortKey; labelKey: TranslationKey }[] = [
-  { key: "relevance", labelKey: "directory.sortRelevance" },
-  { key: "distance", labelKey: "directory.sortDistance" },
-  { key: "rating", labelKey: "directory.sortRating" },
-  { key: "experience", labelKey: "directory.sortExperience" },
-  { key: "fee", labelKey: "directory.sortFee" },
-];
+// The map code is large, so it loads only when the patient asks for the map.
+const DoctorsMap = dynamic(() => import("./DoctorsMap"), { ssr: false });
+const MAP_ON = Boolean(process.env.NEXT_PUBLIC_MAPBOX_TOKEN);
+const chip = (on: boolean) => cn("h-11 whitespace-nowrap rounded-[10px] border px-3 text-[13px] font-semibold md:text-sm", on ? "border-dd-teal bg-dd-teal text-white" : "border-dd-edge bg-white text-dd-ink");
+const RADIUS_CHOICES = [10, 25, 50, 100, 200];
+const NEARBY_SPECIALTIES = new Set(["general", "gastroenterology", "pediatrics", "gynecology", "orthopedics", "dentistry", "ophthalmology"]);
+// Problems a General Physician can see first when no such specialist is listed near the patient. Kept to the ones where
+// that is ordinary practice: not eyes, teeth, bones, children or pregnancy.
+const GENERAL_FIRST = new Set(["gastroenterology", "endocrinology", "pulmonology", "nephrology", "rheumatology", "neurology", "dermatology"]);
 
 export default function DoctorDirectory({
   city,
-  cities,
   area,
-  geoStatus,
   coords,
-  onCityChange,
+  onNewPlace,
+  onAnywhere,
   query,
   specialtyId,
   initialDoctors,
+  onBack,
 }: DoctorDirectoryProps) {
   const { t, locale } = useTranslation();
-  const [sort, setSort] = useState<SortKey>("relevance");
-  const [radius, setRadius] = useState<number>(100);
+  const [todayOnly, setTodayOnly] = useState(false);
+  const [lowFee, setLowFee] = useState(false);
+  const [showMap, setShowMap] = useState(false);
+  const [onPin, setOnPin] = useState<string[]>([]);
+  // People go to a nearby doctor for fever or a child, and travel for a specialist, so the starting range differs.
+  // Once the patient picks a range, theirs stays.
+  const [pickedRadius, setRadius] = useState<number | null>(null);
+  const radius = pickedRadius ?? (specialtyId && !NEARBY_SPECIALTIES.has(specialtyId) ? 100 : 50);
   const [drivingData, setDrivingData] = useState<Record<string, { distanceKm: number, durationMin: number }>>({});
-  const reducedMotion = useReducedMotion();
 
   // City/State are pushed server-side (the one unambiguous, always-correct filter — no
   // fallback-matching concerns, unlike specialty text) whenever a fixed city is active.
@@ -121,7 +134,7 @@ export default function DoctorDirectory({
   // query, since the AI fallback below needs to re-filter from this same base rather than
   // the literal keyword match. City itself is already server-filtered above (serverCity/
   // serverState); area isn't, so it's still applied here.
-  const baseFiltered = useMemo(() => {
+  const everywhere = useMemo(() => {
     let list = allDoctors;
     if (coords) {
       list = list.map(d => {
@@ -129,13 +142,21 @@ export default function DoctorDirectory({
           return { ...d, distanceKm: haversineDistance(coords.lat, coords.lon, d.latitude, d.longitude) };
         }
         return { ...d, distanceKm: 999999 };
-      }).filter(d => d.distanceKm! <= radius || d.distanceKm === 999999); // dynamic radius + include doctors missing GPS
+      });
     } else if (city && area) {
       list = list.filter((d) => d.area === area);
     }
-    if (specialtyId) list = list.filter((d) => d.specialtyId === specialtyId);
     return list;
-  }, [allDoctors, city, area, coords, specialtyId, radius]);
+  }, [allDoctors, city, area, coords]);
+  // Doctors whose hospital has no map pin stay in, without a distance, so nobody silently disappears.
+  const placeFiltered = useMemo(
+    () => (coords ? everywhere.filter((d) => d.distanceKm! <= radius || d.distanceKm === 999999) : everywhere),
+    [everywhere, coords, radius]
+  );
+  const baseFiltered = useMemo(
+    () => (specialtyId ? placeFiltered.filter((d) => d.specialtyId === specialtyId) : placeFiltered),
+    [placeFiltered, specialtyId]
+  );
 
   // Plain literal keyword match — instant, free, handles most real searches (doctor name,
   // specialty name, a focus-area word) with zero network cost.
@@ -304,12 +325,21 @@ export default function DoctorDirectory({
   }, [nameAsk, keywordFiltered, byName.data]);
   const usingNameResults = nameFound.length > 0;
 
+  // Nobody of the kind asked for within reach: show the General Physicians instead of an empty page, and say so.
+  const wantedIds = specialtyId ? [specialtyId] : aiIntent?.specialtyIds ?? [];
+  const generalInstead = useMemo(() => {
+    if (nameFound.length > 0 || keywordFiltered.length > 0 || (aiFiltered?.length ?? 0) > 0) return [];
+    if (wantedIds.length === 0 || !wantedIds.every((id) => GENERAL_FIRST.has(id))) return [];
+    return placeFiltered.filter((d) => d.specialtyId === "general");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nameFound, keywordFiltered, aiFiltered, placeFiltered, wantedIds.join()]);
+
   const usingAiResults = !usingNameResults && keywordFiltered.length === 0 && aiFiltered !== null && aiFiltered.length > 0;
   const aiSpecialtyMeta = aiIntent?.specialtyId ? specialties.find((s) => s.id === aiIntent.specialtyId) : undefined;
   const aiSpecialtyName = aiSpecialtyMeta ? translateSpecialty(aiSpecialtyMeta.id, aiSpecialtyMeta.name, locale) : undefined;
 
   const filtered = useMemo(() => {
-    const base = usingNameResults ? nameFound : usingAiResults && aiFiltered ? aiFiltered : keywordFiltered;
+    const base = usingNameResults ? nameFound : usingAiResults && aiFiltered ? aiFiltered : generalInstead.length > 0 ? generalInstead : keywordFiltered;
     // Inject driving data if available
     const mapped = base.map(d => {
       const drive = drivingData[d.id];
@@ -319,36 +349,27 @@ export default function DoctorDirectory({
       return d;
     });
 
-    const sorted = [...mapped];
-    switch (sort) {
-      case "distance":
-        sorted.sort((a, b) => (a.distanceKm ?? 999999) - (b.distanceKm ?? 999999));
-        break;
-      case "rating":
-        sorted.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
-        break;
-      case "experience":
-        sorted.sort((a, b) => b.experienceYears - a.experienceYears);
-        break;
-      case "fee":
-        sorted.sort((a, b) => (a.fee ?? 9999) - (b.fee ?? 9999));
-        break;
-      default: // relevance (candidate rank when merged across specialties, then promoted, then rating/experience)
-        sorted.sort((a, b) => {
-          if (usingAiResults && aiCandidateRank) {
-            const rankA = aiCandidateRank.get(a.specialtyId) ?? aiCandidateRank.size;
-            const rankB = aiCandidateRank.get(b.specialtyId) ?? aiCandidateRank.size;
-            if (rankA !== rankB) return rankA - rankB;
-          }
-          if (a.promoted && !b.promoted) return -1;
-          if (!a.promoted && b.promoted) return 1;
-          const scoreA = (a.rating ?? 0) * 10 + a.experienceYears;
-          const scoreB = (b.rating ?? 0) * 10 + b.experienceYears;
-          return scoreB - scoreA;
-        });
-    }
+    const sorted = todayOnly ? mapped.filter((d) => d.isAvailableToday === true) : [...mapped];
+    const feeOf = (d: Doctor) => d.discountedFee ?? d.fee ?? Infinity;
+    sorted.sort((a, b) => {
+      // A pin pressed on the map, then the cheapest if asked, then the best-matching kind of doctor, then who sits
+      // today, then the nearest, then rating and experience.
+      const pinned = Number(onPin.includes(b.id)) - Number(onPin.includes(a.id));
+      if (pinned !== 0) return pinned;
+      if (lowFee && feeOf(a) !== feeOf(b)) return feeOf(a) - feeOf(b);
+      if (usingAiResults && aiCandidateRank) {
+        const rankA = aiCandidateRank.get(a.specialtyId) ?? aiCandidateRank.size;
+        const rankB = aiCandidateRank.get(b.specialtyId) ?? aiCandidateRank.size;
+        if (rankA !== rankB) return rankA - rankB;
+      }
+      const today = Number(b.isAvailableToday === true) - Number(a.isAvailableToday === true);
+      if (today !== 0) return today;
+      const nearer = (a.distanceKm ?? 999999) - (b.distanceKm ?? 999999);
+      if (nearer !== 0) return nearer;
+      return (b.rating ?? 0) * 10 + b.experienceYears - ((a.rating ?? 0) * 10 + a.experienceYears);
+    });
     return sorted;
-  }, [keywordFiltered, aiFiltered, usingAiResults, usingNameResults, nameFound, aiCandidateRank, sort, drivingData]);
+  }, [keywordFiltered, aiFiltered, usingAiResults, usingNameResults, nameFound, generalInstead, aiCandidateRank, todayOnly, lowFee, onPin, drivingData]);
 
   // ── Pagination ───────────────────────────────────────────────────────────
   const [page, setPage] = useState(1);
@@ -359,7 +380,23 @@ export default function DoctorDirectory({
   // silently landing on a now-empty or out-of-range page.
   useEffect(() => {
     setPage(1);
-  }, [query, specialtyId, city?.id, area, sort, usingAiResults]);
+  }, [query, specialtyId, city?.id, area, todayOnly, lowFee, onPin, usingAiResults]);
+
+  // A new search starts with nothing pressed on the map.
+  useEffect(() => setOnPin([]), [query, specialtyId]);
+
+  // How many more of the same doctors a wider range would bring, for the line under the list.
+  const further = useMemo(() => {
+    if (!coords || usingNameResults) return null;
+    const kinds = generalInstead.length > 0 ? ["general"] : specialtyId ? [specialtyId] : usingAiResults ? aiIntent?.specialtyIds ?? [] : [];
+    if (query.trim() && kinds.length === 0) return null;
+    const beyond = everywhere.filter((d) => d.distanceKm! > radius && d.distanceKm! < 999999 && (kinds.length === 0 || kinds.includes(d.specialtyId)));
+    for (const km of RADIUS_CHOICES.filter((x) => x > radius)) {
+      const n = beyond.filter((d) => d.distanceKm! <= km).length;
+      if (n > 0) return { km, n };
+    }
+    return null;
+  }, [coords, usingNameResults, generalInstead, specialtyId, usingAiResults, aiIntent, query, everywhere, radius]);
 
   // On-demand server-page fetching: only pull another server page (24 doctors) when the page
   // the visitor is actually ON needs data beyond what's loaded so far — NOT an eager
@@ -491,7 +528,7 @@ export default function DoctorDirectory({
   // fetch needed) gives the true page count immediately instead of only counting whatever
   // background pages happen to have loaded in by now. Any client-only filter narrows the set in
   // a way the server total can't reflect, so those cases still fall back to counting `filtered`.
-  const hasClientOnlyFilter = Boolean(specialtyId || query.trim() || coords || (city && area));
+  const hasClientOnlyFilter = Boolean(todayOnly || specialtyId || query.trim() || coords || (city && area));
   const knownTotal = !hasClientOnlyFilter && serverTotalCount > filtered.length ? serverTotalCount : filtered.length;
   // Clamped (not raw `page`) so a filter change that shrinks the result set — or a page still
   // being fetched on-demand — never indexes past the end and silently renders an empty page;
@@ -511,105 +548,62 @@ export default function DoctorDirectory({
     document.getElementById("doctors")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  const problem = problemFor(specialtyId);
+  const title =
+    usingNameResults || (query.trim() && !specialtyId) ? query.trim()
+    : problem && !city ? t(problem.titleKey)
+    : specialtyName ?? t(filtered.some((d) => d.isAvailableToday) ? "directory.today" : "directory.heading");
+  const rangeChoice = (
+    <select value={radius} onChange={(e) => setRadius(Number(e.target.value))} aria-label={t("directory.radiusLabel")} className="h-11 rounded-[10px] border-[1.5px] border-dd-teal bg-white px-2 text-sm font-semibold text-dd-deep">
+      {RADIUS_CHOICES.map((km) => <option key={km} value={km}>{t("directory.radiusWithin", { n: km })}</option>)}
+    </select>
+  );
+
   return (
-    <section id="doctors" className="bg-slate-50/50 pb-24 pt-10 sm:pt-16 scroll-mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-        {/* ── Premium Result Header ── */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10 pb-6 border-b border-slate-200/60">
-          <div>
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              {specialtyName ? `${specialtyName} ${t("directory.specialists")}` : t("directory.topSpecialists")}
-              {city ? (
-                <span className="text-brand-teal-ink"> {t("directory.inCity", { city: cityLabel(city) })}</span>
-              ) : (
-                <span className="text-slate-500 font-medium"> {t("directory.allIndiaSuffix")}</span>
-              )}
-            </h2>
-            <p className="text-base text-slate-500 mt-2 font-medium">
-              {isLoading ? (
-                <span className="animate-pulse">{t("directory.loading")}</span>
-              ) : (
-                (() => {
-                  const key = filtered.length === 1 ? "directory.resultCountSingular" : "directory.resultCountPlural";
-                  const [before, after] = t(key).split("{n}");
-                  return (
-                    <>
-                      {before}
-                      <motion.span
-                        key={filtered.length}
-                        initial={{ opacity: 0, y: -6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.25 }}
-                        className="font-bold text-slate-800 inline-block"
-                      >
-                        {filtered.length}
-                      </motion.span>
-                      {after}
-                    </>
-                  );
-                })()
-              )}
-            </p>
-          </div>
-
-          {/* Controls Container */}
-          <div className="flex items-center gap-3">
-            
-            {/* Radius Dropdown (Only when GPS is active) */}
-            {coords && (
-              <div className="relative group">
-                <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200/80 shadow-sm hover:border-brand-teal/40 transition-colors cursor-pointer">
-                  <MapPin className="w-4 h-4 text-brand-teal-ink" />
-                  <select
-                    value={radius}
-                    onChange={(e) => setRadius(Number(e.target.value))}
-                    className="bg-transparent text-sm font-bold text-slate-700 focus:outline-none cursor-pointer appearance-none pr-6"
-                  >
-                    {[5, 10, 25, 50, 100, 250, 500].map((km) => (
-                      <option key={km} value={km}>
-                        {t("directory.radiusWithin", { n: km })}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="absolute right-3 pointer-events-none">
-                    <ChevronDown className="w-4 h-4 text-slate-500" />
-                  </div>
-                </div>
-              </div>
+    <section id="doctors" aria-label={t("directory.heading")} className="min-w-0 scroll-mt-20">
+      <div className={cn("flex flex-col gap-2.5 md:mx-0 md:border-0 md:bg-transparent md:px-6 md:pb-0 md:pt-4 min-[1200px]:p-0", onBack ? "border-b border-dd-line bg-white pb-3 pl-1.5 pr-4 pt-2" : "px-4 pt-4")}>
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-0.5">
+            {onBack && (
+              <button type="button" onClick={onBack} aria-label={t("results.back")} className="flex h-11 w-11 shrink-0 items-center justify-center md:hidden"><ChevronLeft className="h-6 w-6" aria-hidden="true" /></button>
             )}
-
-            {/* Premium Sort Dropdown */}
-            <div className="relative group">
-              <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200/80 shadow-sm hover:border-brand-teal/40 transition-colors cursor-pointer">
-                <SlidersHorizontal className="w-4 h-4 text-brand-teal-ink" />
-                <select
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value as SortKey)}
-                  className="bg-transparent text-sm font-bold text-slate-700 focus:outline-none cursor-pointer appearance-none pr-6"
-                >
-                  {sortOptions.map((o) => (
-                    <option key={o.key} value={o.key}>
-                      {t(o.labelKey)}
-                    </option>
-                  ))}
-                </select>
-                <div className="absolute right-3 pointer-events-none">
-                  <ChevronDown className="w-4 h-4 text-slate-500" />
-                </div>
-              </div>
+            <div className="min-w-0">
+              <h2 className={cn("font-display font-semibold leading-tight tracking-normal text-dd-ink md:text-xl", onBack ? "text-[19px]" : "text-base")}>{title}</h2>
+              <p className={cn("text-[13px] text-dd-dim md:block md:text-sm", !onBack && "hidden")} role="status">
+                {isLoading ? t("directory.loading") : t(filtered.length === 1 ? "directory.resultCountSingular" : "directory.resultCountPlural", { n: filtered.length })}
+                {coords && <>{t("directory.from")} <LocationButton inline onChange={onNewPlace} /></>}
+              </p>
             </div>
-
           </div>
+          {coords && <div className="md:hidden">{rangeChoice}</div>}
         </div>
+        <div className={cn("flex-wrap gap-2 md:flex", onBack ? "flex pl-2.5 md:pl-0" : "hidden")}>
+          {MAP_ON && (
+            <button type="button" aria-pressed={showMap} onClick={() => setShowMap((v) => !v)} className={cn("flex h-11 items-center gap-1.5 whitespace-nowrap rounded-[10px] border-[1.5px] border-dd-teal px-[11px] text-sm font-semibold text-dd-deep", showMap ? "bg-[#d5e9e6]" : "bg-white")}>
+              <MapIcon className="h-[17px] w-[17px] text-dd-teal" aria-hidden="true" />
+              {t(showMap ? "map.list" : "map.map")}
+            </button>
+          )}
+          {coords && <div className="hidden md:block">{rangeChoice}</div>}
+          <button type="button" aria-pressed={todayOnly} onClick={() => setTodayOnly((v) => !v)} className={chip(todayOnly)}>{t("booking.today")}</button>
+          <button type="button" aria-pressed={lowFee} onClick={() => setLowFee((v) => !v)} className={chip(lowFee)}>{t("filter.lowFee")}</button>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2.5 px-4 pb-4 pt-3 md:gap-3 md:px-6 md:pb-8 min-[1200px]:px-0">
+        {!emergency && (
+          <p className={cn("rounded-[10px] bg-[#fdf0ec] px-3 py-[9px] text-[13px] text-[#7a2413] md:block md:text-sm", !onBack && "hidden")}>
+            {t("directory.urgent")} <a href="tel:112" className="whitespace-nowrap font-bold">{t("directory.call112")}</a>
+          </p>
+        )}
+        {showMap && MAP_ON && <DoctorsMap doctors={filtered} point={coords ?? null} selected={onPin} onSelect={setOnPin} />}
 
         {/* ── Emergency warning: always above the results, whichever search path found it ── */}
         {emergency && <EmergencyBanner reasons={emergency.reasons} />}
 
         {/* ── AI-enhanced results hint ── */}
         {usingAiResults && !emergency && (
-          <div className="flex items-center gap-2 mb-6 -mt-4 text-sm text-brand-teal-ink font-semibold">
-            <Sparkles className="w-4 h-4 shrink-0" />
+          <div className="text-sm text-dd-text">
             <span>
               {aiSpecialtyName
                 ? t("directory.aiHintWithSpecialty", { specialty: aiSpecialtyName, query: query.trim() })
@@ -629,33 +623,38 @@ export default function DoctorDirectory({
           />
         )}
 
+        {generalInstead.length > 0 && !emergency && (
+          <p className="rounded-[10px] border border-dd-line bg-white px-3 py-2.5 text-sm text-dd-ink" role="status">
+            {t("directory.generalInstead")}
+          </p>
+        )}
+
         {/* ── Grid ── */}
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-32 text-slate-500">
-            <Loader2 className="w-10 h-10 animate-spin text-brand-teal/50 mb-4" />
+          <div className="flex flex-col items-center justify-center py-16 text-dd-dim">
+            <Loader2 className="w-10 h-10 animate-spin text-dd-teal mb-4" />
             <p className="text-base font-semibold">{t("directory.findingSpecialists")}</p>
           </div>
         ) : filtered.length === 0 && smartSearch.isPending ? (
-          <div className="flex flex-col items-center justify-center py-32 text-slate-500">
-            <Sparkles className="w-10 h-10 animate-pulse text-brand-teal/50 mb-4" />
+          <div className="flex flex-col items-center justify-center py-16 text-dd-dim">
+            <Loader2 className="w-8 h-8 animate-spin mb-4" />
             <p className="text-base font-semibold">{t("directory.lookingBroadly")}</p>
           </div>
         ) : filtered.length > 0 ? (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 pb-6 sm:pb-8">
-              {pageDoctors.map((doctor, idx) => (
-                <DoctorCard
-                  key={doctor.id}
-                  doctor={doctor}
-                  index={idx}
-                  reducedMotion={reducedMotion ?? false}
-                />
-              ))}
+            <div className="flex flex-col gap-2.5 md:gap-3">
+              {pageDoctors.map((doctor) => <DoctorCard key={doctor.id} doctor={doctor} />)}
             </div>
 
+            {further && (
+              <button type="button" onClick={() => setRadius(further.km)} className="min-h-[48px] rounded-xl border border-dashed border-dd-edge px-3 py-2 text-sm text-dd-ink">
+                {t("directory.further", further)} <span className="font-semibold text-dd-teal underline underline-offset-[3px]">{t("directory.show")}</span>
+              </button>
+            )}
+
             {isFetchingNextPage && (
-              <div className="flex items-center justify-center gap-2 py-4 text-slate-500 text-sm">
-                <Loader2 className="w-4 h-4 animate-spin text-brand-teal-ink" />
+              <div className="flex items-center justify-center gap-2 py-4 text-dd-dim text-sm">
+                <Loader2 className="w-4 h-4 animate-spin text-dd-teal" />
                 {t("directory.loading")}
               </div>
             )}
@@ -667,14 +666,14 @@ export default function DoctorDirectory({
                   onClick={() => goToPage(Math.max(1, clampedPage - 1))}
                   disabled={clampedPage === 1}
                   aria-label="Previous page"
-                  className="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-slate-200 bg-white text-slate-500 hover:border-brand-teal/40 hover:text-brand-teal disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:text-slate-500 disabled:cursor-not-allowed transition-colors"
+                  className="flex items-center justify-center h-11 w-11 rounded-[10px] border border-dd-edge bg-white text-dd-ink disabled:opacity-40"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
 
                 {paginationItems(clampedPage, pageCount).map((item, i) =>
                   item === "ellipsis" ? (
-                    <span key={`e-${i}`} className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-slate-500 text-sm">
+                    <span key={`e-${i}`} className="h-11 w-11 flex items-center justify-center text-dd-dim text-sm">
                       …
                     </span>
                   ) : (
@@ -683,10 +682,10 @@ export default function DoctorDirectory({
                       onClick={() => goToPage(item)}
                       aria-current={item === clampedPage ? "page" : undefined}
                       className={cn(
-                        "w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-sm font-bold transition-colors",
+                        "h-11 w-11 rounded-[10px] text-sm font-semibold",
                         item === clampedPage
-                          ? "bg-brand-teal text-white shadow-sm shadow-teal-500/30"
-                          : "border border-slate-200 bg-white text-slate-600 hover:border-brand-teal/40 hover:text-brand-teal"
+                          ? "bg-dd-teal text-white"
+                          : "border border-dd-edge bg-white text-dd-ink"
                       )}
                     >
                       {item}
@@ -698,7 +697,7 @@ export default function DoctorDirectory({
                   onClick={() => goToPage(Math.min(pageCount, clampedPage + 1))}
                   disabled={clampedPage === pageCount}
                   aria-label="Next page"
-                  className="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-slate-200 bg-white text-slate-500 hover:border-brand-teal/40 hover:text-brand-teal disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:text-slate-500 disabled:cursor-not-allowed transition-colors"
+                  className="flex items-center justify-center h-11 w-11 rounded-[10px] border border-dd-edge bg-white text-dd-ink disabled:opacity-40"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -706,21 +705,21 @@ export default function DoctorDirectory({
             )}
           </>
         ) : (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.3 }}
-            className="text-center py-20 rounded-[2rem] border border-dashed border-slate-200 bg-white shadow-sm"
-          >
-            <h3 className="font-display font-bold text-xl text-slate-900 mb-2">{t("directory.noMatch")}</h3>
-            <p className="text-base text-slate-500 max-w-md mx-auto">
-              {t("directory.noMatchDesc")}
-            </p>
-            {/* Vita, thinking: the plain-words way in when the search words found nobody. */}
-            <div className="mt-6 flex justify-center px-4">
-              <VitaPeek mood="thinking" size={88} text={t("vita.peekNoMatch")} cta={t("vita.askCta")} where="no-match" />
+          <div className="rounded-[14px] border border-dd-line bg-white px-5 py-8 text-center">
+            <h3 className="font-display text-lg font-semibold tracking-normal text-dd-ink">{t("directory.noMatch")}</h3>
+            <p className="mx-auto mt-1 max-w-md text-sm text-dd-dim">{t("directory.noMatchDesc")}</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              {coords && radius < 200 && (
+                <button type="button" onClick={() => setRadius(200)} className={WIDEN}>{t("directory.widen")}</button>
+              )}
+              {(city || coords) && (
+                <button type="button" onClick={onAnywhere} className={WIDEN}>{t("directory.allPlaces")}</button>
+              )}
             </div>
-          </motion.div>
+            <button type="button" onClick={openVita} className="mt-3 min-h-[44px] text-sm">
+              {t("hero.notSure")} <span className="font-semibold text-dd-teal underline underline-offset-[3px]">{t("vita.askCta")}</span>
+            </button>
+          </div>
         )}
       </div>
     </section>

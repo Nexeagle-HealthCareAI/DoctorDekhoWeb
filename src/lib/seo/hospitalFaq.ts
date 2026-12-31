@@ -53,7 +53,7 @@ export function buildHospitalFaq(input: { name: string; doctors: Doctor[] }): Fa
 
   items.push({
     q: `How do I book an appointment at ${name}?`,
-    a: `Open a doctor's profile on Doctor Dekho, choose a day and time, and send an appointment request. You verify with an OTP, and no login is needed.`,
+    a: `Open a doctor's profile on Doctor Dekho, choose a day and time, and send an appointment request. The hospital confirms your time, and no login is needed.`,
   });
   return items;
 }
