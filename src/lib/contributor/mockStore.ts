@@ -346,7 +346,7 @@ export function writerStats(id: string, daysAsked: number): WriterStats {
   const sum = (f: (a: (typeof articles)[number]) => number) => articles.reduce((s, a) => s + f(a), 0);
   return {
     days, totalViews: sum((a) => a.views), totalLikes: sum((a) => a.likes), periodViews: sum((a) => a.periodViews), periodLikes: sum((a) => a.periodLikes),
-    previousViews: Math.round(sum((a) => a.periodViews) * 0.8), daily, articles,
+    previousViews: Math.round(sum((a) => a.periodViews) * 0.8), followers: articles.length ? 12 : 0, daily, articles,
   };
 }
 

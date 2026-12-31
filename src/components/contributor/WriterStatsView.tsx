@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Eye, Heart, TrendingDown, TrendingUp } from "lucide-react";
+import { Eye, Heart, TrendingDown, TrendingUp, Users } from "lucide-react";
 import { STATS_PERIODS, type WriterStats } from "@/lib/contributor/types";
 import { cn } from "@/lib/utils";
 import { card } from "./ui";
@@ -86,6 +86,13 @@ export default function WriterStatsView({ stats, onDays, busy = false }: { stats
             <Tile label="Views, all time" value={stats.totalViews} icon={<Eye className="w-4 h-4" aria-hidden="true" />} />
             <Tile label="Helpful, all time" value={stats.totalLikes} icon={<Heart className="w-4 h-4" aria-hidden="true" />} />
           </div>
+
+          {stats.followers !== undefined && (
+            <p className={cn(card, "px-5 py-4 text-sm text-slate-700 flex items-center gap-2")}>
+              <Users className="w-4 h-4 text-slate-400" aria-hidden="true" />
+              <span><b className="text-slate-900 tabular-nums">{n(stats.followers)}</b> {stats.followers === 1 ? "reader follows" : "readers follow"} you and {stats.followers === 1 ? "gets" : "get"} your new articles by email.</span>
+            </p>
+          )}
 
           <section className={cn(card, "p-5")} aria-labelledby="ws-daily">
             <h2 id="ws-daily" className="font-display font-extrabold text-slate-900 mb-4">Day by day</h2>

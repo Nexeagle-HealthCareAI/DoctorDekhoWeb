@@ -17,6 +17,7 @@ import PatientFooter from "@/components/patient/PatientFooter";
 import PersonAvatar from "@/components/health-wiki/PersonAvatar";
 import TypeBadge from "@/components/health-wiki/TypeBadge";
 import ArticleShare from "@/components/health-wiki/ArticleShare";
+import FollowWriter from "@/components/health-wiki/FollowWriter";
 import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
 import { clipAtWord, DESCRIPTION_MAX } from "@/lib/seo/titles";
 
@@ -187,6 +188,7 @@ export default async function WriterPage({ params }: PageProps) {
                     <CalendarCheck className="w-4 h-4" aria-hidden="true" /> Book a visit
                   </Link>
                 )}
+                {writer.written.length > 0 && <FollowWriter writerId={p.id} name={p.name} />}
                 <ArticleShare path={path} title={`${p.name} on the Doctor Dekho Health Wiki`} label="Share this page" />
               </div>
             </div>

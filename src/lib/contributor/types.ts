@@ -273,6 +273,8 @@ export interface WriterStats {
   periodLikes: number;
   /** The same number of days just before this period. */
   previousViews: number;
+  /** Readers who get this writer's new articles by email. Missing from a backend that does not have it yet. */
+  followers?: number;
   daily: { date: string; views: number; likes: number }[];
   articles: WriterStatsArticle[];
 }
