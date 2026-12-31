@@ -2,6 +2,7 @@ import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 import { languageAlternates } from "@/lib/seo/hindi";
 import HomeClient from "./home-client";
+import LatestArticles from "@/components/health-wiki/LatestArticles";
 import { getAllDoctors, getWhatsAppEntryQrCodeDataUrl } from "@/lib/api/server";
 
 export const revalidate = 3600;
@@ -78,7 +79,7 @@ export default async function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-      <HomeClient initialDoctors={doctors} whatsAppQrCodeDataUrl={whatsAppQrCodeDataUrl} />
+      <HomeClient initialDoctors={doctors} whatsAppQrCodeDataUrl={whatsAppQrCodeDataUrl} articles={<LatestArticles />} />
     </>
   );
 }

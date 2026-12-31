@@ -32,8 +32,10 @@ export interface ContributorMe {
   id: string;
   role: ContributorRole;
   fullName: string;
-  /** "+91 98••• ••127" */
+  /** "+91 98••• ••127", or for someone who signs in by email, "ne•••@example.org". */
   mobileMasked: string;
+  /** The person signs in by email and has given no mobile number: their notices go by email. */
+  signsInByEmail?: boolean;
   status: ContributorStatus;
   speciality: string | null;
   qualification: string | null;

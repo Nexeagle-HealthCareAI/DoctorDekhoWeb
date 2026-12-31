@@ -65,6 +65,10 @@ export const contributorApi = {
     call<{ sent: true; devCode?: string }>("otp/send", send("POST", { mobile, inviteToken })),
   verifyOtp: (mobile: string, code: string, opts: { inviteToken?: string | null; role?: EnrolRole | null }) =>
     call<{ signedIn: true; needsRegistration: boolean }>("otp/verify", send("POST", { mobile, code, ...opts })),
+  /** The same two steps with the code sent to an email address instead of WhatsApp. */
+  sendEmailOtp: (email: string) => call<{ sent: true; devCode?: string }>("otp/send", send("POST", { email })),
+  verifyEmailOtp: (email: string, code: string, role?: EnrolRole | null) =>
+    call<{ signedIn: true; needsRegistration: boolean }>("otp/verify", send("POST", { email, code, role })),
   /**
    * Opens the contributor area for the signed-in patient with no second code. With a role, a patient who is not a contributor yet joins as that
    * role. Rejects when there is no patient login, or the person is not a contributor and gave no role.

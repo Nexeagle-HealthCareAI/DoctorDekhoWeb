@@ -50,13 +50,14 @@ async function handle(req: NextRequest, segments: string[]): Promise<NextRespons
   // sign in
   if (method === "GET" && a === "invite" && b) return json(store.getInvite(b));
   if (method === "POST" && (a === "enrol" || (a === "otp" && b === "send"))) {
-    const { mobile, inviteToken } = await body<{ mobile?: string; inviteToken?: string | null }>();
-    return json(store.sendOtp(digits(mobile), inviteToken));
+    const { mobile, email, inviteToken } = await body<{ mobile?: string; email?: string; inviteToken?: string | null }>();
+    return json(store.sendOtp(email ? email.trim().toLowerCase() : digits(mobile), inviteToken));
   }
   if (method === "POST" && a === "otp" && b === "verify") {
-    const { mobile, code, inviteToken, role } = await body<{ mobile?: string; code?: string; inviteToken?: string | null; role?: EnrolRole | null }>();
+    const { mobile: number, email, code, inviteToken, role } = await body<{ mobile?: string; email?: string; code?: string; inviteToken?: string | null; role?: EnrolRole | null }>();
+    const mobile = email ? email.trim().toLowerCase() : number;
     const safeRole = role && ROLES.includes(role) ? role : null;
-    const r = store.verifyOtp(digits(mobile), digits(code), { inviteToken, role: safeRole });
+    const r = store.verifyOtp(email ? (mobile ?? "") : digits(mobile), digits(code), { inviteToken, role: safeRole });
     const res = json({ signedIn: true, needsRegistration: r.needsRegistration });
     res.cookies.set(CONTRIBUTOR_SESSION_COOKIE, r.sessionId, contributorSessionCookieOptions);
     return res;

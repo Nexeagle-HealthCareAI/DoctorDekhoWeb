@@ -12,6 +12,7 @@ import TypeFilter from "@/components/health-wiki/TypeFilter";
 import TopicChips from "@/components/health-wiki/TopicChips";
 import WikiSearchBox from "@/components/health-wiki/WikiSearchBox";
 import { topicsInUse } from "@/lib/health-wiki/topics";
+import { INSIGHTS_FEED_PATH } from "@/lib/health-wiki/feed";
 import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
 
 // The root layout's title template appends "| Doctor Dekho"; do not repeat the brand here.
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
   title: "Insights: health technology, hospitals and policy",
   description:
     "Writing on health technology, hospital operations, research and policy from the people who build and run healthcare, on Doctor Dekho.",
-  alternates: { canonical: INSIGHTS_PATH },
+  alternates: { canonical: INSIGHTS_PATH, types: { "application/rss+xml": INSIGHTS_FEED_PATH } },
   openGraph: { title: "Insights", description: "Health technology, hospital operations, research and policy, from the people who build and run healthcare.", url: INSIGHTS_PATH, type: "website", images: DEFAULT_OG_IMAGES },
 };
 
@@ -70,6 +71,7 @@ export default async function InsightsIndexPage({ searchParams }: { searchParams
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8 xl:gap-10 lg:items-start">
             <div className="min-w-0">
               <WikiSearchBox />
+              <p className="text-xs text-slate-500 -mt-3 mb-6">Follow new articles in a feed reader: <a href={INSIGHTS_FEED_PATH} className="font-semibold text-brand-teal-ink hover:underline">RSS feed</a></p>
               <TypeFilter value="insights" />
               {kinds.length > 0 && (
                 <nav aria-label="Kind of article" className="flex flex-wrap gap-2 mb-6 -mt-3">

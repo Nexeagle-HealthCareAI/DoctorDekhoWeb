@@ -39,11 +39,11 @@ interface Invite extends Omit<InviteInfo, "maskedMobile"> {
 
 const DAY = 86_400_000;
 const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString();
-const mask = (m: string) => (m.startsWith("+") ? `+${m.slice(1, 3)}••• ••${m.slice(-3)}` : `+91 ${m.slice(0, 2)}••• ••${m.slice(-3)}`);
+const mask = (m: string) => (m.includes("@") ? `${m.slice(0, 2)}•••${m.slice(m.indexOf("@"))}` : m.startsWith("+") ? `+${m.slice(1, 3)}••• ••${m.slice(-3)}` : `+91 ${m.slice(0, 2)}••• ••${m.slice(-3)}`);
 const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 120);
 
 const person = (p: Partial<Person> & Pick<Person, "id" | "role" | "fullName" | "mobile" | "status">): Person => ({
-  mobileMasked: mask(p.mobile), speciality: null, qualification: null, roleTitle: null, organisation: null,
+  mobileMasked: mask(p.mobile), signsInByEmail: p.mobile.includes("@"), speciality: null, qualification: null, roleTitle: null, organisation: null,
   registrationNumber: null, registrationCouncil: null, rejectReason: null, ...p,
 });
 
@@ -155,7 +155,15 @@ export function getInvite(token: string): InviteInfo {
   };
 }
 
+const EMAIL = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
+
 export function sendOtp(mobile: string, inviteToken?: string | null): { sent: true; devCode: string } {
+  // The example backend keeps an email in the same place as a number: whichever the person signs in with.
+  if (mobile.includes("@")) {
+    if (!EMAIL.test(mobile)) throw new MockError(400, "Enter a valid email address.");
+    if (inviteToken) throw new MockError(403, "This link was sent to a WhatsApp number. Sign in with that number.");
+    return { sent: true, devCode: "123456" };
+  }
   if (!/^(\d{10}|\+[1-9]\d{7,14})$/.test(mobile)) throw new MockError(400, "Enter a valid WhatsApp number.");
   if (inviteToken) {
     const inv = state.invites[inviteToken];

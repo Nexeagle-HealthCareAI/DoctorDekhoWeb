@@ -20,6 +20,8 @@ import { Disclosure, ReferencesList, SectorNotice } from "@/components/health-wi
 import ArticleReactions from "@/components/health-wiki/ArticleReactions";
 import ArticleShare from "@/components/health-wiki/ArticleShare";
 import TopicChips from "@/components/health-wiki/TopicChips";
+import CiteArticle from "@/components/health-wiki/CiteArticle";
+import { citationBibtex, citationText } from "@/lib/health-wiki/feed";
 import { CONTRIBUTOR_ENABLED } from "@/lib/contributor/session";
 import RelatedArticles from "@/components/health-wiki/RelatedArticles";
 import TypeBadge from "@/components/health-wiki/TypeBadge";
@@ -122,7 +124,8 @@ export default async function ArticleView({ article }: { article: HealthArticle 
             )}
 
             <ArticleByline article={article} />
-            <div className="mb-8"><ArticleShare path={articlePath(article)} title={article.title} /></div>
+            <div className="mb-4"><ArticleShare path={articlePath(article)} title={article.title} /></div>
+            <div className="mb-8"><CiteArticle text={citationText(article)} bibtex={citationBibtex(article)} /></div>
             {/* The page is wide, but running text stays at a comfortable line length. */}
             <div className="max-w-3xl">
               {article.type === "SECTOR_UPDATE" && <SectorNotice kind={article.kind} />}
