@@ -90,6 +90,7 @@ export default function ContributorHome() {
         action={
           <div className="flex flex-wrap gap-3 lg:hidden">
             <Link href="/contribute/profile" className={secondaryBtn}>My public page</Link>
+            <Link href="/contribute/stats" className={secondaryBtn}>Readership</Link>
             <Link href="/contribute/topics" className={secondaryBtn}><Lightbulb className="w-4 h-4" aria-hidden="true" /> Topic requests</Link>
             <Link href="/contribute/write" className={primaryBtn}><PenLine className="w-4 h-4" aria-hidden="true" /> Write an article</Link>
           </div>

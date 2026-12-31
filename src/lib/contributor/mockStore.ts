@@ -6,6 +6,8 @@
 import type { HealthArticleDto } from "../health-wiki/dto";
 import {
   OPEN_TOPIC_LIMIT,
+  STATS_PERIODS,
+  type WriterStats,
   canSelfPublish,
   isDoctorRole,
   type ArticleComment,
@@ -323,6 +325,29 @@ export function answerCoAuthorInvite(id: string, slug: string, accept: boolean):
   if (!row) throw new MockError(404, "This invitation is no longer open.");
   row.status = accept ? "ACCEPTED" : "DECLINED";
   return listCoAuthorInvites(id);
+}
+
+// ---------------------------------------------------------------------------------------------- readership
+
+/** Example readership: each live article's recent share of its total, spread over the days in a fixed, uneven pattern. */
+export function writerStats(id: string, daysAsked: number): WriterStats {
+  const days = (STATS_PERIODS as readonly number[]).includes(daysAsked) ? daysAsked : 30;
+  const live = mine(id).filter((a) => a.status === "PUBLISHED" && a.myRole === "AUTHOR" && !a.awaitingVerification && !aheadOfNow(a.scheduledFor));
+  const today = new Date(); today.setUTCHours(0, 0, 0, 0);
+  const daily = Array.from({ length: days }, (_, i) => ({ date: new Date(today.getTime() - (days - 1 - i) * 86_400_000).toISOString(), views: 0, likes: 0 }));
+  const weights = daily.map((_, i) => 1 + ((i * 7) % 5) + (i % 7 === 6 ? 3 : 0));
+  const weightSum = weights.reduce((s, w) => s + w, 0);
+  const articles = live.map((a) => {
+    const periodViews = Math.round(((a.views ?? 0) * Math.min(days, 90)) / 120);
+    const periodLikes = Math.round(((a.likes ?? 0) * Math.min(days, 90)) / 120);
+    weights.forEach((w, i) => { daily[i].views += Math.round((periodViews * w) / weightSum); daily[i].likes += Math.round((periodLikes * w) / weightSum); });
+    return { slug: a.slug, type: a.type, title: a.title, publishedAt: a.publishedAt, myRole: "AUTHOR" as const, views: a.views ?? 0, likes: a.likes ?? 0, periodViews, periodLikes };
+  }).sort((x, y) => y.views - x.views);
+  const sum = (f: (a: (typeof articles)[number]) => number) => articles.reduce((s, a) => s + f(a), 0);
+  return {
+    days, totalViews: sum((a) => a.views), totalLikes: sum((a) => a.likes), periodViews: sum((a) => a.periodViews), periodLikes: sum((a) => a.periodLikes),
+    previousViews: Math.round(sum((a) => a.periodViews) * 0.8), daily, articles,
+  };
 }
 
 // ---------------------------------------------------------------------------------------------- publishing date
