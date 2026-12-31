@@ -89,6 +89,12 @@ export interface MyArticle {
   references: string | null;
   /** The kind of sector update (see health-wiki/kinds.ts). */
   kind?: string | null;
+  /** The date the author chose for it to go live (ISO, UTC). */
+  scheduledFor?: string | null;
+  /** Approved, and held back from readers until scheduledFor. */
+  waitingForDate?: boolean;
+  /** The author may still set or change the date. */
+  canSchedule?: boolean;
   /** Topic slugs (see health-wiki/topics.ts). */
   tags?: string[];
   /** The author may still choose the web address: the article has never been live. */

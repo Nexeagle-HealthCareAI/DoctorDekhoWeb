@@ -75,6 +75,8 @@ export const contributorApi = {
   coAuthors: (slug: string) => call<CoAuthorPerson[]>(`articles/${encodeURIComponent(slug)}/coauthors`),
   inviteCoAuthor: (slug: string, contributorId: string) => call<CoAuthorPerson[]>(`articles/${encodeURIComponent(slug)}/coauthors`, send("POST", { contributorId })),
   removeCoAuthor: (slug: string, contributorId: string) => call<CoAuthorPerson[]>(`articles/${encodeURIComponent(slug)}/coauthors/${encodeURIComponent(contributorId)}`, send("DELETE")),
+  /** Sets, moves or (null) removes the date an article goes live. */
+  scheduleArticle: (slug: string, scheduledFor: string | null) => call<MyArticle>(`articles/${encodeURIComponent(slug)}/schedule`, send("POST", { scheduledFor })),
   /** Working comments on an article: open ones first. */
   comments: (slug: string) => call<ArticleComment[]>(`articles/${encodeURIComponent(slug)}/comments`),
   addComment: (slug: string, body: string, quote: string | null) => call<ArticleComment[]>(`articles/${encodeURIComponent(slug)}/comments`, send("POST", { body, quote })),

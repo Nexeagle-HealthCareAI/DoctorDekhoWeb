@@ -267,3 +267,29 @@ describe("co-authors", () => {
     expect(() => s.inviteCoAuthor(author, a.slug, imran)).toThrowError(expect.objectContaining({ status: 409 }));
   });
 });
+
+describe("publishing date", () => {
+  const imran = () => s.contributorForSession(s.verifyOtp("9891122002", "123456", {}).sessionId);
+  const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
+
+  it("holds a published article back from readers until its date, and lets the author publish it now instead", () => {
+    const id = imran();
+    const a = s.createDraft(id, draft);
+    expect(s.scheduleArticle(id, a.slug, inDays(2))).toMatchObject({ waitingForDate: false, canSchedule: true });
+    s.submitArticle(id, a.slug);
+    expect(s.getArticle(id, a.slug)).toMatchObject({ status: "PUBLISHED", waitingForDate: true, canSchedule: true });
+    expect(s.publishedForPublic().map((x) => x.id)).not.toContain(a.slug);
+
+    expect(s.scheduleArticle(id, a.slug, null).waitingForDate).toBe(false);
+    expect(s.publishedForPublic().map((x) => x.id)).toContain(a.slug);
+    expect(() => s.scheduleArticle(id, a.slug, inDays(1))).toThrowError(expect.objectContaining({ status: 409 }));
+  });
+
+  it("refuses a date in the past or more than a year ahead", () => {
+    const id = imran();
+    const a = s.createDraft(id, draft);
+    expect(() => s.scheduleArticle(id, a.slug, inDays(-1))).toThrowError(expect.objectContaining({ status: 400 }));
+    expect(() => s.scheduleArticle(id, a.slug, inDays(400))).toThrowError(expect.objectContaining({ status: 400 }));
+  });
+});
+
