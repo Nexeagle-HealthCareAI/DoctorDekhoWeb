@@ -6,7 +6,7 @@ import { CITIES, cityId, specialties } from "@/data/patient";
 import { getAllDoctors } from "@/lib/api/server";
 import { doctorsLinkForCondition } from "@/lib/health-wiki/conditionSpecialty";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
-import { INSIGHTS_PATH, articleDescription, articlePath, buildArticleJsonLd, buildBreadcrumbJsonLd, jsonLdString } from "@/lib/health-wiki/seo";
+import { INSIGHTS_PATH, articleDescription, articlePath, articleShareImage, buildArticleJsonLd, buildBreadcrumbJsonLd, jsonLdString } from "@/lib/health-wiki/seo";
 import type { HealthArticle } from "@/lib/health-wiki/types";
 import { writerLine, writerPath } from "@/lib/health-wiki/writers";
 import PersonAvatar from "@/components/health-wiki/PersonAvatar";
@@ -25,7 +25,6 @@ import { citationBibtex, citationText } from "@/lib/health-wiki/feed";
 import { CONTRIBUTOR_ENABLED } from "@/lib/contributor/session";
 import RelatedArticles from "@/components/health-wiki/RelatedArticles";
 import TypeBadge from "@/components/health-wiki/TypeBadge";
-import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
 import { clipAtWord, DESCRIPTION_MAX, TITLE_BRAND, TITLE_MAX } from "@/lib/seo/titles";
 
 // One published article as readers see it, with its search-engine data. A medical guide is served at /health/conditions/{slug} and
@@ -53,9 +52,9 @@ export function articleMetadata(article: HealthArticle): Metadata {
       modifiedTime: article.updatedAt,
       images: article.coverImageUrl
         ? [{ url: article.coverImageUrl, alt: article.coverImageAlt || article.title }]
-        : DEFAULT_OG_IMAGES,
+        : [{ url: articleShareImage(article), width: 1200, height: 630, alt: article.title }],
     },
-    twitter: { card: article.coverImageUrl ? "summary_large_image" : "summary" },
+    twitter: { card: "summary_large_image" },
   };
 }
 

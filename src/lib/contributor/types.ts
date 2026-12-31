@@ -36,6 +36,8 @@ export interface ContributorMe {
   mobileMasked: string;
   /** The person signs in by email and has given no mobile number: their notices go by email. */
   signsInByEmail?: boolean;
+  /** The email the person can sign in with, masked ("ne•••@example.org"). Not set when they have not added one. */
+  loginEmailMasked?: string | null;
   status: ContributorStatus;
   speciality: string | null;
   qualification: string | null;
@@ -69,7 +71,8 @@ export const BIO_MAX = 1000;
 
 export type ArticleStatus = "DRAFT" | "IN_REVIEW" | "PUBLISHED";
 
-export type MyArticleRole = "AUTHOR" | "REVIEWER";
+/** COAUTHOR: accepted the author's invitation; may edit the draft, cannot send it for review or publish it. */
+export type MyArticleRole = "AUTHOR" | "REVIEWER" | "COAUTHOR";
 
 /** One article as the contributor sees it, either one they wrote or one they must review. */
 export interface MyArticle {
@@ -147,6 +150,8 @@ export interface ArticleDraftInput {
   tags?: string[];
   /** A new web address for an article that has never been live. */
   newSlug?: string;
+  /** The updatedAt this writer last saw. If someone else has saved since, the save is refused (409) instead of overwriting them. */
+  ifUpdatedAt?: string;
 }
 
 export type TopicStatus = "SUBMITTED" | "NEEDS_DETAIL" | "ACCEPTED" | "DECLINED" | "ARTICLE_STARTED";
@@ -221,3 +226,21 @@ export const ARTICLE_STATUS_LABEL: Record<ArticleStatus, string> = {
   IN_REVIEW: "In review",
   PUBLISHED: "Published",
 };
+
+/** A person as shown when choosing or listing co-authors. `status` is not set in search results. */
+export interface CoAuthorPerson {
+  contributorId: string;
+  name: string;
+  /** "MD, Cardiology" or "Engineer, Northfield". May be empty. */
+  line?: string | null;
+  status?: "INVITED" | "ACCEPTED" | "DECLINED" | null;
+}
+
+/** An invitation to be a co-author, waiting for the signed-in person's answer. */
+export interface CoAuthorInvite {
+  slug: string;
+  title: string;
+  type: ArticleType;
+  authorName?: string | null;
+  invitedAt: string;
+}

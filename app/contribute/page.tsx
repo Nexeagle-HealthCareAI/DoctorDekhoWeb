@@ -11,6 +11,7 @@ import { formatDate } from "@/lib/health-wiki/format";
 import { articlePath } from "@/lib/health-wiki/seo";
 import { ArticleStatusChip, Banner, Chip, ErrorBox, Loading, PageTitle, VerificationBanner, WaitingChip, card, primaryBtn, secondaryBtn } from "@/components/contributor/ui";
 import { cn } from "@/lib/utils";
+import CoAuthorInvites from "@/components/contributor/CoAuthorInvites";
 
 function Thumb({ a }: { a: MyArticle }) {
   return a.coverImageUrl
@@ -34,6 +35,7 @@ function Row({ a, tab, canEditLive }: { a: MyArticle; tab: ArticleListTab; canEd
             {tab === "pending" && a.waitingDays !== null && <WaitingChip days={a.waitingDays} />}
             {tab === "pending" && <span>From {a.authorName}</span>}
             {tab === "drafts" && <ArticleStatusChip status={a.status} />}
+            {a.myRole === "COAUTHOR" && <Chip tone="sky">Co-author{a.authorName ? ` · by ${a.authorName}` : ""}</Chip>}
             {tab === "drafts" && a.returnedComment && <Chip tone="amber">Changes requested</Chip>}
             {tab === "published" && a.awaitingVerification && <Chip tone="amber">Live after your registration is verified</Chip>}
             {tab === "published" && a.publishedAt && !a.awaitingVerification && <span>Published {formatDate(a.publishedAt)}</span>}
@@ -93,6 +95,7 @@ export default function ContributorHome() {
         }
       />
       <VerificationBanner me={me} />
+      <CoAuthorInvites />
 
       <div role="tablist" aria-label="Your articles" className={cn("grid gap-3 lg:hidden", tabs.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
         {tabs.map((t) => (

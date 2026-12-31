@@ -2,6 +2,8 @@
 // HttpOnly cookie, so nothing here handles a token.
 
 import type {
+  CoAuthorInvite,
+  CoAuthorPerson,
   ArticleDraftInput,
   ArticleHistoryEntry,
   ArticleListResponse,
@@ -67,6 +69,15 @@ export const contributorApi = {
     call<{ signedIn: true; needsRegistration: boolean }>("otp/verify", send("POST", { mobile, code, ...opts })),
   /** The same two steps with the code sent to an email address instead of WhatsApp. */
   sendEmailOtp: (email: string) => call<{ sent: true; devCode?: string }>("otp/send", send("POST", { email })),
+  /** Approved contributors whose name contains these letters (three or more), to invite as a co-author. */
+  findPeople: (q: string) => call<CoAuthorPerson[]>(`people?q=${encodeURIComponent(q)}`),
+  coAuthors: (slug: string) => call<CoAuthorPerson[]>(`articles/${encodeURIComponent(slug)}/coauthors`),
+  inviteCoAuthor: (slug: string, contributorId: string) => call<CoAuthorPerson[]>(`articles/${encodeURIComponent(slug)}/coauthors`, send("POST", { contributorId })),
+  removeCoAuthor: (slug: string, contributorId: string) => call<CoAuthorPerson[]>(`articles/${encodeURIComponent(slug)}/coauthors/${encodeURIComponent(contributorId)}`, send("DELETE")),
+  coAuthorInvites: () => call<CoAuthorInvite[]>("coauthor-invites"),
+  answerCoAuthorInvite: (slug: string, accept: boolean) => call<CoAuthorInvite[]>(`coauthor-invites/${encodeURIComponent(slug)}`, send("POST", { accept })),
+  /** Adds an email a signed-in contributor can sign in with. The code is one sent to that email by sendEmailOtp. */
+  addSignInEmail: (email: string, code: string) => call<ContributorMe>("me/email", send("POST", { email, code })),
   verifyEmailOtp: (email: string, code: string, role?: EnrolRole | null) =>
     call<{ signedIn: true; needsRegistration: boolean }>("otp/verify", send("POST", { email, code, role })),
   /**

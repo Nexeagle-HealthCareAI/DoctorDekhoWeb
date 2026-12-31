@@ -7,6 +7,9 @@ import type { HealthArticleDto } from "../health-wiki/dto";
 import {
   OPEN_TOPIC_LIMIT,
   canSelfPublish,
+  isDoctorRole,
+  type CoAuthorInvite,
+  type CoAuthorPerson,
   type ArticleDraftInput,
   type ArticleHistoryEntry,
   type ArticleListResponse,
@@ -28,7 +31,10 @@ export class MockError extends Error {
 }
 
 interface Person extends ContributorMe {
+  /** What the person first signed in with: a number, or an email. */
   mobile: string;
+  /** An email added later to sign in with. */
+  loginEmail?: string;
 }
 
 interface Invite extends Omit<InviteInfo, "maskedMobile"> {
@@ -43,7 +49,7 @@ const mask = (m: string) => (m.includes("@") ? `${m.slice(0, 2)}•••${m.sli
 const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 120);
 
 const person = (p: Partial<Person> & Pick<Person, "id" | "role" | "fullName" | "mobile" | "status">): Person => ({
-  mobileMasked: mask(p.mobile), signsInByEmail: p.mobile.includes("@"), speciality: null, qualification: null, roleTitle: null, organisation: null,
+  mobileMasked: mask(p.mobile), signsInByEmail: p.mobile.includes("@"), loginEmailMasked: p.mobile.includes("@") ? mask(p.mobile) : null, speciality: null, qualification: null, roleTitle: null, organisation: null,
   registrationNumber: null, registrationCouncil: null, rejectReason: null, ...p,
 });
 
@@ -63,6 +69,8 @@ interface State {
   topics: Record<string, TopicRequest[]>;
   sessions: Record<string, string>; // session id -> contributor id
   history: Record<string, MockHistoryEntry[]>; // by article slug
+  /** Co-authors by article slug. */
+  coAuthors?: Record<string, { id: string; status: "INVITED" | "ACCEPTED" | "DECLINED"; invitedAt: string }[]>;
 }
 
 interface MockHistoryEntry extends Omit<ArticleHistoryEntry, "byMe"> {
@@ -142,6 +150,18 @@ const findArticle = (id: string, slug: string) => {
   return a;
 };
 
+/** A draft the person co-writes: they accepted the author's invitation and it has never been live. Null when there is none. */
+const coDraft = (id: string, slug: string): MyArticle | null => {
+  if (!(state.coAuthors?.[slug] ?? []).some((c) => c.id === id && c.status === "ACCEPTED")) return null;
+  for (const p of state.people) {
+    const a = (state.articles[p.id] ?? []).find((x) => x.slug === slug && x.myRole === "AUTHOR");
+    if (a) return a.status === "DRAFT" && !a.publishedAt ? a : null;
+  }
+  return null;
+};
+/** The author's article as the co-author sees it. */
+const asCoAuthor = (a: MyArticle): MyArticle => ({ ...a, myRole: "COAUTHOR", canChangeSlug: false });
+
 // ── sign in ────────────────────────────────────────────────────────────────
 
 export function getInvite(token: string): InviteInfo {
@@ -178,7 +198,7 @@ export function verifyOtp(
   mobile: string, code: string, opts: { inviteToken?: string | null; role?: EnrolRole | null },
 ): { sessionId: string; needsRegistration: boolean } {
   if (!/^\d{6}$/.test(code) || code === "000000") throw new MockError(401, "That code is wrong or has expired. Request a new one.");
-  let found = state.people.find((p) => p.mobile === mobile);
+  let found = state.people.find((p) => p.mobile === mobile || p.loginEmail === mobile);
   if (!found) {
     const inv = opts.inviteToken ? state.invites[opts.inviteToken] : null;
     const role = inv?.role ?? opts.role;
@@ -239,6 +259,81 @@ export function register(id: string, input: RegisterInput): ContributorMe {
 export const getMe = (id: string) => publicMe(me(id));
 
 /** Example backend only: the same checks, in short, as the real one makes on the public profile. */
+// ---------------------------------------------------------------------------------------------- co-authors
+
+const coAuthorsOf = (slug: string) => ((state.coAuthors ??= {})[slug] ??= []);
+const ownerOf = (slug: string) => state.people.find((p) => (state.articles[p.id] ?? []).some((a) => a.slug === slug && a.myRole === "AUTHOR")) ?? null;
+const personLine = (p: Person) => (isDoctorRole(p.role) ? [p.qualification, p.speciality] : [p.roleTitle, p.organisation]).filter(Boolean).join(", ");
+const coView = (slug: string): CoAuthorPerson[] =>
+  coAuthorsOf(slug).flatMap((c) => { const p = state.people.find((x) => x.id === c.id); return p ? [{ contributorId: p.id, name: p.fullName, line: personLine(p), status: c.status }] : []; });
+
+export function findPeople(id: string, q: string): CoAuthorPerson[] {
+  const words = q.trim().toLowerCase();
+  if (words.length < 3) return [];
+  return state.people.filter((p) => p.id !== id && p.status === "VERIFIED" && p.fullName.toLowerCase().includes(words)).slice(0, 8)
+    .map((p) => ({ contributorId: p.id, name: p.fullName, line: personLine(p) }));
+}
+
+export function listCoAuthors(id: string, slug: string): CoAuthorPerson[] {
+  if (ownerOf(slug)?.id !== id && !coAuthorsOf(slug).some((c) => c.id === id)) throw new MockError(404, "Article not found.");
+  return coView(slug);
+}
+
+export function inviteCoAuthor(id: string, slug: string, personId: string): CoAuthorPerson[] {
+  const owner = ownerOf(slug);
+  if (!owner) throw new MockError(404, "Article not found.");
+  if (owner.id !== id) throw new MockError(403, "Only the article's author can invite co-authors.");
+  const person = state.people.find((p) => p.id === personId);
+  if (!person || person.status !== "VERIFIED") throw new MockError(400, "Only a contributor whose profile is approved can be a co-author.");
+  if (person.id === id) throw new MockError(400, "You are already the author.");
+  const article = mine(id).find((a) => a.slug === slug)!;
+  if (article.type === "MEDICAL" && !isDoctorRole(person.role)) throw new MockError(400, "Only doctors can be co-authors of a medical article.");
+  const list = coAuthorsOf(slug);
+  const existing = list.find((c) => c.id === personId);
+  if (existing?.status === "DECLINED") throw new MockError(409, `${person.fullName} declined to be a co-author of this article.`);
+  if (!existing) {
+    if (list.length >= 5) throw new MockError(400, "An article can have up to 5 co-authors.");
+    list.push({ id: personId, status: "INVITED", invitedAt: new Date().toISOString() });
+  }
+  return coView(slug);
+}
+
+export function removeCoAuthor(id: string, slug: string, personId: string): CoAuthorPerson[] {
+  const owner = ownerOf(slug);
+  if (!owner) throw new MockError(404, "Article not found.");
+  if (owner.id !== id && personId !== id) throw new MockError(403, "Only the article's author can remove a co-author.");
+  (state.coAuthors ??= {})[slug] = coAuthorsOf(slug).filter((c) => c.id !== personId);
+  return coView(slug);
+}
+
+export function listCoAuthorInvites(id: string): CoAuthorInvite[] {
+  return Object.entries(state.coAuthors ?? {}).flatMap(([slug, list]) => {
+    const row = list.find((c) => c.id === id && c.status === "INVITED");
+    const owner = ownerOf(slug);
+    const article = owner ? mine(owner.id).find((a) => a.slug === slug) : null;
+    return row && article ? [{ slug, title: article.title, type: article.type, authorName: owner!.fullName, invitedAt: row.invitedAt }] : [];
+  });
+}
+
+export function answerCoAuthorInvite(id: string, slug: string, accept: boolean): CoAuthorInvite[] {
+  const row = coAuthorsOf(slug).find((c) => c.id === id && c.status === "INVITED");
+  if (!row) throw new MockError(404, "This invitation is no longer open.");
+  row.status = accept ? "ACCEPTED" : "DECLINED";
+  return listCoAuthorInvites(id);
+}
+
+/** A signed-in person adds an email to sign in with. */
+export function addSignInEmail(id: string, email: string, code: string): ContributorMe {
+  const p = me(id);
+  if (!EMAIL.test(email)) throw new MockError(400, "Enter a valid email address.");
+  if (!/^\d{6}$/.test(code) || code === "000000") throw new MockError(400, "That code is wrong or has expired. Request a new one.");
+  if (state.people.some((x) => x.id !== id && (x.mobile === email || x.loginEmail === email)))
+    throw new MockError(409, "That email already signs in to another Health Wiki account. Use a different email.");
+  p.loginEmail = email;
+  p.loginEmailMasked = mask(email);
+  return p;
+}
+
 export function updateProfile(id: string, input: ProfileInput): ContributorMe {
   const p = me(id);
   const https = (v: string, host?: (h: string) => boolean): string | null => {
@@ -273,11 +368,18 @@ export function listArticles(id: string): ArticleListResponse {
   return {
     pending: all.filter((a) => a.status === "IN_REVIEW" && a.myRole === "REVIEWER").sort((a, b) => (b.waitingDays ?? 0) - (a.waitingDays ?? 0)),
     published: all.filter((a) => a.status === "PUBLISHED").sort(byNewest),
-    drafts: all.filter((a) => a.myRole === "AUTHOR" && a.status !== "PUBLISHED").sort(byNewest),
+    drafts: [
+      ...all.filter((a) => a.myRole === "AUTHOR" && a.status !== "PUBLISHED"),
+      // Drafts the person co-writes.
+      ...Object.keys(state.coAuthors ?? {}).flatMap((slug) => { const d = coDraft(id, slug); return d ? [asCoAuthor(d)] : []; }),
+    ].sort(byNewest),
   };
 }
 
-export const getArticle = (id: string, slug: string) => findArticle(id, slug);
+export const getArticle = (id: string, slug: string) => {
+  const shared = mine(id).some((x) => x.slug === slug) ? null : coDraft(id, slug);
+  return shared ? asCoAuthor(shared) : findArticle(id, slug);
+};
 
 /** Example backend only: the published articles as the public Health Wiki lists them, so what a doctor publishes here shows on /health. */
 export function publishedForPublic(): HealthArticleDto[] {
@@ -295,6 +397,10 @@ export function publishedForPublic(): HealthArticleDto[] {
           photoUrl: p.photoUrl, bio: p.bio, isVerified: p.status === "VERIFIED",
           ...(p.status === "VERIFIED" ? { linkedInUrl: p.linkedInUrl, orcidId: p.orcidId, scholarUrl: p.scholarUrl, websiteUrl: p.websiteUrl } : {}),
         },
+        coAuthors: coAuthorsOf(a.slug).filter((c) => c.status === "ACCEPTED").flatMap((c) => {
+          const co = state.people.find((x) => x.id === c.id);
+          return co ? [{ id: co.id, fullName: co.fullName, type: co.role, speciality: co.speciality, qualification: co.qualification, roleTitle: co.roleTitle, organisation: co.organisation, photoUrl: co.photoUrl, isVerified: co.status === "VERIFIED" }] : [];
+        }),
         reviewer: null, publishedAt: a.publishedAt ?? a.updatedAt, updatedAt: a.updatedAt,
       });
     }
@@ -352,10 +458,15 @@ export function createDraft(id: string, input: ArticleDraftInput): MyArticle {
 }
 
 export function updateDraft(id: string, slug: string, input: ArticleDraftInput): MyArticle {
-  const a = findArticle(id, slug);
+  const shared = mine(id).some((x) => x.slug === slug) ? null : coDraft(id, slug);
+  const a = shared ?? findArticle(id, slug);
   if (a.myRole !== "AUTHOR" || a.status !== "DRAFT") throw new MockError(409, "Only a draft can be edited.");
-  if (me(id).role === "WRITER" && input.type === "MEDICAL") throw new MockError(403, "Writers can only write Sector updates.");
-  const { newSlug, ...text } = input;
+  if (shared && (input.type !== a.type || (input.newSlug && input.newSlug !== a.slug))) throw new MockError(403, "Only the article's author can change its type or web address.");
+  if (!shared && me(id).role === "WRITER" && input.type === "MEDICAL") throw new MockError(403, "Writers can only write Sector updates.");
+  if (input.ifUpdatedAt && input.ifUpdatedAt !== a.updatedAt)
+    throw new MockError(409, "This article was changed somewhere else since you opened it. Reload the page to see the latest version; copy anything you typed first.");
+  const { newSlug, ifUpdatedAt: _seen, ...text } = input;
+  void _seen;
   if (newSlug && newSlug !== a.slug) {
     if (!a.canChangeSlug) throw new MockError(409, "The web address cannot change once an article has been live, because links to it would stop working.");
     if (newSlug.length > 80 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(newSlug)) throw new MockError(400, "Use only small letters, numbers and hyphens in the web address, up to 80 characters.");
@@ -364,7 +475,7 @@ export function updateDraft(id: string, slug: string, input: ArticleDraftInput):
     a.slug = newSlug;
   }
   Object.assign(a, text, { tags: text.tags ?? a.tags ?? [], kind: text.type === "SECTOR_UPDATE" ? (text.kind === undefined ? a.kind ?? null : text.kind || null) : null, updatedAt: new Date().toISOString() });
-  return a;
+  return shared ? asCoAuthor(a) : a;
 }
 
 export function submitArticle(id: string, slug: string): MyArticle {

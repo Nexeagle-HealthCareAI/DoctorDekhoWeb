@@ -186,3 +186,68 @@ describe("images", () => {
     expect(s.getImage(url.split("/").pop()!)?.type).toBe("image/png");
   });
 });
+
+describe("co-authors", () => {
+  const base = { fullName: "Asha Rao", photoUrl: null, bio: "", speciality: "", qualification: "", registrationNumber: "", registrationCouncil: "", registrationYear: "", roleTitle: "Engineer", organisation: "Northfield", fieldOfWork: "", consent: true };
+  const sector = { ...draft, type: "SECTOR_UPDATE" as const };
+  const writer = (mobile: string, name: string) => {
+    const id = s.contributorForSession(s.verifyOtp(mobile, "123456", { role: "WRITER" }).sessionId);
+    s.register(id, { ...base, fullName: name });
+    return id;
+  };
+  const doctor = () => s.contributorForSession(s.verifyOtp("9891122002", "123456", {}).sessionId);
+
+  it("shows a co-author to readers only after they accept the author's invitation", () => {
+    const author = writer("9000033331", "Asha Rao");
+    const imran = doctor();
+    const a = s.createDraft(author, sector);
+    expect(s.findPeople(author, "imr").map((p) => p.name)).toEqual(["Dr. Imran Qureshi"]);
+    expect(s.findPeople(author, "im")).toEqual([]);
+
+    expect(s.inviteCoAuthor(author, a.slug, imran)[0]).toMatchObject({ name: "Dr. Imran Qureshi", status: "INVITED" });
+    expect(s.listCoAuthorInvites(imran)).toEqual([expect.objectContaining({ slug: a.slug, authorName: "Asha Rao" })]);
+    expect(s.answerCoAuthorInvite(imran, a.slug, true)).toEqual([]);
+    expect(s.listCoAuthors(author, a.slug)[0].status).toBe("ACCEPTED");
+    // The co-author may take their own name off; a stranger may not see the list.
+    expect(() => s.listCoAuthors(writer("9000033332", "Someone Else"), a.slug)).toThrowError(expect.objectContaining({ status: 404 }));
+    expect(s.removeCoAuthor(imran, a.slug, imran)).toEqual([]);
+  });
+
+  it("refuses a person who is not approved, the author themself, and anyone but the author inviting", () => {
+    const author = writer("9000033333", "Asha Rao");
+    const other = writer("9000033334", "Not Approved Yet");
+    const a = s.createDraft(author, sector);
+    expect(() => s.inviteCoAuthor(author, a.slug, other)).toThrowError(expect.objectContaining({ status: 400 }));
+    expect(() => s.inviteCoAuthor(author, a.slug, author)).toThrowError(expect.objectContaining({ status: 400 }));
+    expect(() => s.inviteCoAuthor(doctor(), a.slug, author)).toThrowError(expect.objectContaining({ status: 403 }));
+  });
+
+  it("lets an accepted co-author edit the draft, and refuses a save on top of a version they have not seen", () => {
+    const author = writer("9000033336", "Asha Rao");
+    const imran = doctor();
+    const a = s.createDraft(author, sector);
+    s.inviteCoAuthor(author, a.slug, imran);
+    expect(() => s.getArticle(imran, a.slug)).toThrowError(expect.objectContaining({ status: 404 }));
+    s.answerCoAuthorInvite(imran, a.slug, true);
+
+    const opened = s.getArticle(imran, a.slug);
+    expect(opened.myRole).toBe("COAUTHOR");
+    expect(s.listArticles(imran).drafts.map((d) => d.slug)).toContain(a.slug);
+    const saved = s.updateDraft(imran, a.slug, { ...sector, content: "Imran's part.", ifUpdatedAt: opened.updatedAt });
+    expect(saved.myRole).toBe("COAUTHOR");
+    expect(s.getArticle(author, a.slug).content).toBe("Imran's part.");
+    expect(() => s.updateDraft(imran, a.slug, { ...sector, type: "MEDICAL" })).toThrowError(expect.objectContaining({ status: 403 }));
+    // The author still holds the version from before Imran's save.
+    expect(() => s.updateDraft(author, a.slug, { ...sector, content: "Asha, on the old text.", ifUpdatedAt: "2020-01-01T00:00:00.000Z" })).toThrowError(expect.objectContaining({ status: 409 }));
+    expect(s.getArticle(author, a.slug).content).toBe("Imran's part.");
+  });
+
+  it("does not ask again someone who declined", () => {
+    const author = writer("9000033335", "Asha Rao");
+    const imran = doctor();
+    const a = s.createDraft(author, sector);
+    s.inviteCoAuthor(author, a.slug, imran);
+    s.answerCoAuthorInvite(imran, a.slug, false);
+    expect(() => s.inviteCoAuthor(author, a.slug, imran)).toThrowError(expect.objectContaining({ status: 409 }));
+  });
+});

@@ -52,3 +52,14 @@ describe("citation", () => {
     expect(bib).toContain("year = {2026},");
   });
 });
+
+describe("articleShareImage", () => {
+  it("puts the article's title and writer on the share card", async () => {
+    const { articleShareImage } = await import("./seo");
+    const url = new URL(articleShareImage({ title: "AI & records", type: "SECTOR_UPDATE", author: neha }));
+    expect(url.pathname).toBe("/api/og");
+    expect(url.searchParams.get("title")).toBe("AI & records");
+    expect(url.searchParams.get("subtitle")).toBe("By Neha Verma · Doctor Dekho Insights");
+    expect(new URL(articleShareImage({ title: "x".repeat(200), type: "MEDICAL", author: null })).searchParams.get("title")!.length).toBeLessThanOrEqual(90);
+  });
+});

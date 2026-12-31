@@ -57,6 +57,8 @@ export interface HealthArticle {
   coverImageUrl: string | null;
   coverImageAlt: string | null;
   relatedConditionSlug: string | null;
+  /** The other writers, who accepted the author's invitation. Usually none. */
+  coAuthors?: ArticlePerson[];
   /** The kind of sector update (see kinds.ts): ANALYSIS, RESEARCH, CASE_STUDY, ENGINEERING or OPINION. Null when not chosen, and for a medical article. */
   kind?: string | null;
   /** Topic slugs from the fixed list in topics.ts, at most three. */
