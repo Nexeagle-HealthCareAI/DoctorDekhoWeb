@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Check, CheckCircle2, Circle, ImagePlus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { contributorApi } from "@/lib/contributor/client";
+import { ApiError, contributorApi } from "@/lib/contributor/client";
 import { CONDITION_OPTIONS } from "@/lib/contributor/conditions";
 import { messageOf } from "@/lib/contributor/hooks";
 import { IMAGE_ACCEPT, ImageProblem, checkImageFile, prepareImage } from "@/lib/contributor/prepareImage";
@@ -63,6 +63,7 @@ export default function ArticleForm({ me, existing }: Props) {
   const [coverOver, setCoverOver] = useState(false);
   const selfPublish = canSelfPublish(me, existing);
   // A verified doctor can keep editing their live article: the changes go live when they publish them.
+  const coAuthor = existing?.myRole === "COAUTHOR";
   const locked = !!existing && existing.status !== "DRAFT" && !(selfPublish && existing.status === "PUBLISHED");
 
   const [type, setType] = useState<ArticleType>(existing?.type ?? (writer ? "SECTOR_UPDATE" : "MEDICAL"));
@@ -114,6 +115,11 @@ export default function ArticleForm({ me, existing }: Props) {
   // and that alone must not save (on a live article it would start a change nobody made).
   const touched = useRef(false);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
+  // The version this page holds. Sent with every save, so a save on top of text someone else has changed is refused.
+  const seenUpdatedAt = useRef<string | null>(existing?.updatedAt ?? null);
+  // Someone else (a co-author, or this writer in another tab) saved a newer version: saving stops until the page is reloaded.
+  const [conflict, setConflict] = useState(false);
+  const conflictRef = useRef(false);
 
   /** Saves the newest text, one save at a time. Resolves to the article's address. Rejects with the server's reason. */
   const saveNow = useCallback((): Promise<string> => {
@@ -121,7 +127,17 @@ export default function ArticleForm({ me, existing }: Props) {
       const { draft: d, snapshot: snap } = latest.current;
       if (slugRef.current && snap === savedSnapshot.current) return slugRef.current;
       setSaveState("saving");
-      const saved = slugRef.current ? await contributorApi.updateArticle(slugRef.current, d) : await contributorApi.createArticle(d);
+      if (conflictRef.current) throw new ApiError(409, "This article was changed somewhere else. Reload the page to see the latest version.");
+      let saved: MyArticle;
+      try {
+        saved = slugRef.current
+          ? await contributorApi.updateArticle(slugRef.current, seenUpdatedAt.current ? { ...d, ifUpdatedAt: seenUpdatedAt.current } : d)
+          : await contributorApi.createArticle(d);
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 409 && /changed somewhere else/i.test(e.message)) { conflictRef.current = true; setConflict(true); }
+        throw e;
+      }
+      seenUpdatedAt.current = saved.updatedAt ?? null;
       setCanChangeSlug(saved.canChangeSlug ?? false);
       if (!slugRef.current) {
         slugRef.current = saved.slug;
@@ -145,13 +161,13 @@ export default function ArticleForm({ me, existing }: Props) {
     if (snapshot === savedSnapshot.current) return;
     if (!touched.current) { savedSnapshot.current = snapshot; return; }
     setSaveState((s) => (s === "saving" ? s : "unsaved"));
-    if (locked || busy || !draft.title) return;
+    if (locked || busy || conflict || !draft.title) return;
     if (!slugRef.current && !titleDone && !draft.content.trim()) return;
     const timer = setTimeout(() => {
       saveNow().catch(() => setSaveState("failed"));
     }, AUTOSAVE_AFTER_MS);
     return () => clearTimeout(timer);
-  }, [snapshot, titleDone, locked, busy, draft.title, draft.content, saveNow]);
+  }, [snapshot, titleDone, locked, busy, conflict, draft.title, draft.content, saveNow]);
 
   const unsaved = saveState === "unsaved" || saveState === "saving" || saveState === "failed";
   useEffect(() => {
@@ -266,6 +282,7 @@ export default function ArticleForm({ me, existing }: Props) {
     try {
       await saveNow();
       const saved = await queue.current.catch(() => undefined).then(() => contributorApi.updateArticle(slugRef.current!, { ...latest.current.draft, newSlug: wanted }));
+      seenUpdatedAt.current = saved.updatedAt ?? null;
       slugRef.current = saved.slug;
       setSlug(saved.slug);
       setCanChangeSlug(saved.canChangeSlug ?? false);
@@ -316,6 +333,14 @@ export default function ArticleForm({ me, existing }: Props) {
       onPasteCapture={() => { touched.current = true; }} onDropCapture={() => { touched.current = true; }} onClickCapture={() => { touched.current = true; }}
     >
       {existing?.returnedComment && <Banner tone="warn"><b>Changes requested:</b> {existing.returnedComment}</Banner>}
+      {conflict && (
+        <Banner tone="warn">
+          <b>This article was changed somewhere else</b>, by a co-author or in another tab. To keep their work safe, your changes are no longer being saved.
+          Copy anything you have just typed, then{" "}
+          <button type="button" className="font-bold underline underline-offset-2" onClick={() => window.location.reload()}>reload the page</button> to see the latest version.
+        </Banner>
+      )}
+      {coAuthor && <Banner tone="info">You are a co-author of this draft{existing?.authorName ? ` by ${existing.authorName}` : ""}. You can edit it; only the author can send it for review.</Banner>}
       {locked && <Banner tone="info">This article is {existing?.status === "IN_REVIEW" ? "in review" : "published"}, so it can no longer be edited here.</Banner>}
 
       {/* Stays in view while writing: whether the draft is saved, the Write / Preview switch, and the buttons. */}
@@ -325,8 +350,8 @@ export default function ArticleForm({ me, existing }: Props) {
           <button type="button" aria-pressed={view === "write"} className={segment(view === "write")} onClick={() => setView("write")}>Write</button>
           <button type="button" aria-pressed={view === "preview"} className={segment(view === "preview")} onClick={() => setView("preview")}>Preview</button>
         </div>
-        <button type="submit" disabled={busy || locked} className={secondaryBtn}>{busy && !asking ? "Saving…" : "Save draft"}</button>
-        <button type="button" disabled={busy || locked || !canSubmit} onClick={askToSubmit} className={primaryBtn}>{selfPublish ? (existing?.status === "PUBLISHED" ? "Publish changes" : "Publish") : "Submit for review"}</button>
+        <button type="submit" disabled={busy || locked || conflict} className={secondaryBtn}>{busy && !asking ? "Saving…" : "Save draft"}</button>
+        {!coAuthor && <button type="button" disabled={busy || locked || conflict || !canSubmit} onClick={askToSubmit} className={primaryBtn}>{selfPublish ? (existing?.status === "PUBLISHED" ? "Publish changes" : "Publish") : "Submit for review"}</button>}
       </div>
       {errors.form && <p role="alert" className="text-sm font-medium text-red-600">{errors.form}</p>}
 
@@ -348,7 +373,7 @@ export default function ArticleForm({ me, existing }: Props) {
         <div className={`${card} p-5 sm:p-8 lg:p-10 space-y-5 min-w-0`}>
           <div className="flex flex-wrap items-center gap-3">
             <label htmlFor="af-type" className="text-sm font-bold text-slate-800">Article type</label>
-            <select id="af-type" className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-brand-teal disabled:opacity-60" value={type} disabled={locked || writer} onChange={(e) => setType(e.target.value as ArticleType)}>
+            <select id="af-type" className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-brand-teal disabled:opacity-60" value={type} disabled={locked || writer || coAuthor} onChange={(e) => setType(e.target.value as ArticleType)}>
               {!writer && <option value="MEDICAL">{ARTICLE_TYPE_LABEL.MEDICAL}</option>}
               <option value="SECTOR_UPDATE">{ARTICLE_TYPE_LABEL.SECTOR_UPDATE}</option>
             </select>
@@ -457,7 +482,7 @@ export default function ArticleForm({ me, existing }: Props) {
               {slugDraft === null ? (
                 <>
                   <p className="text-xs text-slate-600 break-all">doctordekho.nexeagle.com{articlePath({ slug: "", type })}<b className="text-slate-900">{slug}</b></p>
-                  {canChangeSlug && !locked
+                  {canChangeSlug && !locked && !coAuthor
                     ? <button type="button" className="text-xs font-bold text-brand-teal-ink hover:underline" onClick={() => { setSlugDraft(slug); setSlugError(""); }}>Change the address</button>
                     : <p className="text-xs text-slate-500">{existing?.publishedAt ? "It cannot change now that the article has been live, so links to it keep working." : "It can be changed while the article is a draft."}</p>}
                 </>
@@ -476,7 +501,7 @@ export default function ArticleForm({ me, existing }: Props) {
             </section>
           )}
 
-          {slug && (!existing || existing.myRole === "AUTHOR") && <CoAuthorsPanel slug={slug} disabled={locked} panelClass={panel} titleClass={panelTitle} />}
+          {slug && <CoAuthorsPanel slug={slug} disabled={locked || coAuthor} panelClass={panel} titleClass={panelTitle} />}
 
           {medical && (
             <section className={panel}>

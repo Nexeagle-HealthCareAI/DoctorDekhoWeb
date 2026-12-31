@@ -71,7 +71,8 @@ export const BIO_MAX = 1000;
 
 export type ArticleStatus = "DRAFT" | "IN_REVIEW" | "PUBLISHED";
 
-export type MyArticleRole = "AUTHOR" | "REVIEWER";
+/** COAUTHOR: accepted the author's invitation; may edit the draft, cannot send it for review or publish it. */
+export type MyArticleRole = "AUTHOR" | "REVIEWER" | "COAUTHOR";
 
 /** One article as the contributor sees it, either one they wrote or one they must review. */
 export interface MyArticle {
@@ -149,6 +150,8 @@ export interface ArticleDraftInput {
   tags?: string[];
   /** A new web address for an article that has never been live. */
   newSlug?: string;
+  /** The updatedAt this writer last saw. If someone else has saved since, the save is refused (409) instead of overwriting them. */
+  ifUpdatedAt?: string;
 }
 
 export type TopicStatus = "SUBMITTED" | "NEEDS_DETAIL" | "ACCEPTED" | "DECLINED" | "ARTICLE_STARTED";

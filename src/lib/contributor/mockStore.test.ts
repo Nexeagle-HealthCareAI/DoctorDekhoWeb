@@ -222,6 +222,26 @@ describe("co-authors", () => {
     expect(() => s.inviteCoAuthor(doctor(), a.slug, author)).toThrowError(expect.objectContaining({ status: 403 }));
   });
 
+  it("lets an accepted co-author edit the draft, and refuses a save on top of a version they have not seen", () => {
+    const author = writer("9000033336", "Asha Rao");
+    const imran = doctor();
+    const a = s.createDraft(author, sector);
+    s.inviteCoAuthor(author, a.slug, imran);
+    expect(() => s.getArticle(imran, a.slug)).toThrowError(expect.objectContaining({ status: 404 }));
+    s.answerCoAuthorInvite(imran, a.slug, true);
+
+    const opened = s.getArticle(imran, a.slug);
+    expect(opened.myRole).toBe("COAUTHOR");
+    expect(s.listArticles(imran).drafts.map((d) => d.slug)).toContain(a.slug);
+    const saved = s.updateDraft(imran, a.slug, { ...sector, content: "Imran's part.", ifUpdatedAt: opened.updatedAt });
+    expect(saved.myRole).toBe("COAUTHOR");
+    expect(s.getArticle(author, a.slug).content).toBe("Imran's part.");
+    expect(() => s.updateDraft(imran, a.slug, { ...sector, type: "MEDICAL" })).toThrowError(expect.objectContaining({ status: 403 }));
+    // The author still holds the version from before Imran's save.
+    expect(() => s.updateDraft(author, a.slug, { ...sector, content: "Asha, on the old text.", ifUpdatedAt: "2020-01-01T00:00:00.000Z" })).toThrowError(expect.objectContaining({ status: 409 }));
+    expect(s.getArticle(author, a.slug).content).toBe("Imran's part.");
+  });
+
   it("does not ask again someone who declined", () => {
     const author = writer("9000033335", "Asha Rao");
     const imran = doctor();

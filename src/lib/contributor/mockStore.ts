@@ -150,6 +150,18 @@ const findArticle = (id: string, slug: string) => {
   return a;
 };
 
+/** A draft the person co-writes: they accepted the author's invitation and it has never been live. Null when there is none. */
+const coDraft = (id: string, slug: string): MyArticle | null => {
+  if (!(state.coAuthors?.[slug] ?? []).some((c) => c.id === id && c.status === "ACCEPTED")) return null;
+  for (const p of state.people) {
+    const a = (state.articles[p.id] ?? []).find((x) => x.slug === slug && x.myRole === "AUTHOR");
+    if (a) return a.status === "DRAFT" && !a.publishedAt ? a : null;
+  }
+  return null;
+};
+/** The author's article as the co-author sees it. */
+const asCoAuthor = (a: MyArticle): MyArticle => ({ ...a, myRole: "COAUTHOR", canChangeSlug: false });
+
 // ── sign in ────────────────────────────────────────────────────────────────
 
 export function getInvite(token: string): InviteInfo {
@@ -356,11 +368,18 @@ export function listArticles(id: string): ArticleListResponse {
   return {
     pending: all.filter((a) => a.status === "IN_REVIEW" && a.myRole === "REVIEWER").sort((a, b) => (b.waitingDays ?? 0) - (a.waitingDays ?? 0)),
     published: all.filter((a) => a.status === "PUBLISHED").sort(byNewest),
-    drafts: all.filter((a) => a.myRole === "AUTHOR" && a.status !== "PUBLISHED").sort(byNewest),
+    drafts: [
+      ...all.filter((a) => a.myRole === "AUTHOR" && a.status !== "PUBLISHED"),
+      // Drafts the person co-writes.
+      ...Object.keys(state.coAuthors ?? {}).flatMap((slug) => { const d = coDraft(id, slug); return d ? [asCoAuthor(d)] : []; }),
+    ].sort(byNewest),
   };
 }
 
-export const getArticle = (id: string, slug: string) => findArticle(id, slug);
+export const getArticle = (id: string, slug: string) => {
+  const shared = mine(id).some((x) => x.slug === slug) ? null : coDraft(id, slug);
+  return shared ? asCoAuthor(shared) : findArticle(id, slug);
+};
 
 /** Example backend only: the published articles as the public Health Wiki lists them, so what a doctor publishes here shows on /health. */
 export function publishedForPublic(): HealthArticleDto[] {
@@ -439,10 +458,15 @@ export function createDraft(id: string, input: ArticleDraftInput): MyArticle {
 }
 
 export function updateDraft(id: string, slug: string, input: ArticleDraftInput): MyArticle {
-  const a = findArticle(id, slug);
+  const shared = mine(id).some((x) => x.slug === slug) ? null : coDraft(id, slug);
+  const a = shared ?? findArticle(id, slug);
   if (a.myRole !== "AUTHOR" || a.status !== "DRAFT") throw new MockError(409, "Only a draft can be edited.");
-  if (me(id).role === "WRITER" && input.type === "MEDICAL") throw new MockError(403, "Writers can only write Sector updates.");
-  const { newSlug, ...text } = input;
+  if (shared && (input.type !== a.type || (input.newSlug && input.newSlug !== a.slug))) throw new MockError(403, "Only the article's author can change its type or web address.");
+  if (!shared && me(id).role === "WRITER" && input.type === "MEDICAL") throw new MockError(403, "Writers can only write Sector updates.");
+  if (input.ifUpdatedAt && input.ifUpdatedAt !== a.updatedAt)
+    throw new MockError(409, "This article was changed somewhere else since you opened it. Reload the page to see the latest version; copy anything you typed first.");
+  const { newSlug, ifUpdatedAt: _seen, ...text } = input;
+  void _seen;
   if (newSlug && newSlug !== a.slug) {
     if (!a.canChangeSlug) throw new MockError(409, "The web address cannot change once an article has been live, because links to it would stop working.");
     if (newSlug.length > 80 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(newSlug)) throw new MockError(400, "Use only small letters, numbers and hyphens in the web address, up to 80 characters.");
@@ -451,7 +475,7 @@ export function updateDraft(id: string, slug: string, input: ArticleDraftInput):
     a.slug = newSlug;
   }
   Object.assign(a, text, { tags: text.tags ?? a.tags ?? [], kind: text.type === "SECTOR_UPDATE" ? (text.kind === undefined ? a.kind ?? null : text.kind || null) : null, updatedAt: new Date().toISOString() });
-  return a;
+  return shared ? asCoAuthor(a) : a;
 }
 
 export function submitArticle(id: string, slug: string): MyArticle {

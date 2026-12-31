@@ -35,6 +35,7 @@ function Row({ a, tab, canEditLive }: { a: MyArticle; tab: ArticleListTab; canEd
             {tab === "pending" && a.waitingDays !== null && <WaitingChip days={a.waitingDays} />}
             {tab === "pending" && <span>From {a.authorName}</span>}
             {tab === "drafts" && <ArticleStatusChip status={a.status} />}
+            {a.myRole === "COAUTHOR" && <Chip tone="sky">Co-author{a.authorName ? ` · by ${a.authorName}` : ""}</Chip>}
             {tab === "drafts" && a.returnedComment && <Chip tone="amber">Changes requested</Chip>}
             {tab === "published" && a.awaitingVerification && <Chip tone="amber">Live after your registration is verified</Chip>}
             {tab === "published" && a.publishedAt && !a.awaitingVerification && <span>Published {formatDate(a.publishedAt)}</span>}
