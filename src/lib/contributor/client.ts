@@ -2,6 +2,7 @@
 // HttpOnly cookie, so nothing here handles a token.
 
 import type {
+  ArticleComment,
   CoAuthorInvite,
   CoAuthorPerson,
   ArticleDraftInput,
@@ -74,6 +75,10 @@ export const contributorApi = {
   coAuthors: (slug: string) => call<CoAuthorPerson[]>(`articles/${encodeURIComponent(slug)}/coauthors`),
   inviteCoAuthor: (slug: string, contributorId: string) => call<CoAuthorPerson[]>(`articles/${encodeURIComponent(slug)}/coauthors`, send("POST", { contributorId })),
   removeCoAuthor: (slug: string, contributorId: string) => call<CoAuthorPerson[]>(`articles/${encodeURIComponent(slug)}/coauthors/${encodeURIComponent(contributorId)}`, send("DELETE")),
+  /** Working comments on an article: open ones first. */
+  comments: (slug: string) => call<ArticleComment[]>(`articles/${encodeURIComponent(slug)}/comments`),
+  addComment: (slug: string, body: string, quote: string | null) => call<ArticleComment[]>(`articles/${encodeURIComponent(slug)}/comments`, send("POST", { body, quote })),
+  resolveComment: (slug: string, commentId: string) => call<ArticleComment[]>(`articles/${encodeURIComponent(slug)}/comments/${encodeURIComponent(commentId)}/resolve`, send("POST", {})),
   coAuthorInvites: () => call<CoAuthorInvite[]>("coauthor-invites"),
   answerCoAuthorInvite: (slug: string, accept: boolean) => call<CoAuthorInvite[]>(`coauthor-invites/${encodeURIComponent(slug)}`, send("POST", { accept })),
   /** Adds an email a signed-in contributor can sign in with. The code is one sent to that email by sendEmailOtp. */

@@ -83,6 +83,11 @@ async function handle(req: NextRequest, segments: string[]): Promise<NextRespons
     if (method === "GET" && !b) return json(store.listArticles(who()));
     if (method === "GET" && b && !c) return json(store.getArticle(who(), b));
     if (method === "GET" && b && c === "history") return json(store.getHistory(who(), b));
+    if (b && c === "comments") {
+      if (method === "GET") return json(store.listComments(who(), b));
+      if (method === "POST" && !d) { const { body: text, quote } = await body<{ body?: string; quote?: string | null }>(); return json(store.addComment(who(), b, text ?? "", quote ?? null)); }
+      if (method === "POST" && d && segments[4] === "resolve") return json(store.resolveComment(who(), b, d));
+    }
     if (b && c === "coauthors") {
       if (method === "GET") return json(store.listCoAuthors(who(), b));
       if (method === "POST") return json(store.inviteCoAuthor(who(), b, (await body<{ contributorId?: string }>()).contributorId ?? ""));

@@ -244,3 +244,16 @@ export interface CoAuthorInvite {
   authorName?: string | null;
   invitedAt: string;
 }
+
+/** A working comment on an article, from its author, a co-author or its reviewer. Never shown to readers. */
+export interface ArticleComment {
+  commentId: string;
+  /** The words of the article it is about. Not set for a comment on the whole article. */
+  quote?: string | null;
+  body: string;
+  byName: string;
+  byRole: MyArticleRole;
+  mine: boolean;
+  createdAt: string;
+  resolved: boolean;
+}

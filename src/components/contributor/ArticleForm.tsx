@@ -12,6 +12,7 @@ import { messageOf } from "@/lib/contributor/hooks";
 import { IMAGE_ACCEPT, ImageProblem, checkImageFile, prepareImage } from "@/lib/contributor/prepareImage";
 import { addReference } from "@/lib/contributor/cite";
 import CoAuthorsPanel from "./CoAuthorsPanel";
+import ArticleComments from "./ArticleComments";
 import { toPreviewArticle } from "@/lib/contributor/preview";
 import { countWords, readingLabel } from "@/lib/health-wiki/reading";
 import { MAX_TOPICS, knownTopics, topicsFor } from "@/lib/health-wiki/topics";
@@ -500,6 +501,8 @@ export default function ArticleForm({ me, existing }: Props) {
               )}
             </section>
           )}
+
+          {slug && <ArticleComments slug={slug} className={panel} titleClass={panelTitle} />}
 
           {slug && <CoAuthorsPanel slug={slug} disabled={locked || coAuthor} panelClass={panel} titleClass={panelTitle} />}
 
