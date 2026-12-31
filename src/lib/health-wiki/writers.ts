@@ -41,6 +41,8 @@ export function collectWriters(articles: HealthArticle[]): Writer[] {
   };
   for (const a of articles) {
     if (hasWriterPage(a.author)) entry(a.author).written.push(a);
+    // A co-author wrote it too.
+    for (const co of a.coAuthors ?? []) if (hasWriterPage(co) && (!a.author || writerKey(a.author.id) !== writerKey(co.id))) entry(co).written.push(a);
     if (hasWriterPage(a.reviewer) && (!a.author || writerKey(a.author.id) !== writerKey(a.reviewer.id))) entry(a.reviewer).reviewed.push(a);
   }
   return Array.from(byKey.values());
@@ -58,8 +60,9 @@ export function findWriter(articles: HealthArticle[], param: string): { writer: 
 /** Published articles written or reviewed by the doctor with this directory id, newest first. */
 export function articlesByDoctor(articles: HealthArticle[], doctorId: string): { articles: HealthArticle[]; path: string | null } {
   const mine = (p: ArticlePerson | null) => !!p?.doctorId && p.doctorId.toLowerCase() === doctorId.toLowerCase();
-  const list = articles.filter((a) => mine(a.author) || mine(a.reviewer));
-  const person = list.map((a) => (mine(a.author) ? a.author : a.reviewer)).find(Boolean) ?? null;
+  const co = (a: HealthArticle) => (a.coAuthors ?? []).find(mine) ?? null;
+  const list = articles.filter((a) => mine(a.author) || mine(a.reviewer) || co(a));
+  const person = list.map((a) => (mine(a.author) ? a.author : mine(a.reviewer) ? a.reviewer : co(a))).find(Boolean) ?? null;
   return { articles: list, path: writerPath(person) };
 }
 

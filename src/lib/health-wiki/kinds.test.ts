@@ -27,3 +27,22 @@ describe("article kinds and professions", () => {
     expect(mapArticle({ ...base, type: "SECTOR_UPDATE", author: { id: "1", fullName: "Neha Verma", type: "WRITER", profession: "RESEARCHER" } })?.author?.profession).toBe("RESEARCHER");
   });
 });
+
+describe("co-authors on an article", () => {
+  it("are read from the API and counted as writers on their own page", async () => {
+    const { collectWriters } = await import("./writers");
+    const { buildArticleJsonLd } = await import("./seo");
+    const a = mapArticle({
+      id: "off-paper", type: "SECTOR_UPDATE", title: "Off paper", content: "Text.", publishedAt: "2026-10-01T00:00:00Z",
+      author: { id: "11111111-aaaa", fullName: "Asha Rao", type: "WRITER", isVerified: true },
+      coAuthors: [{ id: "22222222-bbbb", fullName: "Rohan Mehta", type: "WRITER", isVerified: true }, { id: "", fullName: "" }],
+    })!;
+    expect(a.coAuthors?.map((p) => p.name)).toEqual(["Rohan Mehta"]);
+    const rohan = collectWriters([a]).find((w) => w.person.name === "Rohan Mehta");
+    expect(rohan?.written.map((x) => x.slug)).toEqual(["off-paper"]);
+    expect((buildArticleJsonLd(a) as { author: { name: string }[] }).author.map((p) => p.name)).toEqual(["Asha Rao", "Rohan Mehta"]);
+    // One writer is still given as a single person, as before.
+    expect((buildArticleJsonLd({ ...a, coAuthors: [] }) as { author: { name: string } }).author.name).toBe("Asha Rao");
+  });
+});
+

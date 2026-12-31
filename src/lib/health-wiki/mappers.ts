@@ -119,6 +119,7 @@ export function mapArticle(dto: HealthArticleDto): HealthArticle | null {
       .map((r) => r.trim())
       .filter(Boolean),
     author: mapPerson(dto.author),
+    coAuthors: (Array.isArray(dto.coAuthors) ? dto.coAuthors : []).map((p) => mapPerson(p)).filter((p): p is ArticlePerson => p !== null).slice(0, 5),
     reviewer,
     publishedAt: text(dto.publishedAt) ?? updatedAt,
     updatedAt,

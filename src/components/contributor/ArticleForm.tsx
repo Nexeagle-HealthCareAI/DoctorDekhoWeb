@@ -11,6 +11,7 @@ import { CONDITION_OPTIONS } from "@/lib/contributor/conditions";
 import { messageOf } from "@/lib/contributor/hooks";
 import { IMAGE_ACCEPT, ImageProblem, checkImageFile, prepareImage } from "@/lib/contributor/prepareImage";
 import { addReference } from "@/lib/contributor/cite";
+import CoAuthorsPanel from "./CoAuthorsPanel";
 import { toPreviewArticle } from "@/lib/contributor/preview";
 import { countWords, readingLabel } from "@/lib/health-wiki/reading";
 import { MAX_TOPICS, knownTopics, topicsFor } from "@/lib/health-wiki/topics";
@@ -474,6 +475,8 @@ export default function ArticleForm({ me, existing }: Props) {
               )}
             </section>
           )}
+
+          {slug && (!existing || existing.myRole === "AUTHOR") && <CoAuthorsPanel slug={slug} disabled={locked} panelClass={panel} titleClass={panelTitle} />}
 
           {medical && (
             <section className={panel}>

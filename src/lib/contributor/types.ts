@@ -223,3 +223,21 @@ export const ARTICLE_STATUS_LABEL: Record<ArticleStatus, string> = {
   IN_REVIEW: "In review",
   PUBLISHED: "Published",
 };
+
+/** A person as shown when choosing or listing co-authors. `status` is not set in search results. */
+export interface CoAuthorPerson {
+  contributorId: string;
+  name: string;
+  /** "MD, Cardiology" or "Engineer, Northfield". May be empty. */
+  line?: string | null;
+  status?: "INVITED" | "ACCEPTED" | "DECLINED" | null;
+}
+
+/** An invitation to be a co-author, waiting for the signed-in person's answer. */
+export interface CoAuthorInvite {
+  slug: string;
+  title: string;
+  type: ArticleType;
+  authorName?: string | null;
+  invitedAt: string;
+}

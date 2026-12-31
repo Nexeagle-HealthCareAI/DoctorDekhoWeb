@@ -19,7 +19,9 @@ export const dynamic = "force-dynamic";
 
 // A doctor publishing (or a reviewer approving) changes what /health lists: drop the cached list now instead of after five minutes.
 const changesPublishedList = (method: string, a?: string, c?: string) =>
-  (method === "POST" && a === "articles" && (c === "submit" || c === "review")) || (method === "PATCH" && a === "me");
+  (method === "POST" && a === "articles" && (c === "submit" || c === "review")) || (method === "PATCH" && a === "me")
+  // A co-author accepting, or being taken off, changes the names on a live article.
+  || (method === "POST" && a === "coauthor-invites") || (method === "DELETE" && a === "articles" && c === "coauthors");
 
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status });
 const fail = (e: unknown) =>
@@ -30,7 +32,7 @@ const digits = (v: unknown) => (typeof v === "string" ? v.replace(/\D/g, "") : "
 
 async function handle(req: NextRequest, segments: string[]): Promise<NextResponse> {
   const method = req.method;
-  const [a, b, c] = segments;
+  const [a, b, c, d] = segments;
   const sessionId = req.cookies.get(CONTRIBUTOR_SESSION_COOKIE)?.value;
   const who = () => store.contributorForSession(sessionId);
   const body = async <T,>() => (await req.json().catch(() => ({}))) as T;
@@ -81,10 +83,22 @@ async function handle(req: NextRequest, segments: string[]): Promise<NextRespons
     if (method === "GET" && !b) return json(store.listArticles(who()));
     if (method === "GET" && b && !c) return json(store.getArticle(who(), b));
     if (method === "GET" && b && c === "history") return json(store.getHistory(who(), b));
+    if (b && c === "coauthors") {
+      if (method === "GET") return json(store.listCoAuthors(who(), b));
+      if (method === "POST") return json(store.inviteCoAuthor(who(), b, (await body<{ contributorId?: string }>()).contributorId ?? ""));
+      if (method === "DELETE" && d) { const r = store.removeCoAuthor(who(), b, d); revalidateTag("health-articles"); return json(r); }
+    }
     if (method === "POST" && !b) return json(store.createDraft(who(), await body<ArticleDraftInput>()), 201);
     if (method === "PATCH" && b && !c) return json(store.updateDraft(who(), b, await body<ArticleDraftInput>()));
     if (method === "POST" && b && c === "submit") { const r = store.submitArticle(who(), b); revalidateTag("health-articles"); return json(r); }
     if (method === "POST" && b && c === "review") { const r = store.reviewArticle(who(), b, await body<ReviewDecision>()); revalidateTag("health-articles"); return json(r); }
+  }
+
+  // co-authors
+  if (method === "GET" && a === "people") return json(store.findPeople(who(), new URL(req.url).searchParams.get("q") ?? ""));
+  if (a === "coauthor-invites") {
+    if (method === "GET" && !b) return json(store.listCoAuthorInvites(who()));
+    if (method === "POST" && b) { const r = store.answerCoAuthorInvite(who(), b, (await body<{ accept?: boolean }>()).accept === true); revalidateTag("health-articles"); return json(r); }
   }
 
   // topics
@@ -118,7 +132,8 @@ const GENERIC = "Something went wrong. Try again.";
 async function proxy(req: NextRequest, segments: string[]): Promise<NextResponse> {
   const [first] = segments;
   if (!first || !(ALLOWED_SEGMENTS as readonly string[]).includes(first)) return json({ message: "Not found." }, 404);
-  const path = segments.map(encodeURIComponent).join("/");
+  // The name search is the one call whose question travels in the address.
+  const path = segments.map(encodeURIComponent).join("/") + (first === "people" ? `?q=${encodeURIComponent(req.nextUrl.searchParams.get("q") ?? "")}` : "");
   const token = req.cookies.get(CONTRIBUTOR_SESSION_COOKIE)?.value ?? null;
   const isImage = first === "images" && req.method === "POST";
   // The profile page asks as the signed-in patient: their login cookie goes upstream as the bearer token, and without it there is nothing to answer.
@@ -189,3 +204,4 @@ async function route(req: NextRequest, { params }: { params: { path: string[] } 
 export const GET = route;
 export const POST = route;
 export const PATCH = route;
+export const DELETE = route;

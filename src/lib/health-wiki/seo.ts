@@ -23,6 +23,9 @@ export function articleShareImage(a: Pick<HealthArticle, "title" | "author" | "t
   return `${SITE_URL}/api/og?${new URLSearchParams({ title, subtitle }).toString()}`;
 }
 
+/** A doctor writing a medical article is a Physician in the page's structured data; anyone else is a Person. */
+const physician = (a: Pick<HealthArticle, "type">, p: ArticlePerson) => a.type === "MEDICAL" && p.kind !== "WRITER" && p.kind !== "HEALTH_WORKER" && p.kind !== "STAFF";
+
 const absolute = (url: string) => (url.startsWith("/") ? `${SITE_URL}${url}` : url);
 
 const person = (p: ArticlePerson, physician: boolean) => ({
@@ -88,7 +91,10 @@ export function buildArticleJsonLd(a: HealthArticle) {
     mainEntityOfPage: `${SITE_URL}${articlePath(a)}`,
     ...(a.coverImageUrl ? { image: absolute(a.coverImageUrl) } : {}),
     ...(a.references.length ? { citation: a.references.map(citation) } : {}),
-    ...(a.author ? { author: person(a.author, a.type === "MEDICAL" && a.author.kind !== "WRITER" && a.author.kind !== "HEALTH_WORKER" && a.author.kind !== "STAFF") } : {}),
+    ...(a.author
+      // One writer is given as before; with co-authors, all of them in order.
+      ? { author: a.coAuthors?.length ? [a.author, ...a.coAuthors].map((p) => person(p, physician(a, p))) : person(a.author, physician(a, a.author)) }
+      : {}),
   };
 
   if (a.type === "SECTOR_UPDATE") return { ...base, "@type": "NewsArticle" };

@@ -8,9 +8,11 @@ import type { ArticlePerson } from "@/lib/health-wiki/types";
 import PersonAvatar from "./PersonAvatar";
 
 /** The person's name, as a link to their public page when they have one. */
-function PersonName({ person }: { person: ArticlePerson }) {
+function PersonName({ person, inline }: { person: ArticlePerson; inline?: boolean }) {
   const path = writerPath(person);
   const cls = "text-sm font-bold text-slate-900";
+  // Inside a sentence ("With A and B"): the name alone, linked when the person has a page.
+  if (inline) return path ? <Link href={path} className="font-semibold text-slate-900 underline decoration-slate-300 underline-offset-4 hover:text-brand-teal-ink">{person.name}</Link> : <span className="font-semibold text-slate-900">{person.name}</span>;
   return path
     ? <p className={cls}><Link href={path} className="underline decoration-slate-300 underline-offset-4 hover:text-brand-teal-ink hover:decoration-brand-teal">{person.name}</Link></p>
     : <p className={cls}>{person.name}</p>;
@@ -53,6 +55,14 @@ export default function ArticleByline({ article }: { article: HealthArticle }) {
               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Written by</p>
               <PersonName person={author} />
               <p className="text-xs text-slate-500">{roleLine(author) || qualificationLine(author)}</p>
+              {(article.coAuthors?.length ?? 0) > 0 && (
+                <p className="text-sm text-slate-600 mt-1">
+                  With{" "}
+                  {article.coAuthors!.map((p, i, all) => (
+                    <span key={p.id}>{i > 0 ? (i === all.length - 1 ? " and " : ", ") : ""}<PersonName person={p} inline /></span>
+                  ))}
+                </p>
+              )}
             </div>
           </div>
         ) : null}

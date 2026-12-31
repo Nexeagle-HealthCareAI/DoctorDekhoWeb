@@ -38,6 +38,7 @@ export interface HealthArticleDto {
   coverImageUrl?: string | null;
   coverImageAlt?: string | null;
   relatedConditionSlug?: string | null;
+  coAuthors?: ArticlePersonDto[] | null;
   /** The kind of sector update. */
   kind?: string | null;
   /** Topic slugs. */

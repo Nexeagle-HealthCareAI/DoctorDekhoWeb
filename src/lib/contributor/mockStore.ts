@@ -7,6 +7,9 @@ import type { HealthArticleDto } from "../health-wiki/dto";
 import {
   OPEN_TOPIC_LIMIT,
   canSelfPublish,
+  isDoctorRole,
+  type CoAuthorInvite,
+  type CoAuthorPerson,
   type ArticleDraftInput,
   type ArticleHistoryEntry,
   type ArticleListResponse,
@@ -66,6 +69,8 @@ interface State {
   topics: Record<string, TopicRequest[]>;
   sessions: Record<string, string>; // session id -> contributor id
   history: Record<string, MockHistoryEntry[]>; // by article slug
+  /** Co-authors by article slug. */
+  coAuthors?: Record<string, { id: string; status: "INVITED" | "ACCEPTED" | "DECLINED"; invitedAt: string }[]>;
 }
 
 interface MockHistoryEntry extends Omit<ArticleHistoryEntry, "byMe"> {
@@ -242,6 +247,69 @@ export function register(id: string, input: RegisterInput): ContributorMe {
 export const getMe = (id: string) => publicMe(me(id));
 
 /** Example backend only: the same checks, in short, as the real one makes on the public profile. */
+// ---------------------------------------------------------------------------------------------- co-authors
+
+const coAuthorsOf = (slug: string) => ((state.coAuthors ??= {})[slug] ??= []);
+const ownerOf = (slug: string) => state.people.find((p) => (state.articles[p.id] ?? []).some((a) => a.slug === slug && a.myRole === "AUTHOR")) ?? null;
+const personLine = (p: Person) => (isDoctorRole(p.role) ? [p.qualification, p.speciality] : [p.roleTitle, p.organisation]).filter(Boolean).join(", ");
+const coView = (slug: string): CoAuthorPerson[] =>
+  coAuthorsOf(slug).flatMap((c) => { const p = state.people.find((x) => x.id === c.id); return p ? [{ contributorId: p.id, name: p.fullName, line: personLine(p), status: c.status }] : []; });
+
+export function findPeople(id: string, q: string): CoAuthorPerson[] {
+  const words = q.trim().toLowerCase();
+  if (words.length < 3) return [];
+  return state.people.filter((p) => p.id !== id && p.status === "VERIFIED" && p.fullName.toLowerCase().includes(words)).slice(0, 8)
+    .map((p) => ({ contributorId: p.id, name: p.fullName, line: personLine(p) }));
+}
+
+export function listCoAuthors(id: string, slug: string): CoAuthorPerson[] {
+  if (ownerOf(slug)?.id !== id && !coAuthorsOf(slug).some((c) => c.id === id)) throw new MockError(404, "Article not found.");
+  return coView(slug);
+}
+
+export function inviteCoAuthor(id: string, slug: string, personId: string): CoAuthorPerson[] {
+  const owner = ownerOf(slug);
+  if (!owner) throw new MockError(404, "Article not found.");
+  if (owner.id !== id) throw new MockError(403, "Only the article's author can invite co-authors.");
+  const person = state.people.find((p) => p.id === personId);
+  if (!person || person.status !== "VERIFIED") throw new MockError(400, "Only a contributor whose profile is approved can be a co-author.");
+  if (person.id === id) throw new MockError(400, "You are already the author.");
+  const article = mine(id).find((a) => a.slug === slug)!;
+  if (article.type === "MEDICAL" && !isDoctorRole(person.role)) throw new MockError(400, "Only doctors can be co-authors of a medical article.");
+  const list = coAuthorsOf(slug);
+  const existing = list.find((c) => c.id === personId);
+  if (existing?.status === "DECLINED") throw new MockError(409, `${person.fullName} declined to be a co-author of this article.`);
+  if (!existing) {
+    if (list.length >= 5) throw new MockError(400, "An article can have up to 5 co-authors.");
+    list.push({ id: personId, status: "INVITED", invitedAt: new Date().toISOString() });
+  }
+  return coView(slug);
+}
+
+export function removeCoAuthor(id: string, slug: string, personId: string): CoAuthorPerson[] {
+  const owner = ownerOf(slug);
+  if (!owner) throw new MockError(404, "Article not found.");
+  if (owner.id !== id && personId !== id) throw new MockError(403, "Only the article's author can remove a co-author.");
+  (state.coAuthors ??= {})[slug] = coAuthorsOf(slug).filter((c) => c.id !== personId);
+  return coView(slug);
+}
+
+export function listCoAuthorInvites(id: string): CoAuthorInvite[] {
+  return Object.entries(state.coAuthors ?? {}).flatMap(([slug, list]) => {
+    const row = list.find((c) => c.id === id && c.status === "INVITED");
+    const owner = ownerOf(slug);
+    const article = owner ? mine(owner.id).find((a) => a.slug === slug) : null;
+    return row && article ? [{ slug, title: article.title, type: article.type, authorName: owner!.fullName, invitedAt: row.invitedAt }] : [];
+  });
+}
+
+export function answerCoAuthorInvite(id: string, slug: string, accept: boolean): CoAuthorInvite[] {
+  const row = coAuthorsOf(slug).find((c) => c.id === id && c.status === "INVITED");
+  if (!row) throw new MockError(404, "This invitation is no longer open.");
+  row.status = accept ? "ACCEPTED" : "DECLINED";
+  return listCoAuthorInvites(id);
+}
+
 /** A signed-in person adds an email to sign in with. */
 export function addSignInEmail(id: string, email: string, code: string): ContributorMe {
   const p = me(id);
@@ -310,6 +378,10 @@ export function publishedForPublic(): HealthArticleDto[] {
           photoUrl: p.photoUrl, bio: p.bio, isVerified: p.status === "VERIFIED",
           ...(p.status === "VERIFIED" ? { linkedInUrl: p.linkedInUrl, orcidId: p.orcidId, scholarUrl: p.scholarUrl, websiteUrl: p.websiteUrl } : {}),
         },
+        coAuthors: coAuthorsOf(a.slug).filter((c) => c.status === "ACCEPTED").flatMap((c) => {
+          const co = state.people.find((x) => x.id === c.id);
+          return co ? [{ id: co.id, fullName: co.fullName, type: co.role, speciality: co.speciality, qualification: co.qualification, roleTitle: co.roleTitle, organisation: co.organisation, photoUrl: co.photoUrl, isVerified: co.status === "VERIFIED" }] : [];
+        }),
         reviewer: null, publishedAt: a.publishedAt ?? a.updatedAt, updatedAt: a.updatedAt,
       });
     }
