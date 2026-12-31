@@ -39,6 +39,8 @@ interface HomeClientProps {
   guide?: ReactNode;
   /** Unclaimed doctors ("More doctors nearby · appointment by request"), shown after the partner doctors. */
   moreDoctors?: ReactNode;
+  /** The newest Health Wiki articles (see LatestArticles). Only the plain homepage passes it. */
+  articles?: ReactNode;
 }
 
 export default function HomeClient({
@@ -52,6 +54,7 @@ export default function HomeClient({
   pageHeading,
   guide,
   moreDoctors,
+  articles,
 }: HomeClientProps = {}) {
   const { t } = useTranslation();
   const { data: doctorsData } = useDoctors(
@@ -165,6 +168,8 @@ export default function HomeClient({
       {moreDoctors}
 
       {guide}
+
+      {articles}
 
       {whatsAppQrCodeDataUrl && (
         <section className="border-t border-slate-200 bg-slate-50 py-12">

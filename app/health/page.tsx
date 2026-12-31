@@ -12,6 +12,7 @@ import TypeFilter from "@/components/health-wiki/TypeFilter";
 import TopicChips from "@/components/health-wiki/TopicChips";
 import WikiSearchBox from "@/components/health-wiki/WikiSearchBox";
 import { topicsInUse } from "@/lib/health-wiki/topics";
+import { HEALTH_FEED_PATH } from "@/lib/health-wiki/feed";
 import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
 
 // The root layout's title template appends "| Doctor Dekho"; do not repeat the brand here.
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
   title: "Health Wiki — Medically Reviewed Guides",
   description:
     "Health guides on common conditions, tests and treatment, written or reviewed by verified doctors, on Doctor Dekho.",
-  alternates: { canonical: "/health" },
+  alternates: { canonical: "/health", types: { "application/rss+xml": HEALTH_FEED_PATH } },
   openGraph: { title: "Health Wiki", description: "Health guides written or reviewed by verified doctors.", url: "/health", type: "website", images: DEFAULT_OG_IMAGES },
 };
 
@@ -65,6 +66,7 @@ export default async function HealthWikiIndexPage({ searchParams }: { searchPara
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8 xl:gap-10 lg:items-start">
             <div className="min-w-0">
               <WikiSearchBox />
+              <p className="text-xs text-slate-500 -mt-3 mb-6">Follow new articles in a feed reader: <a href={HEALTH_FEED_PATH} className="font-semibold text-brand-teal-ink hover:underline">RSS feed</a></p>
               {hasSectorUpdates && <TypeFilter value="medical" />}
               {topics.length > 0 && <div className="mb-8 -mt-3"><TopicChips slugs={topics} label="Browse by topic" /></div>}
 
