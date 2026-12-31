@@ -4,6 +4,7 @@
 // requested) are the ones the real backend has to enforce too.
 
 import type { HealthArticleDto } from "../health-wiki/dto";
+import { readerCommentsOff } from "../health-wiki/readerCommentsPreview";
 import {
   OPEN_TOPIC_LIMIT,
   STATS_PERIODS,
@@ -327,6 +328,21 @@ export function answerCoAuthorInvite(id: string, slug: string, accept: boolean):
   return listCoAuthorInvites(id);
 }
 
+// ---------------------------------------------------------------------------------------------- readers' comments
+
+/** The live articles whose readers' comments this person looks after: written, co-written or reviewed. */
+export function moderatedArticles(id: string): { slug: string; title: string; type: string }[] {
+  me(id);
+  return mine(id).filter((a) => a.status === "PUBLISHED" && !a.awaitingVerification).map((a) => ({ slug: a.slug, title: a.title, type: a.type }));
+}
+export function replyIdentity(id: string): { name: string; role: "AUTHOR" | "COAUTHOR" | "REVIEWER" } {
+  return { name: me(id).fullName || "The author", role: "AUTHOR" };
+}
+/** Throws unless this person wrote the article. */
+export function authorOf(id: string, slug: string): void {
+  if (findArticle(id, slug).myRole !== "AUTHOR") throw new MockError(404, "Article not found.");
+}
+
 // ---------------------------------------------------------------------------------------------- readership
 
 /** Example readership: each live article's recent share of its total, spread over the days in a fixed, uneven pattern. */
@@ -355,6 +371,7 @@ export function writerStats(id: string, daysAsked: number): WriterStats {
 const aheadOfNow = (iso: string | null | undefined) => !!iso && new Date(iso).getTime() > Date.now();
 /** Brings the three date fields up to the present moment. */
 const withSchedule = <T extends MyArticle>(a: T): T => Object.assign(a, {
+  commentsOff: readerCommentsOff(a.slug),
   waitingForDate: a.status === "PUBLISHED" && aheadOfNow(a.scheduledFor),
   canSchedule: a.myRole === "AUTHOR" && (a.status !== "PUBLISHED" || aheadOfNow(a.scheduledFor)),
 });

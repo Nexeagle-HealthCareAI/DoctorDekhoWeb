@@ -18,6 +18,7 @@ import ArticleByline from "@/components/health-wiki/ArticleByline";
 import ArticleCover from "@/components/health-wiki/ArticleCover";
 import { Disclosure, ReferencesList, SectorNotice } from "@/components/health-wiki/ArticleNotices";
 import ArticleReactions from "@/components/health-wiki/ArticleReactions";
+import ReaderComments from "@/components/health-wiki/ReaderComments";
 import ArticleShare from "@/components/health-wiki/ArticleShare";
 import TopicChips from "@/components/health-wiki/TopicChips";
 import CiteArticle from "@/components/health-wiki/CiteArticle";
@@ -134,6 +135,7 @@ export default async function ArticleView({ article }: { article: HealthArticle 
               <ReferencesList items={article.references} />
               {(article.topics?.length ?? 0) > 0 && <div className="mt-8"><TopicChips slugs={article.topics} /></div>}
               <ArticleReactions slug={article.slug} />
+              <ReaderComments slug={article.slug} medical={article.type === "MEDICAL"} />
             </div>
           </article>
 

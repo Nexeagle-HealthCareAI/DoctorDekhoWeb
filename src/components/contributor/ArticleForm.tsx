@@ -78,6 +78,8 @@ export default function ArticleForm({ me, existing }: Props) {
   const [references, setReferences] = useState(existing?.references ?? "");
   const [topics, setTopics] = useState<string[]>(() => knownTopics(existing?.tags));
   const [kind, setKind] = useState<string>(existing?.kind ?? "");
+  const [commentsOff, setCommentsOff] = useState(!!existing?.commentsOff);
+  const [commentsBusy, setCommentsBusy] = useState(false);
   // The date the article goes live, when the author chose one. A new article can have one as soon as it is saved.
   const [schedule, setSchedule] = useState({ scheduledFor: existing?.scheduledFor ?? null, waitingForDate: !!existing?.waitingForDate, canSchedule: !!existing?.canSchedule });
   // The article's web address: what is saved, whether the writer may still change it, and the new one being typed.
@@ -505,6 +507,26 @@ export default function ArticleForm({ me, existing }: Props) {
                   </div>
                 </>
               )}
+            </section>
+          )}
+
+          {slug && existing && !coAuthor && existing.myRole === "AUTHOR" && (
+            <section className={panel} aria-labelledby="af-reader-comments">
+              <h2 id="af-reader-comments" className={panelTitle}>Readers&apos; comments</h2>
+              <label className="flex items-start gap-3 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" className="mt-0.5 h-5 w-5 rounded border-slate-300 text-brand-teal focus:ring-brand-teal" checked={!commentsOff} disabled={commentsBusy}
+                  onChange={async (e) => {
+                    const off = !e.target.checked;
+                    // The tick moves at once; it goes back if the change could not be saved.
+                    setCommentsOff(off);
+                    setCommentsBusy(true);
+                    try { await contributorApi.switchReaderComments(slug, off); toast.success(off ? "Readers can no longer comment on this article." : "Readers can comment on this article."); }
+                    catch (err) { setCommentsOff(!off); toast.error(messageOf(err)); }
+                    finally { setCommentsBusy(false); }
+                  }} />
+                <span>Readers may comment on this article</span>
+              </label>
+              <p className="text-xs text-slate-500">Switching this off stops new comments. What readers already wrote stays on the page.</p>
             </section>
           )}
 

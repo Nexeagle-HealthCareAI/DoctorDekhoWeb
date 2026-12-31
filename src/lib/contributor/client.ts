@@ -1,3 +1,4 @@
+import type { ReaderComment, ReaderCommentsData } from "../health-wiki/readerComments";
 // Browser-side calls to the contributor backend-for-frontend (app/api/contributor). The session is an
 // HttpOnly cookie, so nothing here handles a token.
 
@@ -76,6 +77,12 @@ export const contributorApi = {
   coAuthors: (slug: string) => call<CoAuthorPerson[]>(`articles/${encodeURIComponent(slug)}/coauthors`),
   inviteCoAuthor: (slug: string, contributorId: string) => call<CoAuthorPerson[]>(`articles/${encodeURIComponent(slug)}/coauthors`, send("POST", { contributorId })),
   removeCoAuthor: (slug: string, contributorId: string) => call<CoAuthorPerson[]>(`articles/${encodeURIComponent(slug)}/coauthors/${encodeURIComponent(contributorId)}`, send("DELETE")),
+  /** Readers' comments on the articles this person wrote, co-wrote or reviewed: held and reported ones first. */
+  readerComments: () => call<ReaderCommentsData>("reader-comments"),
+  /** allow: show a held comment. seen: its reports have been looked at. reply: answer it in public. */
+  readerCommentAction: (id: string, what: "allow" | "seen" | "reply", body?: string) => call<ReaderComment>(`reader-comments/${encodeURIComponent(id)}/${what}`, send("POST", what === "reply" ? { body } : {})),
+  /** The author switches readers' comments off (or back on) for one article. */
+  switchReaderComments: (slug: string, off: boolean) => call<ReaderCommentsData>(`articles/${encodeURIComponent(slug)}/reader-comments`, send("POST", { off })),
   /** How the writer's live articles are being read over the last 7, 30 or 90 days. */
   stats: (days: number) => call<WriterStats>(`stats?days=${days}`),
   /** Sets, moves or (null) removes the date an article goes live. */

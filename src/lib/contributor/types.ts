@@ -95,6 +95,8 @@ export interface MyArticle {
   waitingForDate?: boolean;
   /** The author may still set or change the date. */
   canSchedule?: boolean;
+  /** The author switched readers' comments off for this article. */
+  commentsOff?: boolean;
   /** Topic slugs (see health-wiki/topics.ts). */
   tags?: string[];
   /** The author may still choose the web address: the article has never been live. */
