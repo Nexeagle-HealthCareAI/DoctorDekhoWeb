@@ -8,6 +8,7 @@ import {
   OPEN_TOPIC_LIMIT,
   canSelfPublish,
   isDoctorRole,
+  type ArticleComment,
   type CoAuthorInvite,
   type CoAuthorPerson,
   type ArticleDraftInput,
@@ -69,6 +70,8 @@ interface State {
   topics: Record<string, TopicRequest[]>;
   sessions: Record<string, string>; // session id -> contributor id
   history: Record<string, MockHistoryEntry[]>; // by article slug
+  /** Working comments by article slug. */
+  comments?: Record<string, { id: string; by: string; quote: string | null; body: string; createdAt: string; resolved: boolean }[]>;
   /** Co-authors by article slug. */
   coAuthors?: Record<string, { id: string; status: "INVITED" | "ACCEPTED" | "DECLINED"; invitedAt: string }[]>;
 }
@@ -320,6 +323,45 @@ export function answerCoAuthorInvite(id: string, slug: string, accept: boolean):
   if (!row) throw new MockError(404, "This invitation is no longer open.");
   row.status = accept ? "ACCEPTED" : "DECLINED";
   return listCoAuthorInvites(id);
+}
+
+// ---------------------------------------------------------------------------------------------- working comments
+
+/** What the person is on this article, or null when they have no part in it. */
+const roleOn = (id: string, slug: string): "AUTHOR" | "REVIEWER" | "COAUTHOR" | null => {
+  const own = mine(id).find((a) => a.slug === slug);
+  if (own) return own.myRole;
+  return (state.coAuthors?.[slug] ?? []).some((c) => c.id === id && c.status === "ACCEPTED") ? "COAUTHOR" : null;
+};
+const commentView = (id: string, slug: string): ArticleComment[] =>
+  [...((state.comments ??= {})[slug] ?? [])]
+    .sort((a, b) => Number(a.resolved) - Number(b.resolved) || b.createdAt.localeCompare(a.createdAt))
+    .map((c) => ({
+      commentId: c.id, quote: c.quote, body: c.body, createdAt: c.createdAt, resolved: c.resolved, mine: c.by === id,
+      byName: state.people.find((p) => p.id === c.by)?.fullName || "A contributor", byRole: roleOn(c.by, slug) ?? "COAUTHOR",
+    }));
+
+export function listComments(id: string, slug: string): ArticleComment[] {
+  if (!roleOn(id, slug)) throw new MockError(404, "Article not found.");
+  return commentView(id, slug);
+}
+
+export function addComment(id: string, slug: string, body: string, quote: string | null): ArticleComment[] {
+  if (!roleOn(id, slug)) throw new MockError(404, "Article not found.");
+  const text = body.trim();
+  if (!text) throw new MockError(400, "Write your comment first.");
+  if (text.length > 2000) throw new MockError(400, "Keep a comment under 2000 characters.");
+  const q = quote?.split(/\s+/).filter(Boolean).join(" ").slice(0, 500) || null;
+  ((state.comments ??= {})[slug] ??= []).push({ id: `m-${Math.random().toString(36).slice(2, 10)}`, by: id, quote: q, body: text, createdAt: new Date().toISOString(), resolved: false });
+  return commentView(id, slug);
+}
+
+export function resolveComment(id: string, slug: string, commentId: string): ArticleComment[] {
+  if (!roleOn(id, slug)) throw new MockError(404, "Article not found.");
+  const c = ((state.comments ??= {})[slug] ?? []).find((x) => x.id === commentId);
+  if (!c) throw new MockError(404, "Comment not found.");
+  c.resolved = true;
+  return commentView(id, slug);
 }
 
 /** A signed-in person adds an email to sign in with. */

@@ -9,6 +9,7 @@ import { toPreviewArticle } from "@/lib/contributor/preview";
 import { isDoctorRole, type MyArticle } from "@/lib/contributor/types";
 import ArticleHistory from "@/components/contributor/ArticleHistory";
 import ArticlePreview from "@/components/contributor/ArticlePreview";
+import ArticleComments from "@/components/contributor/ArticleComments";
 import { BackLink, Banner, ErrorBox, Loading, PageTitle, WaitingChip, card, primaryBtn, secondaryBtn, input } from "@/components/contributor/ui";
 
 export default function ReviewPage({ params }: { params: { slug: string } }) {
@@ -72,10 +73,11 @@ export default function ReviewPage({ params }: { params: { slug: string } }) {
       )}
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem] gap-6 items-start">
-        <ArticlePreview article={preview} />
+        <div data-comment-root><ArticlePreview article={preview} /></div>
 
+        <div className="space-y-6 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
         {canDecide && (
-          <aside className={`${card} p-5 space-y-5 lg:sticky lg:top-6`} aria-label="Your review">
+          <aside className={`${card} p-5 space-y-5`} aria-label="Your review">
             <h2 className="font-display font-bold text-slate-900">Your review</h2>
             <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 text-xs text-slate-600 space-y-0.5">
               <p className="font-bold text-slate-800">The badge will show</p>
@@ -112,6 +114,8 @@ export default function ReviewPage({ params }: { params: { slug: string } }) {
             )}
           </aside>
         )}
+        <ArticleComments slug={a.slug} className={`${card} p-5 space-y-3`} />
+        </div>
       </div>
       <ArticleHistory slug={a.slug} />
     </div>

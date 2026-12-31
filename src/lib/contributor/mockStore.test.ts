@@ -242,6 +242,22 @@ describe("co-authors", () => {
     expect(s.getArticle(author, a.slug).content).toBe("Imran's part.");
   });
 
+  it("keeps working comments between the people on the article, open ones first", () => {
+    const author = writer("9000033337", "Asha Rao");
+    const imran = doctor();
+    const a = s.createDraft(author, sector);
+    expect(() => s.listComments(imran, a.slug)).toThrowError(expect.objectContaining({ status: 404 }));
+    s.inviteCoAuthor(author, a.slug, imran);
+    s.answerCoAuthorInvite(imran, a.slug, true);
+
+    const first = s.addComment(imran, a.slug, " Add a source here. ", "forty   hospitals")[0];
+    expect(first).toMatchObject({ quote: "forty hospitals", body: "Add a source here.", byName: "Dr. Imran Qureshi", byRole: "COAUTHOR", mine: true });
+    s.addComment(author, a.slug, "Will do.", null);
+    const after = s.resolveComment(author, a.slug, first.commentId);
+    expect(after.map((c) => [c.body, c.resolved])).toEqual([["Will do.", false], ["Add a source here.", true]]);
+    expect(() => s.addComment(author, a.slug, "  ", null)).toThrowError(expect.objectContaining({ status: 400 }));
+  });
+
   it("does not ask again someone who declined", () => {
     const author = writer("9000033335", "Asha Rao");
     const imran = doctor();
