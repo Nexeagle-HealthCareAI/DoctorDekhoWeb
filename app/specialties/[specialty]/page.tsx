@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
 import { hiPath, languageAlternates } from "@/lib/seo/hindi";
-import RelatedLinksSection from "@/components/patient/RelatedLinksSection";
 import { placeLabel } from "@/lib/seo/placeAliases";
 import { townsForSpecialty } from "@/lib/seo/hubLinks";
 import { getHubData } from "@/lib/seo/hubLinks.server";
 import { notFound } from "next/navigation";
 import { specialties } from "@/data/patient";
-import HomeClient from "@/app/home-client";
+import ListingPage from "@/components/patient/ListingPage";
+import { Questions } from "@/components/patient/ListingBox";
+import { midSentence, summaryEn } from "@/lib/seo/listing";
 import { getAllDoctors } from "@/lib/api/server";
 import { filterDoctorsByLocation } from "@/lib/filters/doctorLocation";
 import { SITE_URL } from "@/lib/site";
 import { robotsWhenEmpty } from "@/lib/seo/indexing";
 import { descriptions, doctorLabel, doctorLabelPlural, titles } from "@/lib/seo/titles";
-import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
-import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
 import { articleForListing } from "@/lib/health-wiki/conditionSpecialty";
 import { buildSpecialtyAreaFaq } from "@/lib/seo/conditionCityFaq";
@@ -84,7 +83,7 @@ export default async function SpecialtyPage({ params }: PageProps) {
 
   // Every town where this speciality has a doctor, so each town page is a link away from here.
   const towns = townsForSpecialty(await getHubData(), specialty.id);
-  const townGroups = [{ title: `${plural} by town`, links: towns.map((c) => ({ label: `${plural} in ${placeLabel(c.name)}`, href: `/specialties/${specialty.id}/${c.id}` })) }];
+  const townGroups = [{ title: `${plural} by town`, links: towns.map((c) => ({ label: placeLabel(c.name), href: `/specialties/${specialty.id}/${c.id}` })) }];
 
   const breadcrumbItems = [
     { label: "Home", href: "/" },
@@ -108,18 +107,16 @@ export default async function SpecialtyPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <HomeClient
-        initialSpecialtyId={specialty.id}
-        pageHeading={`${plural} near you`}
-        initialDoctors={initialDoctors}
-        breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
-        guide={
-          <>
-            <ConditionFaqSection title={`Common questions about ${plural}`} faqs={faqs} article={article} />
-            <RelatedLinksSection groups={townGroups} language={{ label: "यह पेज हिंदी में देखें", href: hiPath(`/specialties/${specialty.id}`), lang: "hi" }} />
-          </>
-        }
-      />
+      <ListingPage
+        crumbs={breadcrumbItems}
+        heading={`${plural} near you`}
+        summary={summaryEn({ one: midSentence(doctorLabel(specialty.id, specialty.name)), many: midSentence(plural), doctors: initialDoctors })}
+        doctors={initialDoctors}
+        groups={townGroups}
+        language={{ label: "हिन्दी में पढ़ें", href: hiPath(`/specialties/${specialty.id}`), lang: "hi" }}
+      >
+        <Questions faqs={faqs} article={article} />
+      </ListingPage>
     </>
   );
 }

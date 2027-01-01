@@ -7,14 +7,14 @@ import { opdText, type UnclaimedDoctor } from "@/lib/api/unclaimedShared";
 export default function MoreDoctorsNearby({ doctors, heading }: { doctors: UnclaimedDoctor[]; heading: string }) {
   if (doctors.length === 0) return null;
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10" aria-labelledby="more-doctors">
+    <section className="py-3" aria-labelledby="more-doctors">
       <h2 id="more-doctors" className="font-display text-xl font-bold text-dd-ink">{heading}</h2>
       <p className="text-sm text-dd-dim mt-1">Appointment by request: we confirm with the clinic and message you on WhatsApp. Profiles not yet claimed by the doctors.</p>
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2">
         {doctors.map((d) => {
           const ch = d.chambers[0];
           return (
-            <li key={d.id} className="rounded-[28px] border border-dd-line bg-white p-5 flex flex-col gap-3">
+            <li key={d.id} className="rounded-[14px] border border-dd-line bg-white p-4 flex flex-col gap-3">
               <div className="flex gap-3 items-start">
                 <div aria-hidden="true" className="w-12 h-12 rounded-[14px] bg-dd-line text-dd-dim grid place-items-center shrink-0"><Stethoscope className="w-5 h-5" /></div>
                 <div className="min-w-0">

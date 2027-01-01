@@ -252,7 +252,7 @@ export const AREAS_BY_CITY: Record<string, string[]> = {
   [cityId("Bengaluru", "Karnataka")]: ["Koramangala", "Whitefield", "Indiranagar", "HSR Layout"],
   [cityId("Hyderabad", "Telangana")]: ["Gachibowli", "Banjara Hills", "Madhapur"],
   [cityId("Chennai", "Tamil Nadu")]: ["T. Nagar", "Adyar", "Velachery"],
-  [cityId("Kishanganj", "Bihar")]: ["Thana Chowk", "Bahadurganj Road"],
+  [cityId("Kishanganj", "Bihar")]: ["Thana Chowk", "Bahadurganj Road", "Lahra Chowk"],
   [cityId("Kishanganj", "Delhi")]: ["GTB Nagar", "Malka Ganj"],
   [cityId("Purnea", "Bihar")]: ["Line Bazar", "Bhatta Bazar", "Khazanchi Haat"],
 };

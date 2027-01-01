@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import { hasHindi, languageAlternates } from "@/lib/seo/hindi";
+import { hasHindi, hiPath, languageAlternates } from "@/lib/seo/hindi";
 import { findCity, getPageText, withPageText } from "@/lib/cms/site";
 import CmsPageTextSection from "@/components/patient/CmsPageTextSection";
 import { notFound } from "next/navigation";
 import { specialties, CITIES, AREAS_BY_CITY } from "@/data/patient";
-import HomeClient from "@/app/home-client";
+import ListingPage from "@/components/patient/ListingPage";
+import { Boxed, Questions } from "@/components/patient/ListingBox";
+import { midSentence, nearestDoctors, summaryEn } from "@/lib/seo/listing";
 import { getAllDoctors } from "@/lib/api/server";
 import { filterDoctorsByLocation } from "@/lib/filters/doctorLocation";
 import { SITE_URL } from "@/lib/site";
 import { placeLabel } from "@/lib/seo/placeAliases";
-import { robotsWhenEmpty } from "@/lib/seo/indexing";
+import { robotsForArea } from "@/lib/seo/indexing";
 import { descriptions, doctorLabel, doctorLabelPlural, titles } from "@/lib/seo/titles";
-import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
-import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
 import { buildSpecialtyAreaFaq } from "@/lib/seo/conditionCityFaq";
 import { doctorFaqSchema } from "@/lib/seo/doctorFaq";
 import { jsonLdString } from "@/lib/health-wiki/seo";
@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description,
     alternates: languageAlternates(`/specialties/${params.specialty}/${params.city}/${params.area}`, "en", hasHindi(city.state)),
     openGraph: { title, description, url: `/specialties/${params.specialty}/${params.city}/${params.area}`, images: DEFAULT_OG_IMAGES },
-    ...robotsWhenEmpty(listed.length),
+    ...robotsForArea(listed, filterDoctorsByLocation(doctors, { specialtyId: specialty.id, city: city.name, state: city.state })),
   };
   return withPageText(meta, await getPageText(`/specialties/${params.specialty}/${params.city}/${params.area}`));
 }
@@ -117,15 +117,18 @@ export default async function SpecialtyCityAreaPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <HomeClient
-        initialSpecialtyId={specialty.id}
-        initialCityId={city.id}
-        initialArea={areaName}
-        pageHeading={`${plural} in ${areaName}, ${cityLabel}`}
-        initialDoctors={initialDoctors}
-        breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
-        guide={pageText ? <CmsPageTextSection text={pageText} /> : undefined}
-      />
+      <ListingPage
+        crumbs={breadcrumbItems}
+        heading={`${plural} in ${areaName}, ${cityLabel}`}
+        summary={summaryEn({ one: midSentence(doctorLabel(specialty.id, specialty.name)), many: midSentence(plural), where: `${areaName}, ${cityLabel}`, doctors: initialDoctors })}
+        doctors={initialDoctors}
+        nearest={{ heading: `Nearest ${midSentence(plural)}`, doctors: nearestDoctors(filterDoctorsByLocation(doctors, { specialtyId: specialty.id }), city) }}
+        groups={[{ title: "All of the town", links: [{ label: `${plural} in ${cityLabel}`, href: `/specialties/${specialty.id}/${city.id}` }] }]}
+        language={hasHindi(city.state) ? { label: "हिन्दी में पढ़ें", href: hiPath(`/specialties/${params.specialty}/${params.city}/${params.area}`), lang: "hi" } : undefined}
+      >
+        {pageText && <Boxed><CmsPageTextSection text={pageText} /></Boxed>}
+        {!pageText?.faq.length && <Questions faqs={faqs} />}
+      </ListingPage>
     </>
   );
 }

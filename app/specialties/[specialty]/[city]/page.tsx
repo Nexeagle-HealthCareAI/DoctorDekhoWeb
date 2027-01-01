@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { hasHindi, languageAlternates } from "@/lib/seo/hindi";
-import { findCity, getPageText, withPageText } from "@/lib/cms/site";
+import { getPageText, withPageText } from "@/lib/cms/site";
 import CmsPageTextSection from "@/components/patient/CmsPageTextSection";
 import { notFound } from "next/navigation";
 import { specialties, CITIES, resolveCity, uniqueDoctorSlugs } from "@/data/patient";
-import HomeClient from "@/app/home-client";
+import ListingPage from "@/components/patient/ListingPage";
+import { Boxed, Questions } from "@/components/patient/ListingBox";
+import { areaLinks, midSentence, nearestDoctors, summaryEn } from "@/lib/seo/listing";
 import { getAllDoctors } from "@/lib/api/server";
 import { filterDoctorsByLocation } from "@/lib/filters/doctorLocation";
 import { SITE_URL } from "@/lib/site";
@@ -14,8 +16,6 @@ import { descriptions, doctorLabel, doctorLabelPlural, titles } from "@/lib/seo/
 import { specialtyCityKeywords } from "@/lib/seo/keywords";
 import { localGuide } from "@/data/seo/localGuides";
 import LocalGuideSection from "@/components/patient/LocalGuideSection";
-import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
-import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
 import { articleForListing, specialtyIdForCondition } from "@/lib/health-wiki/conditionSpecialty";
 import { buildSpecialtyAreaFaq } from "@/lib/seo/conditionCityFaq";
@@ -25,7 +25,6 @@ import MoreDoctorsNearby from "@/components/patient/unclaimed/MoreDoctorsNearby"
 import { getUnclaimedDoctors, type UnclaimedDoctor } from "@/lib/api/unclaimed";
 import { specialtyIdForCategory } from "@/lib/api/mappers";
 import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
-import RelatedLinksSection from "@/components/patient/RelatedLinksSection";
 import { doctorListSchema, relatedLinks } from "@/lib/seo/specialtyListing";
 import { articlePath } from "@/lib/health-wiki/seo";
 import { specialtiesInTown, townsForSpecialty } from "@/lib/seo/hubLinks";
@@ -125,19 +124,17 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
     article = null;
   }
 
-  const related = relatedLinks({ doctors: initialDoctors, cityId: city.id, cityLabel });
+  const related = relatedLinks({ doctors: initialDoctors, cityId: city.id });
   const hub = await getHubData();
-  const hubGroups = [
-    {
-      title: `Other doctors in ${cityLabel}`,
-      links: specialtiesInTown(hub, city, specialty.id).map((s) => ({ label: `${doctorLabelPlural(s.id, s.name)} in ${cityLabel}`, href: `/specialties/${s.id}/${city.id}` })),
-    },
-    {
-      title: `${plural} in other towns`,
-      links: townsForSpecialty(hub, specialty.id).filter((c) => c.id !== city.id).map((c) => ({ label: `${plural} in ${placeLabel(c.name)}`, href: `/specialties/${specialty.id}/${c.id}` })),
-    },
+  const groups = [
+    { title: "By area", links: await areaLinks({ doctors: initialDoctors, city, base: `/specialties/${specialty.id}/${city.id}` }) },
+    { title: `Other doctors in ${city.name}`, links: specialtiesInTown(hub, city, specialty.id).map((s) => ({ label: doctorLabelPlural(s.id, s.name), href: `/specialties/${s.id}/${city.id}` })) },
+    { title: `${plural} in other towns`, links: townsForSpecialty(hub, specialty.id).filter((c) => c.id !== city.id).map((c) => ({ label: placeLabel(c.name), href: `/specialties/${specialty.id}/${c.id}` })) },
+    { title: `Also in ${city.name}`, links: related.conditions },
+    { title: "Hospitals", links: related.hospitals },
+    { title: "Health guides", links: moreGuides },
   ];
-  const hindiPair = hasHindi(city.state) ? { label: "यह पेज हिंदी में देखें", href: hiPath(`/specialties/${specialty.id}/${city.id}`), lang: "hi" } : undefined;
+  const hindiPair = hasHindi(city.state) ? { label: "हिन्दी में पढ़ें", href: hiPath(`/specialties/${specialty.id}/${city.id}`), lang: "hi" } : undefined;
   const listSchema = doctorListSchema({ name: `${plural} in ${cityLabel}, ${city.state}`, doctors: initialDoctors, slugs: uniqueDoctorSlugs(doctors), siteUrl: SITE_URL });
 
   const breadcrumbItems = [
@@ -165,21 +162,20 @@ export default async function SpecialtyCityPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <HomeClient
-        initialSpecialtyId={specialty.id}
-        initialCityId={city.id}
-        pageHeading={`${plural} in ${cityLabel}, ${city.state}`}
-        initialDoctors={initialDoctors}
-        breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
-        guide={
-          <>
-            {pageText ? <CmsPageTextSection text={pageText} /> : <ConditionFaqSection title={`About ${plural} in ${cityLabel}`} faqs={dataFaqs} article={article} />}
-            {guide ? <LocalGuideSection guide={guide} /> : null}
-            <RelatedLinksSection groups={hubGroups} hospitals={related.hospitals} conditions={related.conditions} guides={moreGuides} language={hindiPair} />
-          </>
-        }
-        moreDoctors={<MoreDoctorsNearby doctors={unclaimed} heading={initialDoctors.length > 0 ? "More doctors nearby" : `${plural} in ${cityLabel}`} />}
-      />
+      <ListingPage
+        crumbs={breadcrumbItems}
+        heading={`${plural} in ${cityLabel}`}
+        summary={summaryEn({ one: midSentence(doctorLabel(specialty.id, specialty.name)), many: midSentence(plural), where: cityLabel, doctors: initialDoctors })}
+        doctors={initialDoctors}
+        nearest={{ heading: `Nearest ${midSentence(plural)}`, doctors: nearestDoctors(filterDoctorsByLocation(doctors, { specialtyId: specialty.id }), city) }}
+        more={<MoreDoctorsNearby doctors={unclaimed} heading={initialDoctors.length > 0 ? "More doctors nearby" : `${plural} in ${cityLabel}`} />}
+        groups={groups}
+        language={hindiPair}
+      >
+        {pageText && <Boxed><CmsPageTextSection text={pageText} /></Boxed>}
+        {!pageText?.faq.length && <Questions faqs={dataFaqs} article={article} />}
+        {guide && <Boxed><LocalGuideSection guide={guide} /></Boxed>}
+      </ListingPage>
     </>
   );
 }

@@ -18,6 +18,23 @@ export interface LocationFilter {
   area?: string;
 }
 
+const SPELLINGS: [RegExp, string][] = [[/\bbazaar\b/g, "bazar"], [/\blehra\b/g, "lahra"]];
+const plain = (s: string) => SPELLINGS.reduce((t, [re, to]) => t.replace(re, to), s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim());
+
+/** Whether the doctor sits in this part of town. 1HMS has no area of its own, so the hospital's address is read: "Dharamshala Road, Line Bazaar" is in Line Bazar. */
+export function inArea(d: Pick<Doctor, "area" | "address">, area: string): boolean {
+  const a = plain(area);
+  return a !== "" && (plain(d.area ?? "") === a || ` ${plain(d.address ?? "")} `.includes(` ${a} `));
+}
+
+/**
+ * A part of a town earns a page in search only when it says something the town's own page does not. While every doctor of the town
+ * sits in the one area, both pages would list the same doctors, which Google counts as a copy.
+ */
+export function areaIsWorthAPage(inThisArea: Doctor[], inTheTown: Doctor[]): boolean {
+  return inThisArea.length > 0 && inThisArea.length < inTheTown.length;
+}
+
 /** City/state/area/specialty match — the non-coords, non-free-text portion of
  * what DoctorDirectory's `baseFiltered` already does. */
 export function filterDoctorsByLocation(doctors: Doctor[], filter: LocationFilter): Doctor[] {
@@ -28,7 +45,7 @@ export function filterDoctorsByLocation(doctors: Doctor[], filter: LocationFilte
       (d) => d.city === filter.city && (!filter.state || d.state === filter.state)
     );
     if (filter.area) {
-      list = list.filter((d) => d.area === filter.area);
+      list = list.filter((d) => inArea(d, filter.area!));
     }
   }
 

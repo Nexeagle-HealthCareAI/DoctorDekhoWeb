@@ -8,7 +8,7 @@ import { getPublishedArticles } from "@/lib/health-wiki/server";
 import { collectWriters, writerPath } from "@/lib/health-wiki/writers";
 import { INSIGHTS_PATH, articlePath } from "@/lib/health-wiki/seo";
 import { articlesOfTopic, topicPath, topicsInUse } from "@/lib/health-wiki/topics";
-import { filterDoctorsByCondition, filterDoctorsByLocation } from "@/lib/filters/doctorLocation";
+import { areaIsWorthAPage, filterDoctorsByCondition, filterDoctorsByLocation } from "@/lib/filters/doctorLocation";
 import { getAllUnclaimedDoctors } from "@/lib/api/unclaimed";
 import { specialtyIdForCategory } from "@/lib/api/mappers";
 import { hasHindi, hiCondition, hiPath } from "@/lib/seo/hindi";
@@ -76,13 +76,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (filterDoctorsByLocation(doctors, { specialtyId: s.id }).length === 0) continue;
       pseoEntries.push(...withHindi(`/specialties/${s.id}`, true, { changeFrequency: "weekly", priority: 0.8 }));
       for (const c of cities) {
-        if (filterDoctorsByLocation(doctors, { specialtyId: s.id, city: c.name, state: c.state }).length === 0) continue;
+        const inTown = filterDoctorsByLocation(doctors, { specialtyId: s.id, city: c.name, state: c.state });
+        if (inTown.length === 0) continue;
         pseoEntries.push(...withHindi(`/specialties/${s.id}/${c.id}`, hasHindi(c.state), { changeFrequency: "weekly", priority: 0.8 }));
 
         const areas = areasByCity[c.id] || [];
         for (const a of areas) {
           const areaSlug = a.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-          if (filterDoctorsByLocation(doctors, { specialtyId: s.id, city: c.name, state: c.state, area: unslugify(areaSlug) }).length === 0) continue;
+          // Left out while it would list the same doctors as the town (see areaIsWorthAPage).
+          if (!areaIsWorthAPage(filterDoctorsByLocation(inTown, { city: c.name, state: c.state, area: unslugify(areaSlug) }), inTown)) continue;
           // Higher priority for hyper-local intent
           pseoEntries.push(...withHindi(`/specialties/${s.id}/${c.id}/${areaSlug}`, hasHindi(c.state), { changeFrequency: "weekly", priority: 0.9 }));
         }
@@ -92,14 +94,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const cond of conditions) {
       const withCondition = filterDoctorsByCondition(doctors, cond);
       for (const c of cities) {
-        if (filterDoctorsByLocation(withCondition, { city: c.name, state: c.state }).length === 0) continue;
+        const inTown = filterDoctorsByLocation(withCondition, { city: c.name, state: c.state });
+        if (inTown.length === 0) continue;
         const hindi = hasHindi(c.state) && !!hiCondition(cond, conditionNames);
         pseoEntries.push(...withHindi(`/conditions/${cond}/${c.id}`, hindi, { changeFrequency: "weekly", priority: 0.8 }));
         
         const areas = areasByCity[c.id] || [];
         for (const a of areas) {
           const areaSlug = a.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-          if (filterDoctorsByLocation(withCondition, { city: c.name, state: c.state, area: unslugify(areaSlug) }).length === 0) continue;
+          if (!areaIsWorthAPage(filterDoctorsByLocation(inTown, { city: c.name, state: c.state, area: unslugify(areaSlug) }), inTown)) continue;
           pseoEntries.push(...withHindi(`/conditions/${cond}/${c.id}/${areaSlug}`, hindi, { changeFrequency: "weekly", priority: 0.9 }));
         }
       }

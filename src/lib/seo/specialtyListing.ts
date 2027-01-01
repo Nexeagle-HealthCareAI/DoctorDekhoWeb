@@ -34,7 +34,7 @@ export interface RelatedLink {
  * page for each focus area they carry in this town. Both exist whenever a listed doctor carries them (the sitemap uses
  * the same rule), so no link goes to an empty page.
  */
-export function relatedLinks(input: { doctors: Doctor[]; cityId: string; cityLabel: string; limit?: number }): { hospitals: RelatedLink[]; conditions: RelatedLink[] } {
+export function relatedLinks(input: { doctors: Doctor[]; cityId: string; limit?: number }): { hospitals: RelatedLink[]; conditions: RelatedLink[] } {
   const limit = input.limit ?? 8;
   const hospitals = new Map<string, RelatedLink>();
   const conditions = new Map<string, RelatedLink>();
@@ -45,7 +45,7 @@ export function relatedLinks(input: { doctors: Doctor[]; cityId: string; cityLab
       const slug = slugify(f);
       if (!slug || conditions.has(slug)) continue;
       const info = focusAreaInfo(f);
-      conditions.set(slug, { label: `${info.isRole ? info.plural : `Doctors for ${info.label}`} in ${input.cityLabel}`, href: `/conditions/${slug}/${input.cityId}` });
+      conditions.set(slug, { label: info.isRole ? info.plural : `Doctors for ${info.label}`, href: `/conditions/${slug}/${input.cityId}` });
     }
   }
   return { hospitals: Array.from(hospitals.values()).slice(0, limit), conditions: Array.from(conditions.values()).slice(0, limit) };

@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { findCity, getCmsConditionNames, getPageText, withPageText } from "@/lib/cms/site";
 import { CITIES } from "@/data/patient";
-import HomeClient from "@/app/home-client";
+import ListingPage from "@/components/patient/ListingPage";
+import { Boxed } from "@/components/patient/ListingBox";
+import { areaLinks, nearestDoctors, summaryHi } from "@/lib/seo/listing";
 import { getAllDoctors } from "@/lib/api/server";
 import { filterDoctorsByCondition, filterDoctorsByLocation } from "@/lib/filters/doctorLocation";
 import { robotsWhenEmpty } from "@/lib/seo/indexing";
-import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
 import HindiGuideSection from "@/components/patient/HindiGuideSection";
 import { breadcrumbSchema, jsonLd } from "@/lib/seo/breadcrumbs";
 import {
@@ -36,7 +37,7 @@ async function load(params: PageProps["params"]) {
   if (!name || !city || !hasHindi(city.state)) return null;
   const { doctors } = await getAllDoctors();
   const listed = filterDoctorsByLocation(filterDoctorsByCondition(doctors, params.condition), { city: city.name, state: city.state });
-  return { name, city, listed, place: hiPlace(city.name), state: hiState(city.state), hinglish: hinglishNames(params.condition, names) };
+  return { name, city, listed, pool: filterDoctorsByCondition(doctors, params.condition), place: hiPlace(city.name), state: hiState(city.state), hinglish: hinglishNames(params.condition, names) };
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -64,14 +65,17 @@ export default async function HindiConditionCityPage({ params }: PageProps) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema([crumbs[0], crumbs[2]], hiPath(path))) }} />
-      <HomeClient
-        initialQuery={unslugify(params.condition)}
-        initialCityId={x.city.id}
-        pageHeading={hiHeadings.conditionCity(x.name, x.place, x.state)}
-        initialDoctors={x.listed}
-        breadcrumb={<PageBreadcrumb items={crumbs} />}
-        guide={<HindiGuideSection guide={hiConditionGuide(x.name, x.listed.length, x.place, x.hinglish)} cms={pageText} />}
-      />
+      <ListingPage
+        crumbs={crumbs}
+        heading={hiHeadings.conditionCity(x.name, x.place, x.state)}
+        summary={summaryHi(x.place, x.listed)}
+        doctors={x.listed}
+        nearest={{ heading: "सबसे पास के डॉक्टर", doctors: nearestDoctors(x.pool, x.city) }}
+        groups={[{ title: "इलाके के अनुसार", links: await areaLinks({ doctors: x.listed, city: x.city, base: hiPath(path), label: hiPlace }) }]}
+        language={{ label: "English", href: path, lang: "en" }}
+      >
+        <Boxed><HindiGuideSection guide={hiConditionGuide(x.name, x.listed.length, x.place, x.hinglish)} cms={pageText} /></Boxed>
+      </ListingPage>
     </>
   );
 }

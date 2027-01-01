@@ -1,7 +1,5 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { Doctor } from "@/data/patient";
-import RelatedLinksSection from "@/components/patient/RelatedLinksSection";
 import { doctorLabel } from "@/lib/seo/titles";
 import { buildSpecialtyAreaFaq } from "./conditionCityFaq";
 import { doctorListSchema, relatedLinks } from "./specialtyListing";
@@ -26,19 +24,19 @@ describe("relatedLinks", () => {
     d({ id: "2", hospitalName: "Glisan Akbari Super Speciality Hospital", focusAreas: ["Consultant Urologist", "Trauma"] }),
   ];
   it("links each hospital once, to the address its page uses", () => {
-    expect(relatedLinks({ doctors, cityId: "purnea-bihar", cityLabel: "Purnea (Purnia)" }).hospitals).toEqual([
+    expect(relatedLinks({ doctors, cityId: "purnea-bihar" }).hospitals).toEqual([
       { label: "Glisan Akbari Super Speciality Hospital", href: "/hospitals/glisan-akbari-super-speciality-hospital" },
     ]);
   });
   it("links each focus area once, worded like its own page, with spelling corrected", () => {
-    const c = relatedLinks({ doctors, cityId: "purnea-bihar", cityLabel: "Purnea (Purnia)" }).conditions;
+    const c = relatedLinks({ doctors, cityId: "purnea-bihar" }).conditions;
     expect(c.map((x) => x.href)).toEqual(["/conditions/consultant-urologist/purnea-bihar", "/conditions/laproscopic-surgeon/purnea-bihar", "/conditions/trauma/purnea-bihar"]);
-    expect(c[0].label).toBe("Consultant Urologists in Purnea (Purnia)");
-    expect(c[1].label).toBe("Laparoscopic Surgeons in Purnea (Purnia)");
-    expect(c[2].label).toBe("Doctors for Trauma in Purnea (Purnia)");
+    expect(c[0].label).toBe("Consultant Urologists");
+    expect(c[1].label).toBe("Laparoscopic Surgeons");
+    expect(c[2].label).toBe("Doctors for Trauma");
   });
   it("gives nothing for a doctor with no hospital or focus area", () => {
-    expect(relatedLinks({ doctors: [d({})], cityId: "c", cityLabel: "C" })).toEqual({ hospitals: [], conditions: [] });
+    expect(relatedLinks({ doctors: [d({})], cityId: "c" })).toEqual({ hospitals: [], conditions: [] });
   });
 });
 
@@ -48,17 +46,5 @@ describe("speciality FAQ wording", () => {
     const text = faqs.map((f) => f.q).join("|");
     expect(text).toContain("Where can I consult a Urologist in Purnea, Bihar?");
     expect(text).not.toMatch(/a Urology\b/);
-  });
-});
-
-describe("RelatedLinksSection", () => {
-  it("shows each group as links", () => {
-    render(RelatedLinksSection({ hospitals: [{ label: "H", href: "/hospitals/h" }], conditions: [], guides: [{ label: "G", href: "/health/conditions/g" }] }));
-    expect(screen.getByText("H").getAttribute("href")).toBe("/hospitals/h");
-    expect(screen.getByText("G").getAttribute("href")).toBe("/health/conditions/g");
-    expect(screen.queryByText("Related searches")).toBeNull();
-  });
-  it("renders nothing without links", () => {
-    expect(RelatedLinksSection({ hospitals: [], conditions: [], guides: [] })).toBeNull();
   });
 });

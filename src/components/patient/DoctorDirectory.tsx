@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useIsRestoring } from "@tanstack/react-query";
+import { inArea } from "@/lib/filters/doctorLocation";
 import { fuzzyMatches } from "@/lib/filters/fuzzyMatch";
 import dynamic from "next/dynamic";
 import { ChevronLeft, ChevronRight, Loader2, Map as MapIcon } from "lucide-react";
@@ -144,7 +145,7 @@ export default function DoctorDirectory({
         return { ...d, distanceKm: 999999 };
       });
     } else if (city && area) {
-      list = list.filter((d) => d.area === area);
+      list = list.filter((d) => inArea(d, area));
     }
     return list;
   }, [allDoctors, city, area, coords]);

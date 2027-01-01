@@ -18,7 +18,6 @@ import { cn } from "@/lib/utils";
 interface HomeClientProps {
   initialSpecialtyId?: string;
   initialCityId?: string;
-  initialArea?: string;
   initialQuery?: string;
   /** Server-fetched doctors for this route (see src/lib/api/server.ts's getAllDoctors).
    * Passed to BOTH useDoctors() call sites below (this component's own, and
@@ -26,17 +25,6 @@ interface HomeClientProps {
    * whichever of the two mounts/observes first is the one that actually seeds it,
    * so both need the same seed to avoid depending on render order. */
   initialDoctors?: Doctor[];
-  /** Visible breadcrumb trail (see PageBreadcrumb) for pSEO hub pages that reuse this
-   * component — e.g. /specialties/{specialty}/{city}/{area}. Previously those pages had no
-   * on-site navigation trail into their own hierarchical URL structure, only the XML sitemap.
-   * Omitted on the plain homepage. */
-  breadcrumb?: ReactNode;
-  /** This page's heading (the H1's readable text), e.g. "General Physicians in Kishanganj, Bihar". Omitted on the plain homepage. */
-  pageHeading?: string;
-  /** Written guide shown under the doctor list (see LocalGuideSection). Omitted where none is written. */
-  guide?: ReactNode;
-  /** Unclaimed doctors ("More doctors nearby · appointment by request"), shown after the partner doctors. */
-  moreDoctors?: ReactNode;
   /** The newest Health Wiki articles (see LatestArticles). Only the plain homepage passes it. */
   articles?: ReactNode;
 }
@@ -44,13 +32,8 @@ interface HomeClientProps {
 export default function HomeClient({
   initialSpecialtyId = "",
   initialCityId = "",
-  initialArea = "",
   initialQuery = "",
   initialDoctors,
-  breadcrumb,
-  pageHeading,
-  guide,
-  moreDoctors,
   articles,
 }: HomeClientProps = {}) {
   // Seeds the shared doctors cache for the parts of the site that read it (see useDoctors).
@@ -114,7 +97,6 @@ export default function HomeClient({
       <AnalyticsTracker title="Doctor Dekho — Find a Doctor Near Me | NexEagle" />
       <div className={cn("contents", results && "max-md:hidden")}>
         <PatientTopBar location onLocationChange={newPlace} />
-        {breadcrumb}
       </div>
       {bookFor && (
         <p className="w-full max-w-none border-b border-dd-line bg-dd-tint px-4 text-center text-sm">
@@ -125,11 +107,10 @@ export default function HomeClient({
 
       <main className="w-full flex-1 min-[1200px]:mx-auto min-[1200px]:grid min-[1200px]:max-w-[1360px] min-[1200px]:grid-cols-[290px_minmax(0,1fr)_340px] min-[1200px]:gap-7 min-[1200px]:px-8 min-[1200px]:pb-8 min-[1200px]:pt-6">
         <div className={cn(results && "max-md:hidden")}>
-          <PatientHero pageHeading={pageHeading} query={query} onQueryChange={setQuery} onSearch={(q) => { if (q.trim()) showResults(); }} specialtyId={specialtyId} onSpecialtyChange={handleSpecialty} />
+          <PatientHero query={query} onQueryChange={setQuery} onSearch={(q) => { if (q.trim()) showResults(); }} specialtyId={specialtyId} onSpecialtyChange={handleSpecialty} />
         </div>
         <DoctorDirectory
           city={pageCity ?? (point || anywhere ? null : sharedCity)}
-          area={initialArea}
           coords={pageCity || anywhere ? null : point}
           onNewPlace={newPlace}
           onAnywhere={() => { setPageCity(null); setAnywhere(true); }}
@@ -142,10 +123,6 @@ export default function HomeClient({
       </main>
 
       <div className="px-4 pb-6 md:px-6 min-[1200px]:hidden"><WhatsAppInstead /></div>
-
-      {moreDoctors}
-
-      {guide}
 
       {articles}
 
