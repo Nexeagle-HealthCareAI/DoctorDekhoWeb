@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("next/cache", () => ({ unstable_cache: (fn: () => unknown) => fn }));
 const api = vi.hoisted(() => ({ easyhmsFetch: vi.fn(), easyhmsFetchRevalidating: vi.fn(), isConfigured: vi.fn(() => true) }));
 vi.mock("@/lib/api/server", () => api);
-vi.mock("./interim", () => ({ getInterimArticles: async () => [] }));
 
 import { getPublishedArticle } from "./server";
 
