@@ -137,11 +137,10 @@ export function mapArticles(list: HealthArticleDto[] | undefined | null): Health
 export const byNewest = (a: HealthArticle, b: HealthArticle) => b.updatedAt.localeCompare(a.updatedAt);
 
 /**
- * Live articles win over interim ones (from the admin tool) with the same slug. Interim articles
- * whose slug is not in the live list stay, so pages that search engines already know do not vanish
- * before the content is moved into the CMS.
+ * Two lists as one, newest first. Where both have an article with the same slug, the one in <code>first</code> is kept.
+ * Used by the local example backend, to list what was published there beside the example articles.
  */
-export function mergeArticles(live: HealthArticle[], interim: HealthArticle[]): HealthArticle[] {
-  const liveSlugs = new Set(live.map((a) => a.slug));
-  return [...live, ...interim.filter((a) => !liveSlugs.has(a.slug))].sort(byNewest);
+export function mergeArticles(first: HealthArticle[], second: HealthArticle[]): HealthArticle[] {
+  const slugs = new Set(first.map((a) => a.slug));
+  return [...first, ...second.filter((a) => !slugs.has(a.slug))].sort(byNewest);
 }
