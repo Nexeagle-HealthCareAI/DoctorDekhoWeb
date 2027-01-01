@@ -13,13 +13,13 @@ import { useNetworkStatus } from "@/lib/hooks/useNetworkStatus";
 export default function ConnectionStatusBanner() {
   const { type, saveData } = useNetworkStatus();
 
-  // If we don't know the network status, or it's high speed 4G (without Data Saver), hide the banner.
-  if (type === "unknown" || (type === "4g" && !saveData)) return null;
+  // Said only when it changes something for the patient. 3G is ordinary in our towns and the site works on it, so it gets no bar.
+  if (type === "unknown" || ((type === "4g" || type === "3g") && !saveData)) return null;
 
   const isOffline = type === "offline";
   const isSlow = type === "2g" || type === "slow-2g";
 
-  let bannerColor = "bg-amber-500";
+  let bannerColor = "bg-dd-text";
   if (isOffline) bannerColor = "bg-dd-text";
   if (saveData) bannerColor = "bg-dd-teal"; // Less urgent, just informative
 

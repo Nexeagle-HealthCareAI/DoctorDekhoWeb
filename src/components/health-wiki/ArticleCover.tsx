@@ -18,7 +18,7 @@ export default function ArticleCover({ src, alt, priority = false, className = "
       loading={priority ? "eager" : "lazy"}
       decoding="async"
       {...(priority ? { fetchPriority: "high" as const } : {})}
-      className={`w-full aspect-video object-cover bg-slate-100 ${className}`}
+      className={`w-full aspect-video object-cover bg-dd-ground ${className}`}
     />
   );
 }

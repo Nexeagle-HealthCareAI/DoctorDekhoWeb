@@ -35,7 +35,7 @@ export default function FollowWriter({ writerId, name }: { writerId: string; nam
 
   if (done) {
     return (
-      <p role="status" className="flex items-start gap-2 rounded-xl bg-teal-50 border border-teal-100 px-4 py-3 text-sm font-semibold text-brand-teal-ink max-w-md">
+      <p role="status" className="flex items-start gap-2 rounded-xl bg-dd-tint border border-dd-line px-4 py-3 text-sm font-semibold text-dd-teal max-w-md">
         <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" /> {done}
       </p>
     );
@@ -43,24 +43,24 @@ export default function FollowWriter({ writerId, name }: { writerId: string; nam
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 min-h-[48px] px-6 rounded-xl border-[1.5px] border-brand-teal text-brand-teal-ink bg-white text-sm font-bold hover:bg-teal-50 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal">
+        className="inline-flex items-center gap-2 min-h-[48px] px-6 rounded-xl border-[1.5px] border-dd-teal text-dd-teal bg-white text-sm font-bold hover:bg-dd-tint transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dd-teal">
         <BellPlus className="w-4 h-4" aria-hidden="true" /> Follow
       </button>
     );
   }
   return (
-    <form onSubmit={submit} noValidate className="w-full max-w-md rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
-      <label htmlFor={`${id}-email`} className="block text-sm font-bold text-slate-900">Get {name}&apos;s new articles by email</label>
+    <form onSubmit={submit} noValidate className="w-full max-w-md rounded-[14px] border border-dd-line bg-dd-ground p-4 space-y-3">
+      <label htmlFor={`${id}-email`} className="block text-sm font-bold text-dd-ink">Get {name}&apos;s new articles by email</label>
       <div className="flex flex-col sm:flex-row gap-2">
         <input id={`${id}-email`} type="email" inputMode="email" autoComplete="email" autoFocus required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com"
           aria-describedby={`${id}-note`} aria-invalid={!!error}
-          className="flex-1 min-h-[48px] rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20" />
-        <button type="submit" disabled={busy} className="min-h-[48px] px-5 rounded-xl bg-brand-teal-ink text-white text-sm font-bold hover:opacity-90 disabled:opacity-60 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal">
+          className="flex-1 min-h-[48px] rounded-xl border border-dd-edge bg-white px-4 text-base text-dd-ink placeholder:text-dd-dim focus:outline-none focus:border-dd-teal focus:ring-2 focus:ring-dd-teal" />
+        <button type="submit" disabled={busy} className="min-h-[48px] px-5 rounded-xl bg-dd-teal text-white text-sm font-bold hover:bg-dd-deep disabled:opacity-60 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dd-teal">
           {busy ? "Sending…" : "Follow"}
         </button>
       </div>
       {error && <p role="alert" className="text-sm font-medium text-red-600">{error}</p>}
-      <p id={`${id}-note`} className="text-xs text-slate-600">We send a link to confirm first. One email for each new article, nothing else, and every email has a link to stop.</p>
+      <p id={`${id}-note`} className="text-xs text-dd-text">We send a link to confirm first. One email for each new article, nothing else, and every email has a link to stop.</p>
     </form>
   );
 }

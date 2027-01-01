@@ -40,7 +40,6 @@ function withHindi(path: string, hindi: boolean, rest: Omit<Entry, "url" | "alte
 const STATIC_ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
   { path: "/", priority: 1.0, changeFrequency: "daily" },
   { path: "/hospitals", priority: 0.6, changeFrequency: "weekly" },
-  { path: "/labs", priority: 0.6, changeFrequency: "weekly" },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -159,8 +158,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let labEntries: MetadataRoute.Sitemap = [];
   try {
     const { labs } = await getAllLabs();
-    labEntries = labs.map((l) => ({
-      url: `${BASE_URL}/labs/${labSlug(l, l.city)}`,
+    // The list itself only when it has a lab: an empty one is noindex (see app/labs/page.tsx).
+    labEntries = [...(labs.length > 0 ? ["/labs"] : []), ...labs.map((l) => `/labs/${labSlug(l, l.city)}`)].map((path) => ({
+      url: `${BASE_URL}${path}`,
       changeFrequency: "weekly",
       priority: 0.6,
     }));

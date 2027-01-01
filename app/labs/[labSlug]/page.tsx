@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: "Lab not found", robots: { index: false, follow: true } };
   }
   const place = [lab.city, lab.state].filter(Boolean).join(", ");
-  const title = `${lab.name}${place ? ` in ${place}` : ""} | Doctor Dekho`;
+  const title = `${lab.name}${place ? ` in ${place}` : ""}`; // the root layout adds "| Doctor Dekho"
   const description = [
     lab.name,
     place ? ` in ${place}` : "",

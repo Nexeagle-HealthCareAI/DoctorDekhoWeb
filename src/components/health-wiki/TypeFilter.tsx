@@ -11,14 +11,14 @@ const OPTIONS: { value: TypeFilterValue; label: string; href: string }[] = [
 /** The two shelves of the Health Wiki, each a page of its own: medical guides at /health, writing about the health sector at /insights. */
 export default function TypeFilter({ value }: { value: TypeFilterValue }) {
   return (
-    <nav aria-label="Health Wiki sections" className="flex flex-wrap gap-2 mb-8">
+    <nav aria-label="Health Wiki sections" className="flex gap-6 border-b border-dd-line">
       {OPTIONS.map((o) => (
         <Link
           key={o.value}
           href={o.href}
           aria-current={o.value === value ? "page" : undefined}
-          className={`px-4 py-2 rounded-full text-sm font-semibold border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal ${
-            o.value === value ? "bg-brand-teal-ink text-white border-brand-teal-ink" : "bg-white text-slate-600 border-slate-200 hover:border-brand-teal/40"
+          className={`-mb-px flex min-h-[44px] items-center border-b-[3px] text-base font-semibold ${
+            o.value === value ? "border-dd-teal text-dd-ink" : "border-transparent text-dd-dim hover:text-dd-teal"
           }`}
         >
           {o.label}

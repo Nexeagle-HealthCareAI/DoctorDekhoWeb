@@ -29,11 +29,11 @@ export default async function HealthWikiSearchPage({ searchParams }: { searchPar
         : "Search medical guides and writing on the health sector by subject, topic or writer."}
       tools={<>
         <WikiSearchBox query={query} autoFocus={!query} />
-        {topics.length > 0 && <div className="mb-8"><TopicChips slugs={topics} label="Browse by topic" /></div>}
+        <TopicChips slugs={topics} label="Browse by topic" />
       </>}
       articles={results}
       empty={query
-        ? { title: "Nothing matched your search", text: <>Try fewer or different words, or browse <Link href="/health" className="font-semibold text-brand-teal-ink hover:underline">medical guides</Link> and <Link href="/insights" className="font-semibold text-brand-teal-ink hover:underline">Insights</Link>.</> }
+        ? { title: "Nothing matched your search", text: <>Try fewer or different words, or browse <Link href="/health" className="font-semibold text-dd-teal underline underline-offset-[3px]">medical guides</Link> and <Link href="/insights" className="font-semibold text-dd-teal underline underline-offset-[3px]">Insights</Link>.</> }
         : { title: "Type a word or two above", text: "For example: diabetes, ABDM, hospital billing." }}
     />
   );

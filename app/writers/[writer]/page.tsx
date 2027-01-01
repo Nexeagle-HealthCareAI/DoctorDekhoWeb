@@ -2,20 +2,17 @@ import { professionLabel } from "@/lib/health-wiki/kinds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ArrowUpRight, BadgeCheck, CalendarCheck, ChevronRight } from "lucide-react";
 import { uniqueDoctorSlugs } from "@/data/patient";
 import { getAllDoctors } from "@/lib/api/server";
 import { SITE_URL } from "@/lib/site";
-import { formatDate, registrationLine } from "@/lib/health-wiki/format";
-import { readingLabel } from "@/lib/health-wiki/reading";
-import { articlePath, buildBreadcrumbJsonLd, jsonLdString } from "@/lib/health-wiki/seo";
+import { registrationLine } from "@/lib/health-wiki/format";
+import { jsonLdString } from "@/lib/health-wiki/seo";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
 import { isDoctorKind, type ArticlePerson, type HealthArticle } from "@/lib/health-wiki/types";
 import { collectWriters, findWriter, writerLine, writerLinks, writerPath, type Writer } from "@/lib/health-wiki/writers";
-import PatientTopBar from "@/components/patient/PatientTopBar";
-import PatientFooter from "@/components/patient/PatientFooter";
 import PersonAvatar from "@/components/health-wiki/PersonAvatar";
-import TypeBadge from "@/components/health-wiki/TypeBadge";
+import ArticleCard from "@/components/health-wiki/ArticleCard";
+import WikiFrame, { WIKI_H2, WIKI_TITLE } from "@/components/health-wiki/WikiFrame";
 import ArticleShare from "@/components/health-wiki/ArticleShare";
 import FollowWriter from "@/components/health-wiki/FollowWriter";
 import { DEFAULT_OG_IMAGES } from "@/lib/seo/openGraph";
@@ -75,27 +72,13 @@ async function doctorPageFor(p: ArticlePerson): Promise<string | null> {
   }
 }
 
-function ArticleRow({ a }: { a: HealthArticle }) {
+function Articles({ id, title, list }: { id: string; title: string; list: HealthArticle[] }) {
+  if (list.length === 0) return null;
   return (
-    <li className="border-b border-slate-100 last:border-0">
-      <Link href={articlePath(a)} className="group flex flex-col gap-2 py-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-teal rounded-lg">
-        <span><TypeBadge type={a.type} kind={a.kind} /></span>
-        <span className="font-display text-lg sm:text-xl font-bold leading-snug text-slate-900 group-hover:text-brand-teal-ink transition-colors">{a.title}</span>
-        {a.description && <span className="text-sm text-slate-600 leading-relaxed line-clamp-2">{a.description}</span>}
-        <span className="text-sm text-slate-600">
-          <time dateTime={a.publishedAt}>{formatDate(a.publishedAt)}</time>{readingLabel(a.content) ? ` · ${readingLabel(a.content)}` : ""}
-        </span>
-      </Link>
-    </li>
-  );
-}
-
-function Count({ n, label }: { n: number; label: string }) {
-  return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 px-6 py-5">
-      <p className="font-display text-3xl font-bold text-slate-900 tabular-nums">{n.toLocaleString("en-IN")}</p>
-      <p className="text-sm text-slate-600">{label}</p>
-    </div>
+    <section aria-labelledby={id} className="mt-10">
+      <h2 id={id} className={`${WIKI_H2} mb-3.5`}>{title}</h2>
+      <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">{list.map((a) => <li key={a.slug} className="flex min-w-0"><ArticleCard article={a} /></li>)}</ul>
+    </section>
   );
 }
 
@@ -128,94 +111,38 @@ export default async function WriterPage({ params }: PageProps) {
       ...(links.length ? { sameAs: links.map((l) => l.href) } : {}),
     },
   };
-  const breadcrumbs = buildBreadcrumbJsonLd([
-    { name: "Home", path: "/" },
-    { name: "Health Wiki", path: "/health" },
-    { name: p.name, path },
-  ]);
+  const facts = [
+    writer.written.length > 0 && `${writer.written.length} ${writer.written.length === 1 ? "article" : "articles"} written`,
+    doctor && writer.reviewed.length > 0 && `${writer.reviewed.length} ${writer.reviewed.length === 1 ? "article" : "articles"} checked`,
+  ].filter(Boolean).join(" · ");
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800">
+    <WikiFrame crumbs={[{ name: "Home", path: "/" }, { name: "Health Wiki", path: "/health" }, { name: p.name, path }]}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbs) }} />
-      <PatientTopBar wide />
-
-      <main className="flex-1 pb-24">
-        <div className="bg-white border-b border-slate-200">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-slate-500">
-              <Link href="/" className="hover:text-brand-teal shrink-0">Home</Link>
-              <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-              <Link href="/health" className="hover:text-brand-teal whitespace-nowrap shrink-0">Health Wiki</Link>
-              <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="text-slate-800 truncate min-w-0" aria-current="page">{p.name}</span>
-            </nav>
+      <section className="mt-2 flex flex-col items-start gap-5 sm:flex-row sm:gap-7">
+        <PersonAvatar person={p} size={120} />
+        <div className="min-w-0 flex-1">
+          <h1 className={WIKI_TITLE}>{p.name}</h1>
+          {line && <p className="mt-2 text-lg text-dd-teal">{line}</p>}
+          {!doctor && professionLabel(p.profession) && <p className="text-dd-dim">{professionLabel(p.profession)}</p>}
+          {reg && <p className="text-dd-dim">{reg}</p>}
+          {p.profileVerified && <p className="text-dd-dim">{doctor ? "Registration verified" : "Verified by NexEagle"}</p>}
+          {facts && <p className="mt-1 font-semibold text-dd-ink">{facts}</p>}
+          {p.bio && <p className="mt-3.5 max-w-[42em] whitespace-pre-line text-dd-text">{p.bio}</p>}
+          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            {doctorPage && <Link href={doctorPage} className="flex h-[52px] items-center rounded-xl bg-dd-teal px-6 font-bold text-white">Book a visit</Link>}
+            {writer.written.length > 0 && <FollowWriter writerId={p.id} name={p.name} />}
           </div>
-        </div>
-
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
-          <section className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-10 flex flex-col sm:flex-row gap-6 sm:gap-8 items-start">
-            <PersonAvatar person={p} size={112} />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight break-words">{p.name}</h1>
-                {p.profileVerified && (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-teal-50 border border-teal-100 px-2.5 py-1 text-xs font-bold text-brand-teal-ink">
-                    <BadgeCheck className="w-4 h-4" aria-hidden="true" /> {doctor ? "Registration verified" : "Verified by NexEagle"}
-                  </span>
-                )}
-              </div>
-              {line && <p className="text-base text-slate-700 mt-2">{line}</p>}
-              {!doctor && professionLabel(p.profession) && <p className="text-sm font-semibold text-slate-500 mt-0.5">{professionLabel(p.profession)}</p>}
-              {reg && <p className="text-sm text-slate-600 mt-0.5">{reg}</p>}
-              {p.bio && <p className="text-base text-slate-700 leading-relaxed mt-4 max-w-2xl whitespace-pre-line">{p.bio}</p>}
-
-              {links.length > 0 && (
-                <ul className="flex flex-wrap gap-2 mt-5 list-none p-0" aria-label={`${p.name} elsewhere`}>
-                  {links.map((l) => (
-                    <li key={l.label}>
-                      <a href={l.href} target="_blank" rel="me noopener noreferrer nofollow" className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700 hover:border-brand-teal hover:text-brand-teal-ink transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal">
-                        {l.label} <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              <div className="flex flex-wrap items-center gap-3 mt-6">
-                {doctorPage && (
-                  <Link href={doctorPage} className="inline-flex items-center gap-2 min-h-[48px] px-6 rounded-xl bg-brand-teal-ink text-white text-sm font-bold hover:opacity-90 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal">
-                    <CalendarCheck className="w-4 h-4" aria-hidden="true" /> Book a visit
-                  </Link>
-                )}
-                {writer.written.length > 0 && <FollowWriter writerId={p.id} name={p.name} />}
-                <ArticleShare path={path} title={`${p.name} on the Doctor Dekho Health Wiki`} label="Share this page" />
-              </div>
-            </div>
-          </section>
-
-          <section aria-label="Numbers" className="grid grid-cols-2 gap-4 max-w-md">
-            <Count n={writer.written.length} label={writer.written.length === 1 ? "Article written" : "Articles written"} />
-            {doctor && <Count n={writer.reviewed.length} label={writer.reviewed.length === 1 ? "Article reviewed" : "Articles reviewed"} />}
-          </section>
-
-          {writer.written.length > 0 && (
-            <section aria-labelledby="written-heading" className="bg-white rounded-3xl border border-slate-200/80 shadow-sm px-6 sm:px-10 py-6 sm:py-8">
-              <h2 id="written-heading" className="font-display text-xl font-extrabold text-slate-900">Articles</h2>
-              <ul className="list-none p-0 m-0">{writer.written.map((a) => <ArticleRow key={a.slug} a={a} />)}</ul>
-            </section>
+          {links.length > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-x-5" aria-label={`${p.name} elsewhere`}>
+              {links.map((l) => <li key={l.label}><a href={l.href} target="_blank" rel="me noopener noreferrer nofollow" className="flex min-h-[44px] items-center font-semibold text-dd-teal underline underline-offset-[3px]">{l.label}</a></li>)}
+            </ul>
           )}
-
-          {writer.reviewed.length > 0 && (
-            <section aria-labelledby="reviewed-heading" className="bg-white rounded-3xl border border-slate-200/80 shadow-sm px-6 sm:px-10 py-6 sm:py-8">
-              <h2 id="reviewed-heading" className="font-display text-xl font-extrabold text-slate-900">Medically reviewed by {p.name}</h2>
-              <ul className="list-none p-0 m-0">{writer.reviewed.map((a) => <ArticleRow key={a.slug} a={a} />)}</ul>
-            </section>
-          )}
+          <div className="mt-3"><ArticleShare path={path} title={`${p.name} on the Doctor Dekho Health Wiki`} label="Share this page" /></div>
         </div>
-      </main>
-
-      <PatientFooter />
-    </div>
+      </section>
+      <Articles id="written-heading" title="Articles" list={writer.written} />
+      <Articles id="reviewed-heading" title={`Checked by ${p.name}`} list={writer.reviewed} />
+    </WikiFrame>
   );
 }

@@ -34,15 +34,15 @@ function Picture({ src, alt, caption }: { src: string; alt: string; caption: str
   return (
     <figure className="my-8">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} loading="lazy" decoding="async" className="w-full rounded-2xl border border-slate-100 !my-0" />
-      <figcaption className="mt-2.5 text-sm text-slate-600 text-center">{caption}</figcaption>
+      <img src={src} alt={alt} loading="lazy" decoding="async" className="w-full rounded-[14px] border border-dd-line !my-0" />
+      <figcaption className="mt-2.5 text-sm text-dd-text text-center">{caption}</figcaption>
     </figure>
   );
 }
 
 function Video({ id }: { id: string }) {
   return (
-    <div className="my-8 aspect-video rounded-2xl overflow-hidden border border-slate-100 bg-slate-900">
+    <div className="my-8 aspect-video rounded-[14px] overflow-hidden border border-dd-line bg-dd-ink">
       <iframe
         src={youtubeEmbedUrl(id)} title="Video" loading="lazy" className="w-full h-full"
         allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"
@@ -61,7 +61,7 @@ function withCitations(children: ReactNode, referenceCount: number): ReactNode {
     return parts.map((p, i) =>
       "text" in p ? p.text : (
         <a key={`${key}-${i}`} href={`#ref-${p.cite}`} aria-label={`Reference ${p.cite}`}
-          className="mx-0.5 inline-block rounded-md bg-teal-50 px-1.5 text-[0.75em] font-bold leading-5 text-brand-teal-ink no-underline align-[0.25em] hover:bg-teal-100">
+          className="mx-0.5 inline-block rounded-md bg-dd-tint px-1.5 text-[0.75em] font-bold leading-5 text-dd-teal no-underline align-[0.25em] hover:bg-dd-line">
           {p.cite}
         </a>
       ));
@@ -89,7 +89,7 @@ const components = (referenceCount: number): Components => ({
   li: ({ node: _node, children, ...props }) => <li {...props}>{withCitations(children, referenceCount)}</li>,
   td: ({ node: _node, children, ...props }) => <td {...props}>{withCitations(children, referenceCount)}</td>,
   // A wide table scrolls inside its own box, so it never pushes the page sideways on a phone.
-  table: ({ node: _node, ...props }) => <div className="my-6 overflow-x-auto rounded-xl border border-slate-200"><table {...props} className="!my-0 min-w-full" /></div>,
+  table: ({ node: _node, ...props }) => <div className="my-6 overflow-x-auto rounded-xl border border-dd-line"><table {...props} className="!my-0 min-w-full" /></div>,
   a: ({ node: _node, href, children }) => {
     const external = !!href && /^https?:\/\//.test(href);
     return (
@@ -101,7 +101,7 @@ const components = (referenceCount: number): Components => ({
   img: ({ node: _node, src, alt }) =>
     typeof src === "string" && isLocalOrHttps(src) ? (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={src} alt={alt ?? ""} loading="lazy" decoding="async" className="w-full rounded-2xl border border-slate-100" />
+      <img src={src} alt={alt ?? ""} loading="lazy" decoding="async" className="w-full rounded-[14px] border border-dd-line" />
     ) : null,
 });
 
@@ -114,7 +114,7 @@ interface Props {
 export default function ArticleBody({ markdown, referenceCount = 0 }: Props) {
   return (
     <div
-      className="prose prose-slate max-w-none prose-headings:font-display prose-headings:font-bold prose-h2:text-2xl prose-h2:text-slate-900 prose-h2:mt-10 prose-h2:mb-4 prose-h2:border-b prose-h2:border-slate-100 prose-h2:pb-2 prose-h3:text-lg prose-h3:text-slate-900 prose-p:text-slate-600 prose-p:leading-relaxed prose-li:text-slate-600 prose-strong:text-slate-900 prose-a:text-brand-teal prose-a:font-semibold prose-blockquote:border-brand-teal prose-blockquote:text-slate-600 prose-img:my-6 prose-th:bg-slate-50 prose-th:px-3 prose-th:py-2 prose-td:px-3 prose-td:py-2 prose-pre:rounded-xl"
+      className="prose max-w-none text-[17px] leading-[1.65] prose-headings:font-display prose-headings:tracking-[-0.02em] prose-headings:text-dd-ink prose-h2:mb-3 prose-h2:mt-9 prose-h2:text-[24px] prose-h2:font-bold prose-h2:leading-tight prose-h3:text-[19px] prose-h3:font-semibold prose-p:max-w-none prose-p:text-dd-text prose-li:text-dd-text prose-strong:text-dd-ink prose-a:font-semibold prose-a:text-dd-teal prose-a:underline-offset-[3px] prose-blockquote:border-dd-teal prose-blockquote:text-dd-text prose-img:my-6 prose-th:bg-dd-ground prose-th:px-3 prose-th:py-2 prose-th:text-dd-ink prose-td:px-3 prose-td:py-2 prose-td:text-dd-text prose-pre:rounded-xl"
     >
       <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[[rehypeSanitize, schema]]} components={components(referenceCount)}>
         {markdown}

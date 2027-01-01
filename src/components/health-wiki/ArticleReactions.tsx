@@ -48,15 +48,15 @@ export default function ArticleReactions({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="mt-10 pt-6 border-t border-slate-100 flex flex-wrap items-center gap-3">
-      <p className="text-sm font-semibold text-slate-700">Was this article helpful?</p>
+    <div className="mt-10 pt-6 border-t border-dd-line flex flex-wrap items-center gap-3">
+      <p className="text-sm font-semibold text-dd-text">Was this article helpful?</p>
       <button
         type="button"
         onClick={like}
         disabled={liked || busy}
         aria-pressed={liked}
         className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition ${
-          liked ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-white text-slate-700 hover:border-brand-teal hover:text-brand-teal"
+          liked ? "border-dd-line bg-dd-tint text-dd-deep" : "border-dd-line bg-white text-dd-text hover:border-dd-teal hover:text-dd-teal"
         }`}
       >
         <ThumbsUp className="w-4 h-4" aria-hidden="true" />

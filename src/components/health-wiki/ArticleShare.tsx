@@ -5,7 +5,7 @@ import { Check, Link2 } from "lucide-react";
 import { SITE_URL } from "@/lib/site";
 
 const BUTTON =
-  "inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700 hover:border-brand-teal hover:text-brand-teal-ink transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal";
+  "inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl border border-dd-line bg-white text-sm font-bold text-dd-text hover:border-dd-teal hover:text-dd-teal transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-dd-teal";
 
 /** The addresses that open each app's own share window with this article filled in. */
 export function shareLinks(title: string, url: string) {
@@ -34,12 +34,12 @@ export default function ArticleShare({ path, title, label = "Share this article"
   const out = { target: "_blank", rel: "noopener noreferrer" } as const;
   return (
     <div className="flex flex-wrap items-center gap-2" role="group" aria-label={label}>
-      <span className="text-sm font-semibold text-slate-600 mr-1">Share</span>
+      <span className="text-sm font-semibold text-dd-text mr-1">Share</span>
       <a className={BUTTON} href={links.whatsapp} {...out}>WhatsApp</a>
       <a className={BUTTON} href={links.linkedin} {...out}>LinkedIn</a>
       <a className={BUTTON} href={links.x} {...out}>X</a>
       <button type="button" className={BUTTON} onClick={copy}>
-        {copied ? <Check className="w-4 h-4 text-brand-teal-ink" aria-hidden="true" /> : <Link2 className="w-4 h-4" aria-hidden="true" />}
+        {copied ? <Check className="w-4 h-4 text-dd-teal" aria-hidden="true" /> : <Link2 className="w-4 h-4" aria-hidden="true" />}
         <span aria-live="polite">{copied ? "Link copied" : "Copy link"}</span>
       </button>
     </div>

@@ -5,15 +5,15 @@ import { Info } from "lucide-react";
 export function SectorNotice({ kind }: { kind?: string | null }) {
   if (kind === "OPINION") {
     return (
-      <div role="note" className="flex gap-3 items-start rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600 mb-8">
-        <Info className="w-4 h-4 mt-0.5 text-slate-400 shrink-0" aria-hidden="true" />
-        <p><b className="text-slate-800">Opinion.</b> These are the writer&apos;s own views, not those of Doctor Dekho, and not medical advice. For your own health, talk to a doctor.</p>
+      <div role="note" className="flex gap-3 items-start rounded-[14px] border border-dd-line bg-dd-ground px-4 py-3 text-sm text-dd-text mb-8">
+        <Info className="w-4 h-4 mt-0.5 text-dd-dim shrink-0" aria-hidden="true" />
+        <p><b className="text-dd-ink">Opinion.</b> These are the writer&apos;s own views, not those of Doctor Dekho, and not medical advice. For your own health, talk to a doctor.</p>
       </div>
     );
   }
   return (
-    <div role="note" className="flex gap-3 items-start rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600 mb-8">
-      <Info className="w-4 h-4 mt-0.5 text-slate-400 shrink-0" aria-hidden="true" />
+    <div role="note" className="flex gap-3 items-start rounded-[14px] border border-dd-line bg-dd-ground px-4 py-3 text-sm text-dd-text mb-8">
+      <Info className="w-4 h-4 mt-0.5 text-dd-dim shrink-0" aria-hidden="true" />
       <p>This article is not medical advice. It reports on developments in the health sector. For your own health, talk to a doctor.</p>
     </div>
   );
@@ -22,7 +22,7 @@ export function SectorNotice({ kind }: { kind?: string | null }) {
 /** Payment, employer or product link the author declared. */
 export function Disclosure({ text }: { text: string }) {
   return (
-    <div role="note" className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 mb-8">
+    <div role="note" className="rounded-[14px] border border-dd-line bg-dd-ground px-4 py-3 text-sm text-dd-text mb-8">
       <span className="font-bold">Disclosure: </span>{text}
     </div>
   );
@@ -52,7 +52,7 @@ export function linkifyReference(text: string): ReactNode[] {
       label = href;
     }
     out.push(
-      <a key={key++} href={href} target="_blank" rel="noopener noreferrer nofollow ugc" className="text-brand-teal font-semibold break-words hover:underline">
+      <a key={key++} href={href} target="_blank" rel="noopener noreferrer nofollow ugc" className="text-dd-teal font-semibold break-words hover:underline">
         {label}
       </a>,
     );
@@ -67,10 +67,10 @@ export function linkifyReference(text: string): ReactNode[] {
 export function ReferencesList({ items }: { items: string[] }) {
   if (items.length === 0) return null;
   return (
-    <section aria-labelledby="references-heading" className="mt-10 pt-6 border-t border-slate-100">
-      <h2 id="references-heading" className="font-display text-lg font-bold text-slate-900 mb-3">References</h2>
-      <ol className="list-decimal pl-5 space-y-1.5 text-sm text-slate-600">
-        {items.map((r, i) => <li key={i} id={`ref-${i + 1}`} className="scroll-mt-28 target:bg-teal-50 target:rounded-md">{linkifyReference(r)}</li>)}
+    <section aria-labelledby="references-heading" className="mt-10 pt-6 border-t border-dd-line">
+      <h2 id="references-heading" className="font-display text-lg font-bold text-dd-ink mb-3">References</h2>
+      <ol className="list-decimal pl-5 space-y-1.5 text-sm text-dd-text">
+        {items.map((r, i) => <li key={i} id={`ref-${i + 1}`} className="scroll-mt-28 target:bg-dd-tint target:rounded-md">{linkifyReference(r)}</li>)}
       </ol>
     </section>
   );

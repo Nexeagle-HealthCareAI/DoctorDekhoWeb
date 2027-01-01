@@ -1,145 +1,58 @@
 "use client";
 
-import { SITE_URL } from "@/lib/site";
-import Link from "next/link";
-import { ChevronLeft, FlaskConical, MapPin, Navigation, Phone, Mail, ShieldCheck } from "lucide-react";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
-import PatientTopBar from "@/components/patient/PatientTopBar";
+import { kmText } from "@/components/patient/DoctorCard";
+import DoctorLocationMap from "@/components/patient/DoctorLocationMap";
 import PatientFooter from "@/components/patient/PatientFooter";
+import PatientTopBar from "@/components/patient/PatientTopBar";
 import ShareButton from "@/components/patient/ShareButton";
-import type { Lab } from "@/data/labs";
-import { getLabDirectionsUrl } from "@/data/labs";
 import { useNavigation } from "@/components/navigation/NavigationProvider";
+import type { Lab } from "@/data/labs";
+import { haversineDistance } from "@/lib/geo";
+import { useTranslation } from "@/lib/i18n/I18nContext";
+import { usePatientPoint } from "@/lib/location/usePatientPoint";
 import { joinAddress } from "@/lib/navigation";
+import { toDialablePhone } from "@/lib/phone";
+import { SITE_URL } from "@/lib/site";
 
-interface LabDetailClientProps {
-  lab: Lab;
-  canonicalSlug: string;
-}
+const H2 = "mb-2 mt-6 font-display text-xl font-semibold leading-tight tracking-normal";
 
-// Mirrors DoctorDetailClient.tsx's card-sectioned layout (identity, address+directions, About,
-// test categories, contact) but single-column -- no BookingPanel/ReviewsSection, since a lab
-// listing is discoverability only (see the plan's Out of Scope).
-export default function LabDetailClient({ lab, canonicalSlug }: LabDetailClientProps) {
-  const canNavigate = getLabDirectionsUrl(lab) !== null;
+/** One lab: where it is, how to reach it, and the tests it does. Laid out as a hospital's page is. */
+export default function LabDetailClient({ lab, canonicalSlug }: { lab: Lab; canonicalSlug: string }) {
+  const { t } = useTranslation();
   const { openNavigation } = useNavigation();
-  const locationLine = [lab.city, lab.state].filter(Boolean).join(", ");
+  const { point } = usePatientPoint();
+  const hasPin = lab.latitude != null && lab.longitude != null;
+  const km = point && hasPin ? kmText(haversineDistance(point.lat, point.lon, lab.latitude!, lab.longitude!)) : null;
+  const address = joinAddress(lab.address, lab.city, lab.state, lab.pincode);
+  const phone = toDialablePhone(lab.contactPhone);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800">
+    <div className="flex min-h-screen flex-col bg-dd-ground text-[15px] leading-[1.4] text-dd-ink">
       <AnalyticsTracker title={`${lab.name} | NexEagle Doctor Dekho`} />
-      <PatientTopBar showBackButton />
-
-      <main className="flex-1 pb-24 lg:pb-0">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <Link
-            href="/labs"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-brand-teal transition mb-6"
-          >
-            <ChevronLeft className="w-4 h-4" /> All Labs
-          </Link>
-
-          <div className="space-y-6">
-            {/* Identity */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6">
-              <div className="flex gap-5 items-start">
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br from-teal-500 to-emerald-500 text-white flex items-center justify-center shadow-md shrink-0">
-                  <FlaskConical className="w-11 h-11" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-4 flex-wrap">
-                    <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">{lab.name}</h1>
-                    <ShareButton
-                      title={`${lab.name} | Doctor Dekho`}
-                      text={`${lab.name}${locationLine ? ` in ${locationLine}` : ""}`}
-                      url={`${SITE_URL}/labs/${canonicalSlug}`}
-                    />
-                  </div>
-                  {locationLine && <p className="text-sm text-slate-500 mt-1">{locationLine}</p>}
-                  {lab.registrationNumber && (
-                    <p className="flex items-center gap-1.5 text-xs text-slate-400 mt-2">
-                      <ShieldCheck className="w-3.5 h-3.5 text-brand-teal" />
-                      Registration No: {lab.registrationNumber}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Address + directions */}
-            {(lab.address || lab.city) && (
-              <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6">
-                <h2 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-brand-teal" /> Address
-                </h2>
-                {lab.address && <p className="text-sm text-slate-600">{lab.address}</p>}
-                <p className="text-sm text-slate-500 mt-1">{[lab.city, lab.state, lab.pincode].filter(Boolean).join(", ")}</p>
-                {canNavigate && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openNavigation({
-                        name: lab.name,
-                        latitude: lab.latitude,
-                        longitude: lab.longitude,
-                        address: joinAddress(lab.address, lab.city, lab.state, lab.pincode),
-                      })
-                    }
-                    className="inline-flex items-center gap-1.5 mt-4 text-sm font-bold text-brand-teal hover:text-teal-700"
-                  >
-                    <Navigation className="w-4 h-4" /> Get Directions
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* About */}
-            {lab.description && (
-              <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6">
-                <h2 className="text-sm font-bold text-slate-900 mb-3">About</h2>
-                <p className="text-sm text-slate-600 leading-relaxed">{lab.description}</p>
-              </div>
-            )}
-
-            {/* Test categories */}
-            {lab.testCategories.length > 0 && (
-              <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6">
-                <h2 className="text-sm font-bold text-slate-900 mb-3">Test Categories</h2>
-                <div className="flex flex-wrap gap-2">
-                  {lab.testCategories.map((category) => (
-                    <span
-                      key={category}
-                      className="px-3 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-slate-600 text-xs font-semibold"
-                    >
-                      {category}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Contact */}
-            {(lab.contactPhone || lab.contactEmail) && (
-              <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6">
-                <h2 className="text-sm font-bold text-slate-900 mb-3">Contact</h2>
-                <div className="space-y-2">
-                  {lab.contactPhone && (
-                    <a href={`tel:${lab.contactPhone}`} className="flex items-center gap-2 text-sm text-slate-600 hover:text-brand-teal">
-                      <Phone className="w-4 h-4 text-slate-400" /> {lab.contactPhone}
-                    </a>
-                  )}
-                  {lab.contactEmail && (
-                    <a href={`mailto:${lab.contactEmail}`} className="flex items-center gap-2 text-sm text-slate-600 hover:text-brand-teal">
-                      <Mail className="w-4 h-4 text-slate-400" /> {lab.contactEmail}
-                    </a>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
+      <PatientTopBar showBackButton location />
+      <main className="mx-auto w-full max-w-[640px] flex-1 px-4 py-5 md:py-7">
+        <h1 className="font-display text-[22px] font-bold leading-tight tracking-[-0.02em] md:text-[26px]">{lab.name}{lab.city ? `, ${lab.city}` : ""}</h1>
+        {address && <p className="mt-1.5 text-dd-text">{address}</p>}
+        {km && <p className="mt-0.5 font-semibold">{t("card.kmFromYou", { km })}</p>}
+        <div className="mt-3 grid auto-cols-fr grid-flow-col gap-2.5">
+          {(hasPin || address) && (
+            <button type="button" onClick={() => openNavigation({ name: lab.name, latitude: lab.latitude, longitude: lab.longitude, address })} className="h-[52px] rounded-xl bg-dd-teal font-semibold text-white">{t("doctorCard.directions")}</button>
+          )}
+          {phone && <a href={phone.href} className="flex h-[52px] items-center justify-center rounded-xl border-[1.5px] border-dd-teal bg-white font-semibold text-dd-deep">{t("labs.call")}</a>}
         </div>
+        {hasPin && <div className="mt-3"><DoctorLocationMap latitude={lab.latitude!} longitude={lab.longitude!} from={point} label={lab.name} address={address} /></div>}
+        {lab.testCategories.length > 0 && (
+          <section>
+            <h2 className={H2}>{t("labs.tests")}</h2>
+            <ul className="grid grid-cols-2 gap-x-7">{lab.testCategories.map((c) => <li key={c} className="flex min-h-[44px] items-center border-t border-dd-line py-2 font-semibold">{c}</li>)}</ul>
+          </section>
+        )}
+        {lab.description && <section><h2 className={H2}>{t("labs.about")}</h2><p className="text-dd-text">{lab.description}</p></section>}
+        {lab.registrationNumber && <p className="mt-6 text-sm text-dd-dim">{t("labs.registration")}: {lab.registrationNumber}</p>}
+        {lab.contactEmail && <p className="mt-1"><a href={`mailto:${lab.contactEmail}`} className="inline-flex min-h-[44px] items-center font-semibold text-dd-teal underline underline-offset-[3px]">{lab.contactEmail}</a></p>}
+        <div className="mt-3"><ShareButton title={`${lab.name} | Doctor Dekho`} text={`${lab.name}${lab.city ? ` in ${lab.city}` : ""}`} url={`${SITE_URL}/labs/${canonicalSlug}`} /></div>
       </main>
-
       <PatientFooter />
     </div>
   );

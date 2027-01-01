@@ -33,24 +33,24 @@ export default function FollowAnswer({ action }: { action: "confirm" | "stop" })
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-8 sm:p-10 text-center max-w-lg mx-auto">
+    <div className="bg-white rounded-[14px] border border-dd-line p-8 sm:p-10 text-center max-w-lg mx-auto">
       {done ? (
         <div role="status">
-          <h1 className="font-display text-2xl font-extrabold text-slate-900">{t.doneTitle}{action === "confirm" && done.writerName ? ` ${done.writerName}` : ""}</h1>
-          <p className="text-slate-700 mt-3">
+          <h1 className="font-display text-2xl font-bold text-dd-ink">{t.doneTitle}{action === "confirm" && done.writerName ? ` ${done.writerName}` : ""}</h1>
+          <p className="text-dd-text mt-3">
             {action === "confirm"
               ? `We will email you when ${done.writerName ?? "this writer"} publishes a new article. Every email has a link to stop.`
               : `You will get no more emails about ${done.writerName ? `${done.writerName}'s` : "this writer's"} articles.`}
           </p>
-          <Link href="/health" className="inline-block mt-6 text-sm font-bold text-brand-teal-ink hover:underline">Go to the Health Wiki</Link>
+          <Link href="/health" className="inline-block mt-6 text-sm font-bold text-dd-teal hover:underline">Go to the Health Wiki</Link>
         </div>
       ) : (
         <>
-          <h1 className="font-display text-2xl font-extrabold text-slate-900">{t.title}</h1>
-          <p className="text-slate-700 mt-3">{token ? t.ask : "This link is not complete. Open the link from the email again."}</p>
+          <h1 className="font-display text-2xl font-bold text-dd-ink">{t.title}</h1>
+          <p className="text-dd-text mt-3">{token ? t.ask : "This link is not complete. Open the link from the email again."}</p>
           {token && (
             <button type="button" onClick={go} disabled={busy}
-              className="mt-6 inline-flex items-center justify-center min-h-[48px] px-6 rounded-xl bg-brand-teal-ink text-white text-sm font-bold hover:opacity-90 disabled:opacity-60 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal">
+              className="mt-6 inline-flex items-center justify-center min-h-[48px] px-6 rounded-xl bg-dd-teal text-white text-sm font-bold hover:bg-dd-deep disabled:opacity-60 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dd-teal">
               {busy ? t.busy : t.button}
             </button>
           )}

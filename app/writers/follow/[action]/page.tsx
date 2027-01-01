@@ -13,8 +13,8 @@ export const metadata: Metadata = { title: "Follow a writer", robots: { index: f
 export default function FollowAnswerPage({ params }: { params: { action: string } }) {
   if (params.action !== "confirm" && params.action !== "stop") notFound();
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800">
-      <PatientTopBar wide />
+    <div className="min-h-screen bg-dd-ground flex flex-col font-sans text-dd-ink">
+      <PatientTopBar showBackButton />
       <main className="flex-1 px-4 py-12 sm:py-20">
         <Suspense fallback={null}><FollowAnswer action={params.action} /></Suspense>
       </main>

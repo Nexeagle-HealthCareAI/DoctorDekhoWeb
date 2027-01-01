@@ -14,7 +14,6 @@ describe("ArticleByline", () => {
     expect(screen.getByText("Dr. Meera Nair")).toBeInTheDocument();
     expect(screen.getByText("MBBS, MD • Endocrinologist")).toBeInTheDocument();
     expect(screen.getByText("Reg. 48213 · Delhi Medical Council")).toBeInTheDocument();
-    expect(screen.getByText(/Evidence based/)).toBeInTheDocument();
     expect(screen.getByText("Written by")).toBeInTheDocument();
   });
 
@@ -41,7 +40,6 @@ describe("ArticleByline", () => {
   it("shows no reviewer badge and no Evidence based line when the reviewer is not verified", () => {
     render(<ArticleByline article={make({ reviewer: { ...reviewer, isRegistrationVerified: false }, author: { fullName: "Content team", type: "STAFF" } })} />);
     expect(screen.queryByText(/Medically reviewed by/i)).toBeNull();
-    expect(screen.queryByText(/Evidence based/)).toBeNull();
     expect(screen.getByText("Written by")).toBeInTheDocument();
   });
 

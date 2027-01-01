@@ -1,41 +1,30 @@
 import Link from "next/link";
-import { BookOpen, ShieldCheck } from "lucide-react";
 import { formatDate } from "@/lib/health-wiki/format";
+import { readingLabel } from "@/lib/health-wiki/reading";
 import { articlePath } from "@/lib/health-wiki/seo";
 import type { HealthArticle } from "@/lib/health-wiki/types";
-import ArticleCover from "./ArticleCover";
 import TypeBadge from "./TypeBadge";
 
+/** One article in a list: what it is about, which doctor stands behind it, and how long it takes to read. */
 export default function ArticleCard({ article, priority = false }: { article: HealthArticle; priority?: boolean }) {
   const { reviewer, author } = article;
   return (
-    <Link
-      href={articlePath(article)}
-      className="group flex flex-col w-full bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden hover:shadow-md hover:border-brand-teal/30 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal"
-    >
-      {article.coverImageUrl ? (
-        <ArticleCover src={article.coverImageUrl} alt="" priority={priority} />
-      ) : (
-        <div aria-hidden="true" className="w-full aspect-video bg-gradient-to-br from-brand-teal/15 to-brand-sky/15 flex items-center justify-center">
-          <BookOpen className="w-10 h-10 text-brand-teal/70" />
-        </div>
-      )}
-      <div className="flex flex-col gap-3 p-5 flex-1">
-        <TypeBadge type={article.type} kind={article.kind} />
-        <h2 className="font-display text-lg font-extrabold text-slate-900 leading-snug group-hover:text-brand-teal transition-colors">{article.title}</h2>
-        <p className="text-sm text-slate-500 leading-relaxed line-clamp-3">{article.description}</p>
-        <div className="mt-auto pt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
-          {reviewer ? (
-            <span className="flex items-center gap-1 text-emerald-600 font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" /> Reviewed by {reviewer.name}
-            </span>
-          ) : author ? (
-            <span>By {author.name}</span>
-          ) : null}
-          <span aria-hidden="true">·</span>
-          <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>
-        </div>
-      </div>
+    <Link href={articlePath(article)} className="group flex w-full min-w-0 flex-col rounded-[14px] border border-dd-line bg-white p-4 hover:border-dd-teal">
+      <span className="flex items-start justify-between gap-3.5">
+        <span className="min-w-0">
+          <TypeBadge type={article.type} kind={article.kind} />
+          <h2 className="mt-1 break-words font-sans text-[17px] font-bold leading-[1.35] tracking-normal text-dd-ink group-hover:text-dd-teal">{article.title}</h2>
+        </span>
+        {article.coverImageUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={article.coverImageUrl} alt="" width={96} height={72} loading={priority ? "eager" : "lazy"} decoding="async" className="h-[72px] w-24 shrink-0 rounded-[10px] bg-dd-tint object-cover object-right" />
+        )}
+      </span>
+      {article.description && <span className="mt-2 line-clamp-2 text-[15px] leading-normal text-dd-text">{article.description}</span>}
+      <span className="mt-auto block pt-3 text-sm text-dd-dim">
+        {reviewer ? <span className="block font-semibold text-dd-ink">Checked by {reviewer.name}</span> : author ? <span className="block font-semibold text-dd-ink">By {author.name}</span> : null}
+        <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>{readingLabel(article.content) ? ` · ${readingLabel(article.content)}` : ""}
+      </span>
     </Link>
   );
 }

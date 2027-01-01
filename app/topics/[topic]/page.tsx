@@ -40,7 +40,7 @@ export default async function TopicPage({ params }: Props) {
       intro={topic.about}
       tools={<>
         <WikiSearchBox />
-        {others.length > 1 && <div className="mb-8"><TopicChips slugs={others} current={topic.slug} label="All topics" /></div>}
+        {others.length > 1 && <TopicChips slugs={others} current={topic.slug} label="All topics" />}
       </>}
       articles={articles}
       empty={{ title: "No articles on this topic yet", text: "Be the first to write one." }}

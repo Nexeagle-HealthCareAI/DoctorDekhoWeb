@@ -72,62 +72,62 @@ export default function ReaderComments({ slug, medical }: { slug: string; medica
   const count = data.comments.length;
 
   return (
-    <section aria-labelledby={`${id}-h`} className="mt-12 pt-8 border-t border-slate-200">
-      <h2 id={`${id}-h`} className="font-display text-xl font-extrabold text-slate-900 flex items-center gap-2">
-        <MessageSquare className="w-5 h-5 text-slate-400" aria-hidden="true" /> {count === 0 ? "Comments" : `Comments (${count.toLocaleString("en-IN")})`}
+    <section aria-labelledby={`${id}-h`} className="mt-12 pt-8 border-t border-dd-line">
+      <h2 id={`${id}-h`} className="font-display text-xl font-bold text-dd-ink flex items-center gap-2">
+        <MessageSquare className="w-5 h-5 text-dd-dim" aria-hidden="true" /> {count === 0 ? "Comments" : `Comments (${count.toLocaleString("en-IN")})`}
       </h2>
 
       {data.open ? (
-        <form onSubmit={submit} noValidate className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-3">
+        <form onSubmit={submit} noValidate className="mt-4 rounded-[14px] border border-dd-line bg-dd-ground p-4 sm:p-5 space-y-3">
           <div>
-            <label htmlFor={`${id}-name`} className="block text-sm font-bold text-slate-900 mb-1">Your name</label>
+            <label htmlFor={`${id}-name`} className="block text-sm font-bold text-dd-ink mb-1">Your name</label>
             <input id={`${id}-name`} value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME_MAX} autoComplete="name"
-              className="w-full sm:max-w-xs min-h-[48px] rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20" />
+              className="w-full sm:max-w-xs min-h-[48px] rounded-xl border border-dd-edge bg-white px-4 text-base text-dd-ink focus:outline-none focus:border-dd-teal focus:ring-2 focus:ring-dd-teal" />
           </div>
           <div>
-            <label htmlFor={`${id}-body`} className="block text-sm font-bold text-slate-900 mb-1">Your comment</label>
+            <label htmlFor={`${id}-body`} className="block text-sm font-bold text-dd-ink mb-1">Your comment</label>
             <textarea id={`${id}-body`} value={body} onChange={(e) => setBody(e.target.value)} rows={4} maxLength={BODY_MAX} aria-describedby={`${id}-note`}
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20" />
+              className="w-full rounded-xl border border-dd-edge bg-white px-4 py-3 text-base text-dd-ink focus:outline-none focus:border-dd-teal focus:ring-2 focus:ring-dd-teal" />
           </div>
-          <p id={`${id}-note`} className="text-xs text-slate-600">
+          <p id={`${id}-note`} className="text-xs text-dd-text">
             Shown to everyone with your name, and you cannot edit or remove it later. No web addresses, email addresses or phone numbers.
             {medical && " Comments are not medical advice: for your own health, please see a doctor."}
           </p>
           {error && <p role="alert" className="text-sm font-medium text-red-600">{error}</p>}
-          {notice && <p role="status" className="text-sm font-semibold text-brand-teal-ink">{notice}</p>}
-          <button type="submit" disabled={busy} className="min-h-[48px] px-6 rounded-xl bg-brand-teal-ink text-white text-sm font-bold hover:opacity-90 disabled:opacity-60 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal">
+          {notice && <p role="status" className="text-sm font-semibold text-dd-teal">{notice}</p>}
+          <button type="submit" disabled={busy} className="min-h-[48px] px-6 rounded-xl bg-dd-teal text-white text-sm font-bold hover:bg-dd-deep disabled:opacity-60 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dd-teal">
             {busy ? "Posting…" : "Post comment"}
           </button>
         </form>
       ) : (
-        <p className="mt-4 text-sm text-slate-600">Comments are closed on this article.</p>
+        <p className="mt-4 text-sm text-dd-text">Comments are closed on this article.</p>
       )}
 
       {count === 0 ? (
-        <p className="mt-6 text-sm text-slate-600">No comments yet. Be the first.</p>
+        <p className="mt-6 text-sm text-dd-text">No comments yet. Be the first.</p>
       ) : (
         <ul className="mt-6 list-none p-0 m-0 space-y-6">
           {data.comments.map((c) => (
             <li key={c.id}>
-              <p className="text-sm"><b className="text-slate-900">{c.name}</b> <span className="text-slate-500">· <time dateTime={c.createdAt}>{when(c.createdAt)}</time></span></p>
-              <p className="text-base text-slate-800 leading-relaxed whitespace-pre-line break-words mt-1">{c.body}</p>
+              <p className="text-sm"><b className="text-dd-ink">{c.name}</b> <span className="text-dd-dim">· <time dateTime={c.createdAt}>{when(c.createdAt)}</time></span></p>
+              <p className="text-base text-dd-ink leading-relaxed whitespace-pre-line break-words mt-1">{c.body}</p>
               {reported[c.id] ? (
-                <p role="status" className="text-xs text-slate-500 mt-1">{reported[c.id]}</p>
+                <p role="status" className="text-xs text-dd-dim mt-1">{reported[c.id]}</p>
               ) : (
-                <button type="button" onClick={() => report(c.id)} className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800 min-h-[32px]">
+                <button type="button" onClick={() => report(c.id)} className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-dd-dim hover:text-dd-ink min-h-[32px]">
                   <Flag className="w-3.5 h-3.5" aria-hidden="true" /> Report<span className="sr-only"> the comment by {c.name}</span>
                 </button>
               )}
               {c.replies.length > 0 && (
-                <ul className="list-none p-0 mt-3 ml-4 sm:ml-6 pl-4 border-l-2 border-teal-100 space-y-4">
+                <ul className="list-none p-0 mt-3 ml-4 sm:ml-6 pl-4 border-l-2 border-dd-line space-y-4">
                   {c.replies.map((r) => (
                     <li key={r.id}>
                       <p className="text-sm flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <b className="text-slate-900">{r.name}</b>
-                        <span className="inline-flex items-center gap-1 rounded-md bg-teal-50 border border-teal-100 px-1.5 py-0.5 text-[11px] font-bold text-brand-teal-ink"><BadgeCheck className="w-3 h-3" aria-hidden="true" />{REPLY_ROLE_LABEL[r.role] ?? "Author"}</span>
-                        <span className="text-slate-500">· <time dateTime={r.createdAt}>{when(r.createdAt)}</time></span>
+                        <b className="text-dd-ink">{r.name}</b>
+                        <span className="inline-flex items-center gap-1 rounded-md bg-dd-tint border border-dd-line px-1.5 py-0.5 text-[11px] font-bold text-dd-teal"><BadgeCheck className="w-3 h-3" aria-hidden="true" />{REPLY_ROLE_LABEL[r.role] ?? "Author"}</span>
+                        <span className="text-dd-dim">· <time dateTime={r.createdAt}>{when(r.createdAt)}</time></span>
                       </p>
-                      <p className="text-base text-slate-800 leading-relaxed whitespace-pre-line break-words mt-1">{r.body}</p>
+                      <p className="text-base text-dd-ink leading-relaxed whitespace-pre-line break-words mt-1">{r.body}</p>
                     </li>
                   ))}
                 </ul>

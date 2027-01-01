@@ -33,11 +33,11 @@ export function ArticleLanguages({ hindi, children }: { hindi: boolean; children
   if (!hindi) return <Ctx.Provider value="en">{children}</Ctx.Provider>;
   return (
     <Ctx.Provider value={lang}>
-      <div role="group" aria-label="Language of this article" className="mb-5 inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
-        <Languages className="w-4 h-4 text-slate-500 mx-2" aria-hidden="true" />
+      <div role="group" aria-label="Language of this article" className="mb-5 inline-flex items-center gap-1 rounded-xl border border-dd-line bg-dd-ground p-1">
+        <Languages className="w-4 h-4 text-dd-dim mx-2" aria-hidden="true" />
         {([["en", "English", "en"], ["hi", "हिन्दी", "hi"]] as const).map(([value, label, code]) => (
           <button key={value} type="button" lang={code} aria-pressed={lang === value} onClick={() => choose(value)}
-            className={`min-h-[40px] px-4 rounded-lg text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal ${lang === value ? "bg-white text-brand-teal-ink shadow-sm border border-slate-200" : "text-slate-600 hover:text-slate-900"}`}>
+            className={`min-h-[40px] px-4 rounded-lg text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-dd-teal ${lang === value ? "bg-white text-dd-teal border border-dd-line" : "text-dd-text hover:text-dd-ink"}`}>
             {label}
           </button>
         ))}
