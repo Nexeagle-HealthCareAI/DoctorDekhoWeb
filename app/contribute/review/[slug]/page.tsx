@@ -78,9 +78,9 @@ export default function ReviewPage({ params }: { params: { slug: string } }) {
         <div className="space-y-6 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
         {canDecide && (
           <aside className={`${card} p-5 space-y-5`} aria-label="Your review">
-            <h2 className="font-display font-bold text-slate-900">Your review</h2>
-            <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 text-xs text-slate-600 space-y-0.5">
-              <p className="font-bold text-slate-800">The badge will show</p>
+            <h2 className="font-display font-bold text-dd-ink">Your review</h2>
+            <div className="rounded-xl bg-dd-ground border border-dd-line p-3 text-xs text-dd-text space-y-0.5">
+              <p className="font-bold text-dd-ink">The badge will show</p>
               <p>{me.fullName}</p>
               {(me.qualification || me.speciality) && <p>{[me.qualification, me.speciality].filter(Boolean).join(" • ")}</p>}
               {me.registrationNumber && <p>Reg. {me.registrationNumber}{me.registrationCouncil ? ` · ${me.registrationCouncil}` : ""}</p>}
@@ -88,9 +88,9 @@ export default function ReviewPage({ params }: { params: { slug: string } }) {
             {!verified && <Banner tone="warn">Your registration is not verified yet. If you approve, the article goes live after it is verified.</Banner>}
 
             {confirming ? (
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 space-y-3" role="alertdialog" aria-label="Confirm approval">
-                <p className="font-bold text-emerald-900">Approve this article?</p>
-                <p className="text-sm text-emerald-900">{verified ? "It goes live on Doctor Dekho right away, with your name as reviewer." : "It is saved as approved and goes live once your registration is verified."}</p>
+              <div className="rounded-[14px] border border-dd-line bg-dd-tint p-4 space-y-3" role="alertdialog" aria-label="Confirm approval">
+                <p className="font-bold text-dd-deep">Approve this article?</p>
+                <p className="text-sm text-dd-deep">{verified ? "It goes live on Doctor Dekho right away, with your name as reviewer." : "It is saved as approved and goes live once your registration is verified."}</p>
                 <div className="flex gap-2">
                   <button type="button" onClick={approve} disabled={busy} className={primaryBtn}>Approve</button>
                   <button type="button" onClick={() => setConfirming(false)} disabled={busy} className={secondaryBtn}>Cancel</button>
@@ -98,16 +98,16 @@ export default function ReviewPage({ params }: { params: { slug: string } }) {
               </div>
             ) : (
               <>
-                <label className="flex gap-3 items-start text-sm text-slate-700 cursor-pointer">
-                  <input type="checkbox" className="mt-0.5 w-4 h-4 accent-[hsl(var(--brand-teal))]" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
+                <label className="flex gap-3 items-start text-sm text-dd-text cursor-pointer">
+                  <input type="checkbox" className="mt-0.5 w-4 h-4 accent-[hsl(var(--dd-teal))]" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
                   <span>I have checked this article for medical accuracy.</span>
                 </label>
                 <button type="button" disabled={!checked || busy} onClick={() => setConfirming(true)} className={`${primaryBtn} w-full`}>Approve</button>
 
-                <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                  <label htmlFor="changes" className="block text-sm font-bold text-slate-800">Need changes?</label>
+                <div className="space-y-1.5 pt-2 border-t border-dd-line">
+                  <label htmlFor="changes" className="block text-sm font-bold text-dd-ink">Need changes?</label>
                   <textarea id="changes" rows={4} className={input} placeholder="Tell the writer what to fix. For example: add when to see a doctor." value={comment} onChange={(e) => setComment(e.target.value)} />
-                  {commentError && <p role="alert" className="text-xs font-medium text-red-600">{commentError}</p>}
+                  {commentError && <p role="alert" className="text-xs font-medium text-[#a3341a]">{commentError}</p>}
                 </div>
                 <button type="button" disabled={busy} onClick={requestChanges} className={`${secondaryBtn} w-full`}>Request changes</button>
               </>

@@ -9,9 +9,9 @@ import { input } from "./ui";
 
 export const MAX_CO_AUTHORS = 5;
 const STATUS: Record<string, { label: string; tone: string }> = {
-  INVITED: { label: "Invited", tone: "bg-amber-50 text-amber-800 border-amber-200" },
-  ACCEPTED: { label: "Accepted", tone: "bg-teal-50 text-brand-teal-ink border-teal-100" },
-  DECLINED: { label: "Declined", tone: "bg-slate-100 text-slate-600 border-slate-200" },
+  INVITED: { label: "Invited", tone: "bg-[#fdf3e3] text-[#7a4a06] border-[#ecd3a6]" },
+  ACCEPTED: { label: "Accepted", tone: "bg-dd-tint text-dd-teal border-dd-line" },
+  DECLINED: { label: "Declined", tone: "bg-dd-ground text-dd-text border-dd-line" },
 };
 
 /**
@@ -60,20 +60,20 @@ export default function CoAuthorsPanel({ slug, disabled, panelClass, titleClass 
 
   return (
     <section className={panelClass} aria-labelledby="af-coauthors">
-      <h2 id="af-coauthors" className={titleClass}>Co-authors <span className="font-normal text-slate-400">(optional)</span></h2>
-      <p className="text-xs text-slate-500">Invite someone you wrote this with. Their name appears on the article after they accept.</p>
+      <h2 id="af-coauthors" className={titleClass}>Co-authors <span className="font-normal text-dd-dim">(optional)</span></h2>
+      <p className="text-xs text-dd-dim">Invite someone you wrote this with. Their name appears on the article after they accept.</p>
 
       {list.length > 0 && (
         <ul className="space-y-2 list-none p-0">
           {list.map((p) => (
             <li key={p.contributorId} className="flex items-center gap-2 text-sm">
               <div className="min-w-0 flex-1">
-                <p className="font-semibold text-slate-900 truncate">{p.name}</p>
-                {p.line && <p className="text-xs text-slate-500 truncate">{p.line}</p>}
+                <p className="font-semibold text-dd-ink truncate">{p.name}</p>
+                {p.line && <p className="text-xs text-dd-dim truncate">{p.line}</p>}
               </div>
               <span className={`px-2 py-0.5 rounded-full border text-[11px] font-bold ${STATUS[p.status ?? "INVITED"]?.tone ?? STATUS.INVITED.tone}`}>{STATUS[p.status ?? "INVITED"]?.label ?? "Invited"}</span>
               {!disabled && (
-                <button type="button" aria-label={`Remove ${p.name}`} disabled={busy} className="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal"
+                <button type="button" aria-label={`Remove ${p.name}`} disabled={busy} className="p-1 rounded-lg text-dd-dim hover:text-[#a3341a] hover:bg-[#fdf0ec] focus-visible:outline focus-visible:outline-2 focus-visible:outline-dd-teal"
                   onClick={() => void change(() => contributorApi.removeCoAuthor(slug, p.contributorId))}>
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -86,28 +86,28 @@ export default function CoAuthorsPanel({ slug, disabled, panelClass, titleClass 
       {!disabled && !full && (
         <div className="space-y-1.5">
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+            <Search className="w-4 h-4 text-dd-dim absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
             <input aria-label="Find a contributor by name" className={`${input} !pl-9`} placeholder="Type a name" value={query} maxLength={60} onChange={(e) => setQuery(e.target.value)} />
-            {searching && <Loader2 className="w-4 h-4 animate-spin text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" aria-label="Searching" />}
+            {searching && <Loader2 className="w-4 h-4 animate-spin text-dd-dim absolute right-3 top-1/2 -translate-y-1/2" aria-label="Searching" />}
           </div>
           {choices.length > 0 && (
-            <ul className="rounded-xl border border-slate-200 divide-y divide-slate-100 list-none p-0 overflow-hidden">
+            <ul className="rounded-xl border border-dd-line divide-y divide-dd-line list-none p-0 overflow-hidden">
               {choices.map((p) => (
                 <li key={p.contributorId}>
-                  <button type="button" disabled={busy} className="w-full text-left px-3 py-2 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal disabled:opacity-50"
+                  <button type="button" disabled={busy} className="w-full text-left px-3 py-2 hover:bg-dd-tint focus-visible:outline focus-visible:outline-2 focus-visible:outline-dd-teal disabled:opacity-50"
                     onClick={() => void change(() => contributorApi.inviteCoAuthor(slug, p.contributorId))}>
-                    <span className="block text-sm font-semibold text-slate-900">{p.name}</span>
-                    {p.line && <span className="block text-xs text-slate-500">{p.line}</span>}
+                    <span className="block text-sm font-semibold text-dd-ink">{p.name}</span>
+                    {p.line && <span className="block text-xs text-dd-dim">{p.line}</span>}
                   </button>
                 </li>
               ))}
             </ul>
           )}
-          {query.trim().length >= 3 && !searching && choices.length === 0 && <p className="text-xs text-slate-500">Nobody found. Only people with an approved Health Wiki profile can be invited.</p>}
+          {query.trim().length >= 3 && !searching && choices.length === 0 && <p className="text-xs text-dd-dim">Nobody found. Only people with an approved Health Wiki profile can be invited.</p>}
         </div>
       )}
-      {full && !disabled && <p className="text-xs text-slate-500">An article can have up to {MAX_CO_AUTHORS} co-authors.</p>}
-      {error && <p role="alert" className="text-xs font-medium text-red-600">{error}</p>}
+      {full && !disabled && <p className="text-xs text-dd-dim">An article can have up to {MAX_CO_AUTHORS} co-authors.</p>}
+      {error && <p role="alert" className="text-xs font-medium text-[#a3341a]">{error}</p>}
     </section>
   );
 }

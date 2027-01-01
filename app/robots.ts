@@ -11,7 +11,7 @@ export default function robots(): MetadataRoute.Robots {
   // A crawler that finds a group naming it follows only that group and ignores '*', so every named group repeats the
   // private paths. Without this, the AI and Bing groups below would be let into /requests and /contribute.
   // /contribute holds personal details and unpublished drafts; /requests and /clinic are a patient's or clinic's private links (all noindex too).
-  const PRIVATE = ['/admin', '/contribute', '/requests', '/clinic'];
+  const PRIVATE = ['/admin', '/contribute', '/my-page', '/requests', '/clinic'];
   return {
     rules: [
       { userAgent: '*', allow: '/', disallow: PRIVATE },

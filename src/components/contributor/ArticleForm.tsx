@@ -31,7 +31,7 @@ import ConditionField from "./ConditionField";
 // The editor needs the browser, so it is not rendered on the server.
 const RichTextEditor = dynamic(() => import("./RichTextEditor"), {
   ssr: false,
-  loading: () => <div className="h-72 rounded-xl border border-slate-200 bg-slate-50 animate-pulse" aria-label="Loading editor" />,
+  loading: () => <div className="h-72 rounded-xl border border-dd-line bg-dd-ground animate-pulse" aria-label="Loading editor" />,
 });
 
 /** How long the writer must stop typing before the draft is saved for them. */
@@ -48,11 +48,11 @@ interface Props {
 }
 
 const segment = (on: boolean) =>
-  cn("px-4 py-2 rounded-lg text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal", on ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900");
+  cn("px-4 py-2 rounded-lg text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-dd-teal", on ? "bg-white text-dd-ink" : "text-dd-text hover:text-dd-ink");
 const choice = (on: boolean) =>
-  cn("w-full text-left px-4 py-3 rounded-xl text-sm font-semibold border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal disabled:opacity-60", on ? "border-brand-teal bg-teal-50 text-brand-teal-ink" : "border-slate-200 bg-white text-slate-700 hover:border-brand-teal/50");
-const panel = "bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3";
-const panelTitle = "text-sm font-bold text-slate-900";
+  cn("w-full text-left px-4 py-3 rounded-xl text-sm font-semibold border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-dd-teal disabled:opacity-60", on ? "border-dd-teal bg-dd-tint text-dd-teal" : "border-dd-line bg-white text-dd-text hover:border-dd-teal");
+const panel = "bg-white rounded-[14px] border border-dd-line p-4 space-y-3";
+const panelTitle = "text-sm font-bold text-dd-ink";
 
 export default function ArticleForm({ me, existing }: Props) {
   const router = useRouter();
@@ -327,8 +327,8 @@ export default function ArticleForm({ me, existing }: Props) {
   const saveLine =
     locked ? null
     : saveState === "saving" ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Saving…</>
-    : saveState === "saved" ? <><Check className="w-4 h-4 text-brand-teal-ink" aria-hidden="true" /> Saved{savedAt ? ` at ${savedAt.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}` : ""}</>
-    : saveState === "failed" ? <><AlertTriangle className="w-4 h-4 text-amber-600" aria-hidden="true" /> Not saved. Check your connection, then choose Save draft.</>
+    : saveState === "saved" ? <><Check className="w-4 h-4 text-dd-teal" aria-hidden="true" /> Saved{savedAt ? ` at ${savedAt.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}` : ""}</>
+    : saveState === "failed" ? <><AlertTriangle className="w-4 h-4 text-[#7a4a06]" aria-hidden="true" /> Not saved. Check your connection, then choose Save draft.</>
     : saveState === "unsaved" ? (title.trim() ? "Saving in a moment…" : "Add a title and your draft will be saved for you.")
     : existing ? "All changes saved" : "Your draft is saved for you as you write.";
 
@@ -353,22 +353,22 @@ export default function ArticleForm({ me, existing }: Props) {
         : `This article is ${existing?.status === "IN_REVIEW" ? "in review" : "published"}, so it can no longer be edited here.`}</Banner>}
 
       {/* Stays in view while writing: whether the draft is saved, the Write / Preview switch, and the buttons. */}
-      <div className="sticky top-2 z-30 bg-white/95 backdrop-blur rounded-2xl border border-slate-200 shadow-sm px-3 py-2.5 flex flex-wrap items-center gap-3">
-        <p role="status" aria-live="polite" className="flex-1 min-w-[12rem] flex items-center gap-2 text-sm text-slate-600 pl-1">{saveLine}</p>
-        <div role="group" aria-label="View" className="flex bg-slate-100 rounded-xl p-1">
+      <div className="sticky top-2 z-30 bg-white/95 backdrop-blur rounded-[14px] border border-dd-line px-3 py-2.5 flex flex-wrap items-center gap-3">
+        <p role="status" aria-live="polite" className="flex-1 min-w-[12rem] flex items-center gap-2 text-sm text-dd-text pl-1">{saveLine}</p>
+        <div role="group" aria-label="View" className="flex bg-dd-ground rounded-xl p-1">
           <button type="button" aria-pressed={view === "write"} className={segment(view === "write")} onClick={() => setView("write")}>Write</button>
           <button type="button" aria-pressed={view === "preview"} className={segment(view === "preview")} onClick={() => setView("preview")}>Preview</button>
         </div>
         <button type="submit" disabled={busy || locked || conflict} className={secondaryBtn}>{busy && !asking ? "Saving…" : "Save draft"}</button>
         {!coAuthor && <button type="button" disabled={busy || locked || conflict || !canSubmit} onClick={askToSubmit} className={primaryBtn}>{selfPublish ? (existing?.status === "PUBLISHED" ? "Publish changes" : "Publish") : "Submit for review"}</button>}
       </div>
-      {errors.form && <p role="alert" className="text-sm font-medium text-red-600">{errors.form}</p>}
+      {errors.form && <p role="alert" className="text-sm font-medium text-[#a3341a]">{errors.form}</p>}
 
       {view === "preview" && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-center gap-3 text-sm text-slate-600">
+          <div className="flex flex-wrap items-center justify-center gap-3 text-sm text-dd-text">
             <span>This is how readers will see it.</span>
-            <div role="group" aria-label="Screen size" className="flex bg-slate-200/70 rounded-xl p-1">
+            <div role="group" aria-label="Screen size" className="flex bg-dd-line/70 rounded-xl p-1">
               <button type="button" aria-pressed={device === "computer"} className={segment(device === "computer")} onClick={() => setDevice("computer")}>Computer</button>
               <button type="button" aria-pressed={device === "phone"} className={segment(device === "phone")} onClick={() => setDevice("phone")}>Phone</button>
             </div>
@@ -381,21 +381,21 @@ export default function ArticleForm({ me, existing }: Props) {
       <div className={cn("grid gap-5 items-start xl:grid-cols-[minmax(0,1fr)_21rem]", view === "preview" && "hidden")}>
         <div className={`${card} p-5 sm:p-8 lg:p-10 space-y-5 min-w-0`}>
           <div className="flex flex-wrap items-center gap-3">
-            <label htmlFor="af-type" className="text-sm font-bold text-slate-800">Article type</label>
-            <select id="af-type" className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-brand-teal disabled:opacity-60" value={type} disabled={locked || writer || coAuthor} onChange={(e) => setType(e.target.value as ArticleType)}>
+            <label htmlFor="af-type" className="text-sm font-bold text-dd-ink">Article type</label>
+            <select id="af-type" className="px-3 py-2 rounded-xl border border-dd-line bg-white text-sm font-semibold text-dd-ink focus:outline-none focus:border-dd-teal disabled:opacity-60" value={type} disabled={locked || writer || coAuthor} onChange={(e) => setType(e.target.value as ArticleType)}>
               {!writer && <option value="MEDICAL">{ARTICLE_TYPE_LABEL.MEDICAL}</option>}
               <option value="SECTOR_UPDATE">{ARTICLE_TYPE_LABEL.SECTOR_UPDATE}</option>
             </select>
             {!medical && (
               <>
-                <label htmlFor="af-kind" className="text-sm font-bold text-slate-800 sm:ml-2">Kind</label>
-                <select id="af-kind" className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-brand-teal disabled:opacity-60" value={kind} disabled={locked} onChange={(e) => setKind(e.target.value)}>
+                <label htmlFor="af-kind" className="text-sm font-bold text-dd-ink sm:ml-2">Kind</label>
+                <select id="af-kind" className="px-3 py-2 rounded-xl border border-dd-line bg-white text-sm font-semibold text-dd-ink focus:outline-none focus:border-dd-teal disabled:opacity-60" value={kind} disabled={locked} onChange={(e) => setKind(e.target.value)}>
                   <option value="">Not chosen</option>
                   {ARTICLE_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
                 </select>
               </>
             )}
-            <span className="text-xs text-slate-500 basis-full sm:basis-auto">{medical ? "A guide for patients and families." : kindInfo(kind)?.hint ?? "News and trends in the health sector. No medical advice."}</span>
+            <span className="text-xs text-dd-dim basis-full sm:basis-auto">{medical ? "A guide for patients and families." : kindInfo(kind)?.hint ?? "News and trends in the health sector. No medical advice."}</span>
           </div>
 
           <div>
@@ -403,21 +403,21 @@ export default function ArticleForm({ me, existing }: Props) {
             <textarea
               id="af-title" rows={2} maxLength={300} value={title} disabled={locked} placeholder="Title"
               onChange={(e) => setTitle(e.target.value.replace(/\n/g, " "))} onBlur={() => setTitleDone(true)}
-              className="w-full resize-none bg-transparent font-display font-extrabold text-3xl sm:text-4xl leading-tight text-slate-900 placeholder:text-slate-300 focus:outline-none disabled:opacity-60"
+              className="w-full resize-none bg-transparent font-display font-bold text-3xl sm:text-4xl leading-tight text-dd-ink placeholder:text-dd-dim focus:outline-none disabled:opacity-60"
             />
-            {errors.title && <p role="alert" className="text-xs font-medium text-red-600">{errors.title}</p>}
+            {errors.title && <p role="alert" className="text-xs font-medium text-[#a3341a]">{errors.title}</p>}
             <label htmlFor="af-desc" className="sr-only">Short description (optional)</label>
             <input id="af-desc" maxLength={1000} value={description} disabled={locked} onChange={(e) => setDescription(e.target.value)} placeholder="One line that says what the reader will learn (shown on the article card and in search results)"
-              className="w-full bg-transparent text-lg text-slate-600 placeholder:text-slate-400 focus:outline-none py-2 disabled:opacity-60" />
+              className="w-full bg-transparent text-lg text-dd-text placeholder:text-dd-dim focus:outline-none py-2 disabled:opacity-60" />
           </div>
 
           <div className="space-y-1.5">
             <span id="af-content-label" className="sr-only">Content</span>
             <RichTextEditor initialMarkdown={existing?.content ?? ""} disabled={locked} labelledBy="af-content-label" onChange={setContent} onCite={cite} />
-            {errors.content && <p role="alert" className="text-xs font-medium text-red-600">{errors.content}</p>}
+            {errors.content && <p role="alert" className="text-xs font-medium text-[#a3341a]">{errors.content}</p>}
           </div>
 
-          <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600 border-t border-slate-100 pt-4" aria-label="Length">
+          <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-dd-text border-t border-dd-line pt-4" aria-label="Length">
             <span>{words.toLocaleString("en-IN")} {words === 1 ? "word" : "words"}</span>
             {words > 0 && <span>{readingLabel(content)}</span>}
           </p>
@@ -429,21 +429,21 @@ export default function ArticleForm({ me, existing }: Props) {
             <ul className="space-y-2">
               {checks.map((c) => (
                 <li key={c.label} className="flex items-center gap-2.5 text-sm">
-                  {c.done ? <CheckCircle2 className="w-4 h-4 text-brand-teal-ink shrink-0" aria-hidden="true" /> : <Circle className={cn("w-4 h-4 shrink-0", c.needed ? "text-amber-600" : "text-slate-300")} aria-hidden="true" />}
-                  <span className="flex-1 text-slate-800">{c.label}</span>
-                  <span className={cn("text-xs", !c.done && c.needed ? "font-bold text-amber-700" : "text-slate-500")}>{c.note}</span>
+                  {c.done ? <CheckCircle2 className="w-4 h-4 text-dd-teal shrink-0" aria-hidden="true" /> : <Circle className={cn("w-4 h-4 shrink-0", c.needed ? "text-[#7a4a06]" : "text-dd-dim")} aria-hidden="true" />}
+                  <span className="flex-1 text-dd-ink">{c.label}</span>
+                  <span className={cn("text-xs", !c.done && c.needed ? "font-bold text-[#7a4a06]" : "text-dd-dim")}>{c.note}</span>
                 </li>
               ))}
             </ul>
           </section>
 
           <section className={panel} onPaste={pasteCover}>
-            <span className={panelTitle}>Cover image <span className="font-normal text-slate-400">(optional)</span></span>
+            <span className={panelTitle}>Cover image <span className="font-normal text-dd-dim">(optional)</span></span>
             <input ref={coverInput} type="file" accept={IMAGE_ACCEPT} hidden onChange={(e) => { pickCover(e.target.files?.[0]); e.target.value = ""; }} />
             {coverUrl ? (
               <div className="space-y-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={coverUrl} alt="" className="w-full aspect-video object-cover rounded-xl border border-slate-200" />
+                <img src={coverUrl} alt="" className="w-full aspect-video object-cover rounded-xl border border-dd-line" />
                 <Field label="Alt text" htmlFor="af-alt" optional hint="Helps people who use a screen reader. Add it if you can." error={errors.cover}>
                   <input id="af-alt" className={input} maxLength={200} value={coverAlt} disabled={locked} onChange={(e) => setCoverAlt(e.target.value)} placeholder="Describe the image for screen readers" />
                 </Field>
@@ -458,26 +458,26 @@ export default function ArticleForm({ me, existing }: Props) {
                 <button
                   type="button" disabled={locked || coverBusy} onClick={() => coverInput.current?.click()}
                   onDragOver={(e) => { e.preventDefault(); setCoverOver(true); }} onDragLeave={() => setCoverOver(false)} onDrop={dropCover}
-                  className={`w-full border-2 border-dashed rounded-xl py-5 px-3 text-sm text-slate-600 hover:border-brand-teal hover:text-brand-teal-ink disabled:opacity-60 flex flex-col items-center gap-1 text-center ${coverOver ? "border-brand-teal bg-teal-50" : "border-slate-300"}`}
+                  className={`w-full border-2 border-dashed rounded-xl py-5 px-3 text-sm text-dd-text hover:border-dd-teal hover:text-dd-teal disabled:opacity-60 flex flex-col items-center gap-1 text-center ${coverOver ? "border-dd-teal bg-dd-tint" : "border-dd-edge"}`}
                 >
                   {coverBusy ? <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" /> : <ImagePlus className="w-5 h-5" aria-hidden="true" />}
-                  <b className="text-slate-800">{coverBusy ? "Getting your picture ready…" : "Add a cover image"}</b>
+                  <b className="text-dd-ink">{coverBusy ? "Getting your picture ready…" : "Add a cover image"}</b>
                   {!coverBusy && <span>Choose, drop or paste a picture. Big photos are made smaller for you. 16:9 works best.</span>}
                 </button>
-                {errors.cover && <p role="alert" className="text-xs font-medium text-red-600">{errors.cover}</p>}
+                {errors.cover && <p role="alert" className="text-xs font-medium text-[#a3341a]">{errors.cover}</p>}
               </>
             )}
           </section>
 
           <section className={panel} aria-labelledby="af-topics">
-            <h2 id="af-topics" className={panelTitle}>Topics <span className="font-normal text-slate-400">(optional, up to {MAX_TOPICS})</span></h2>
-            <p className="text-xs text-slate-500">Readers find your article on the page of each topic you choose.</p>
+            <h2 id="af-topics" className={panelTitle}>Topics <span className="font-normal text-dd-dim">(optional, up to {MAX_TOPICS})</span></h2>
+            <p className="text-xs text-dd-dim">Readers find your article on the page of each topic you choose.</p>
             <div className="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto pr-1">
               {topicsFor(type).map((t) => {
                 const on = topics.includes(t.slug);
                 return (
                   <button key={t.slug} type="button" aria-pressed={on} disabled={locked || (!on && topics.length >= MAX_TOPICS)} onClick={() => toggleTopic(t.slug)}
-                    className={cn("px-2.5 py-1 rounded-full text-xs font-semibold border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal disabled:opacity-40", on ? "bg-brand-teal-ink text-white border-brand-teal-ink" : "bg-white text-slate-700 border-slate-200 hover:border-brand-teal/50")}>
+                    className={cn("px-2.5 py-1 rounded-full text-xs font-semibold border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-dd-teal disabled:opacity-40", on ? "bg-dd-teal text-white border-dd-teal" : "bg-white text-dd-text border-dd-line hover:border-dd-teal")}>
                     {t.label}
                   </button>
                 );
@@ -490,17 +490,17 @@ export default function ArticleForm({ me, existing }: Props) {
               <h2 id="af-address" className={panelTitle}>Web address</h2>
               {slugDraft === null ? (
                 <>
-                  <p className="text-xs text-slate-600 break-all">doctordekho.nexeagle.com{articlePath({ slug: "", type })}<b className="text-slate-900">{slug}</b></p>
+                  <p className="text-xs text-dd-text break-all">doctordekho.nexeagle.com{articlePath({ slug: "", type })}<b className="text-dd-ink">{slug}</b></p>
                   {canChangeSlug && !locked && !coAuthor
-                    ? <button type="button" className="text-xs font-bold text-brand-teal-ink hover:underline" onClick={() => { setSlugDraft(slug); setSlugError(""); }}>Change the address</button>
-                    : <p className="text-xs text-slate-500">{existing?.publishedAt ? "It cannot change now that the article has been live, so links to it keep working." : "It can be changed while the article is a draft."}</p>}
+                    ? <button type="button" className="text-xs font-bold text-dd-teal hover:underline" onClick={() => { setSlugDraft(slug); setSlugError(""); }}>Change the address</button>
+                    : <p className="text-xs text-dd-dim">{existing?.publishedAt ? "It cannot change now that the article has been live, so links to it keep working." : "It can be changed while the article is a draft."}</p>}
                 </>
               ) : (
                 <>
-                  <label htmlFor="af-slug" className="block text-xs text-slate-600">Short words joined by hyphens. It cannot change after the article goes live.</label>
+                  <label htmlFor="af-slug" className="block text-xs text-dd-text">Short words joined by hyphens. It cannot change after the article goes live.</label>
                   <input id="af-slug" className={input} value={slugDraft} maxLength={80} autoFocus spellCheck={false} onChange={(e) => setSlugDraft(tidySlug(e.target.value))}
                     onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void changeSlug(); } }} />
-                  {slugError && <p role="alert" className="text-xs font-medium text-red-600">{slugError}</p>}
+                  {slugError && <p role="alert" className="text-xs font-medium text-[#a3341a]">{slugError}</p>}
                   <div className="flex gap-2">
                     <button type="button" className={`${primaryBtn} !px-3 !py-2`} disabled={slugBusy} onClick={() => void changeSlug()}>{slugBusy ? "Saving…" : "Save address"}</button>
                     <button type="button" className={`${secondaryBtn} !px-3 !py-2`} disabled={slugBusy} onClick={() => setSlugDraft(null)}>Cancel</button>
@@ -513,8 +513,8 @@ export default function ArticleForm({ me, existing }: Props) {
           {slug && existing && !coAuthor && existing.myRole === "AUTHOR" && (
             <section className={panel} aria-labelledby="af-reader-comments">
               <h2 id="af-reader-comments" className={panelTitle}>Readers&apos; comments</h2>
-              <label className="flex items-start gap-3 text-sm text-slate-700 cursor-pointer">
-                <input type="checkbox" className="mt-0.5 h-5 w-5 rounded border-slate-300 text-brand-teal focus:ring-brand-teal" checked={!commentsOff} disabled={commentsBusy}
+              <label className="flex items-start gap-3 text-sm text-dd-text cursor-pointer">
+                <input type="checkbox" className="mt-0.5 h-5 w-5 rounded border-dd-edge text-dd-teal focus:ring-dd-teal" checked={!commentsOff} disabled={commentsBusy}
                   onChange={async (e) => {
                     const off = !e.target.checked;
                     // The tick moves at once; it goes back if the change could not be saved.
@@ -526,7 +526,7 @@ export default function ArticleForm({ me, existing }: Props) {
                   }} />
                 <span>Readers may comment on this article</span>
               </label>
-              <p className="text-xs text-slate-500">Switching this off stops new comments. What readers already wrote stays on the page.</p>
+              <p className="text-xs text-dd-dim">Switching this off stops new comments. What readers already wrote stays on the page.</p>
             </section>
           )}
 
@@ -546,12 +546,12 @@ export default function ArticleForm({ me, existing }: Props) {
             <Field label="References" htmlFor="af-refs" optional hint="One source per line, numbered in this order. Cite a source in the editor adds a line here and puts its number in the text.">
               <textarea id="af-refs" rows={4} className={input} value={references} disabled={locked} onChange={(e) => setReferences(e.target.value)} />
             </Field>
-            {errors.references && <p role="alert" className="text-xs font-medium text-red-600">{errors.references}</p>}
+            {errors.references && <p role="alert" className="text-xs font-medium text-[#a3341a]">{errors.references}</p>}
           </section>
 
           <section className={panel} aria-labelledby="af-disclose">
             <h2 id="af-disclose" className={panelTitle}>Do you have anything to disclose?</h2>
-            <p className="text-xs text-slate-500">Any payment, employer or product linked to this article. A disclosure shows above the text.</p>
+            <p className="text-xs text-dd-dim">Any payment, employer or product linked to this article. A disclosure shows above the text.</p>
             <div className="space-y-2">
               <button type="button" aria-pressed={disclose === "none"} disabled={locked} className={choice(disclose === "none")} onClick={() => setDisclose("none")}>Nothing to disclose</button>
               <button type="button" aria-pressed={disclose === "yes"} disabled={locked} className={choice(disclose === "yes")} onClick={() => setDisclose("yes")}>Yes, I will explain</button>
@@ -562,7 +562,7 @@ export default function ArticleForm({ me, existing }: Props) {
                 <textarea id="af-disc" rows={2} className={input} maxLength={300} value={disclosure} disabled={locked} onChange={(e) => setDisclosure(e.target.value)} placeholder="For example: I work for the company that makes this product." />
               </>
             )}
-            {errors.disclosure && <p role="alert" className="text-xs font-medium text-red-600">{errors.disclosure}</p>}
+            {errors.disclosure && <p role="alert" className="text-xs font-medium text-[#a3341a]">{errors.disclosure}</p>}
           </section>
 
           <Banner tone="info">
@@ -575,7 +575,7 @@ export default function ArticleForm({ me, existing }: Props) {
           {!canSubmit && !locked && (
             <Banner tone="warn">{me.status === "REJECTED" ? "Your profile was not accepted, so you cannot send articles. Contact the NexEagle team." : "Finish your profile to send articles for review."}</Banner>
           )}
-          <Link href="/contribute" className="inline-flex items-center px-1 py-2 text-sm font-semibold text-slate-600 hover:text-brand-teal-ink">Back to my articles</Link>
+          <Link href="/contribute" className="inline-flex items-center px-1 py-2 text-sm font-semibold text-dd-text hover:text-dd-teal">Back to my articles</Link>
         </aside>
       </div>
 

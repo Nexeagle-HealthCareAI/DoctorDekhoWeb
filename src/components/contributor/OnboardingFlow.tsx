@@ -75,36 +75,36 @@ export default function OnboardingFlow({ inviteToken, fixedRole, defaultName }: 
 
   return (
     <div className="space-y-6">
-      <ol className="flex items-center justify-center gap-3 text-xs font-bold text-slate-400" aria-label="Progress">
+      <ol className="flex items-center justify-center gap-3 text-xs font-bold text-dd-dim" aria-label="Progress">
         {steps.map((s, i) => (
-          <li key={s} aria-current={i === index ? "step" : undefined} className={cn("flex items-center gap-2", i === index && "text-brand-teal", i < index && "text-slate-500")}>
-            <span className={cn("w-5 h-5 rounded-full grid place-items-center text-[11px]", i < index ? "bg-brand-teal text-white" : i === index ? "bg-brand-teal/15 text-brand-teal" : "bg-slate-100")}>
+          <li key={s} aria-current={i === index ? "step" : undefined} className={cn("flex items-center gap-2", i === index && "text-dd-teal", i < index && "text-dd-dim")}>
+            <span className={cn("w-5 h-5 rounded-full grid place-items-center text-[11px]", i < index ? "bg-dd-teal text-white" : i === index ? "bg-dd-teal text-dd-teal" : "bg-dd-ground")}>
               {i < index ? <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> : i + 1}
             </span>
-            {s}{i < steps.length - 1 && <span className="w-6 h-px bg-slate-200" aria-hidden="true" />}
+            {s}{i < steps.length - 1 && <span className="w-6 h-px bg-dd-line" aria-hidden="true" />}
           </li>
         ))}
       </ol>
 
       {step === "role" && (
         <div className={`${card} p-6 sm:p-8 max-w-2xl mx-auto`}>
-          <h2 className="font-display text-xl font-bold text-slate-900 mb-1">How do you want to take part?</h2>
-          <p className="text-sm text-slate-500 mb-5">Pick the one that fits you best.</p>
+          <h2 className="font-display text-xl font-bold text-dd-ink mb-1">How do you want to take part?</h2>
+          <p className="text-sm text-dd-dim mb-5">Pick the one that fits you best.</p>
           <div role="radiogroup" aria-label="Your role" className="grid gap-3">
             {ROLES.map(({ role: r, Icon, blurb, can }) => (
               <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => setRole(r)}
-                className={cn("text-left rounded-2xl border p-4 flex gap-4 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal", role === r ? "border-brand-teal bg-teal-50/50" : "border-slate-200 hover:border-brand-teal/40")}>
-                <Icon className="w-6 h-6 text-brand-teal shrink-0 mt-0.5" aria-hidden="true" />
+                className={cn("text-left rounded-[14px] border p-4 flex gap-4 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-dd-teal", role === r ? "border-dd-teal bg-dd-tint" : "border-dd-line hover:border-dd-teal")}>
+                <Icon className="w-6 h-6 text-dd-teal shrink-0 mt-0.5" aria-hidden="true" />
                 <span className="min-w-0">
-                  <span className="block font-bold text-slate-900">{ENROL_ROLE_LABEL[r]}</span>
-                  <span className="block text-sm text-slate-600">{blurb}</span>
-                  <span className="block text-xs text-slate-500 mt-1">{can}</span>
+                  <span className="block font-bold text-dd-ink">{ENROL_ROLE_LABEL[r]}</span>
+                  <span className="block text-sm text-dd-text">{blurb}</span>
+                  <span className="block text-xs text-dd-dim mt-1">{can}</span>
                 </span>
               </button>
             ))}
           </div>
-          <p className="flex gap-2 items-start text-xs text-slate-500 mt-5"><ShieldCheck className="w-4 h-4 shrink-0 text-emerald-600" aria-hidden="true" /> Your name, photo and profession can appear on articles. Your mobile number never does.</p>
-          {joinError && <p role="alert" className="text-sm font-medium text-red-600 mt-4">{joinError}</p>}
+          <p className="flex gap-2 items-start text-xs text-dd-dim mt-5"><ShieldCheck className="w-4 h-4 shrink-0 text-dd-deep" aria-hidden="true" /> Your name, photo and profession can appear on articles. Your mobile number never does.</p>
+          {joinError && <p role="alert" className="text-sm font-medium text-[#a3341a] mt-4">{joinError}</p>}
           <button type="button" disabled={!role || joining} onClick={() => void continueFromRole()} className={`${primaryBtn} w-full mt-5`}>{joining ? "Please wait…" : "Continue"}</button>
         </div>
       )}
@@ -114,7 +114,7 @@ export default function OnboardingFlow({ inviteToken, fixedRole, defaultName }: 
       )}
 
       {step === "register" && existingRole && (
-        <p role="status" className="rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm p-3">
+        <p role="status" className="rounded-xl bg-[#fdf3e3] border border-[#ecd3a6] text-[#7a4a06] text-sm p-3">
           This number is already set up as {ENROL_ROLE_LABEL[existingRole].toLowerCase()}, so we are asking for those details.
         </p>
       )}

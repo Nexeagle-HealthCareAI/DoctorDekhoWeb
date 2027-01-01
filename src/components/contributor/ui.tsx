@@ -7,36 +7,36 @@ import { cn } from "@/lib/utils";
 import { ARTICLE_STATUS_LABEL, TOPIC_STATUS_LABEL, type ArticleStatus, type ContributorMe, type TopicStatus } from "@/lib/contributor/types";
 import { isDoctorRole } from "@/lib/contributor/types";
 
-export const card = "bg-white rounded-3xl border border-slate-200/80 shadow-sm";
-export const input = "w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 disabled:opacity-60 disabled:cursor-not-allowed";
+export const card = "bg-white rounded-[14px] border border-dd-line";
+export const input = "w-full px-3.5 py-3 bg-white border-[1.5px] border-dd-edge rounded-xl text-base text-dd-ink placeholder:text-dd-dim focus:outline-none focus:border-dd-teal focus:ring-2 focus:ring-dd-teal disabled:opacity-60 disabled:cursor-not-allowed";
 export const primaryBtn =
-  "inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-teal text-white font-bold text-sm shadow-[0_4px_14px_0_rgba(20,184,166,0.3)] hover:bg-teal-600 disabled:opacity-50 disabled:shadow-none transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal";
+  "inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-dd-teal text-white font-semibold text-[15px] hover:bg-dd-deep disabled:opacity-50 transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dd-teal";
 export const secondaryBtn =
-  "inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:border-brand-teal/50 disabled:opacity-50 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal";
+  "inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white border-[1.5px] border-dd-teal text-dd-deep font-semibold text-[15px] hover:border-dd-teal disabled:opacity-50 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dd-teal";
 
 export function Field({ label, htmlFor, error, hint, optional, children }: { label: string; htmlFor: string; error?: string; hint?: string; optional?: boolean; children: ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-sm font-bold text-slate-800">
-        {label}{optional && <span className="font-normal text-slate-400"> (optional)</span>}
+      <label htmlFor={htmlFor} className="block text-sm font-bold text-dd-ink">
+        {label}{optional && <span className="font-normal text-dd-dim"> (optional)</span>}
       </label>
       {children}
-      {hint && !error && <p className="text-xs text-slate-500">{hint}</p>}
-      {error && <p role="alert" className="text-xs font-medium text-red-600">{error}</p>}
+      {hint && !error && <p className="text-xs text-dd-dim">{hint}</p>}
+      {error && <p role="alert" className="text-xs font-medium text-[#a3341a]">{error}</p>}
     </div>
   );
 }
 
 const TONES = {
-  info: { box: "bg-sky-50 text-sky-900 border-sky-100", Icon: Info },
-  warn: { box: "bg-amber-50 text-amber-900 border-amber-200", Icon: AlertTriangle },
-  ok: { box: "bg-emerald-50 text-emerald-900 border-emerald-100", Icon: CheckCircle2 },
+  info: { box: "bg-dd-tint text-dd-deep border-dd-line", Icon: Info },
+  warn: { box: "bg-[#fdf3e3] text-[#7a4a06] border-[#ecd3a6]", Icon: AlertTriangle },
+  ok: { box: "bg-dd-tint text-dd-deep border-dd-line", Icon: CheckCircle2 },
 } as const;
 
 export function Banner({ tone = "info", children, className }: { tone?: keyof typeof TONES; children: ReactNode; className?: string }) {
   const { box, Icon } = TONES[tone];
   return (
-    <div role={tone === "warn" ? "alert" : "status"} className={cn("flex gap-3 items-start rounded-2xl border px-4 py-3 text-sm", box, className)}>
+    <div role={tone === "warn" ? "alert" : "status"} className={cn("flex gap-3 items-start rounded-[14px] border px-4 py-3 text-sm", box, className)}>
       <Icon className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
       <div className="min-w-0 [&_a]:font-bold [&_a]:underline">{children}</div>
     </div>
@@ -44,11 +44,11 @@ export function Banner({ tone = "info", children, className }: { tone?: keyof ty
 }
 
 const CHIP = {
-  slate: "bg-slate-100 text-slate-600",
-  amber: "bg-amber-50 text-amber-700",
-  red: "bg-red-50 text-red-700",
-  green: "bg-emerald-50 text-emerald-700",
-  sky: "bg-sky-50 text-sky-700",
+  slate: "bg-dd-ground text-dd-text",
+  amber: "bg-[#fdf3e3] text-[#7a4a06]",
+  red: "bg-[#fdf0ec] text-[#a3341a]",
+  green: "bg-dd-tint text-dd-deep",
+  sky: "bg-dd-tint text-dd-deep",
 } as const;
 
 export function Chip({ tone = "slate", children, icon }: { tone?: keyof typeof CHIP; children: ReactNode; icon?: ReactNode }) {
@@ -93,8 +93,8 @@ export function PageTitle({ title, sub, action }: { title: string; sub?: string;
   return (
     <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
       <div className="min-w-0">
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">{title}</h1>
-        {sub && <p className="text-slate-600 mt-1">{sub}</p>}
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-dd-ink leading-tight">{title}</h1>
+        {sub && <p className="text-dd-text mt-1">{sub}</p>}
       </div>
       {action}
     </div>
@@ -102,18 +102,18 @@ export function PageTitle({ title, sub, action }: { title: string; sub?: string;
 }
 
 export const BackLink = ({ href, children }: { href: string; children: ReactNode }) => (
-  <Link href={href} className="inline-block mb-4 text-sm font-semibold text-slate-500 hover:text-brand-teal">← {children}</Link>
+  <Link href={href} className="inline-block mb-4 text-sm font-semibold text-dd-dim hover:text-dd-teal">← {children}</Link>
 );
 
 export function Loading({ label = "Loading…" }: { label?: string }) {
-  return <p className="text-slate-500 py-10 text-center" role="status">{label}</p>;
+  return <p className="text-dd-dim py-10 text-center" role="status">{label}</p>;
 }
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className={cn(card, "p-8 text-center")} role="alert">
-      <p className="font-bold text-slate-900 mb-1">Could not load this page</p>
-      <p className="text-slate-600 text-sm mb-4">{message}</p>
+      <p className="font-bold text-dd-ink mb-1">Could not load this page</p>
+      <p className="text-dd-text text-sm mb-4">{message}</p>
       {onRetry && <button type="button" className={secondaryBtn} onClick={onRetry}>Try again</button>}
     </div>
   );

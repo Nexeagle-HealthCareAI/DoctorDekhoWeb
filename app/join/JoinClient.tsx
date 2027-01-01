@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import PatientFooter from "@/components/patient/PatientFooter";
@@ -83,6 +84,7 @@ export default function JoinClient() {
                 <div>
                   {title("Your own page on Doctor Dekho")}
                   <p className="mt-2 text-dd-text">Patients find you by name, see when you sit, and ask for a visit. Fill in three short steps and see your page before you send anything.</p>
+                  <p className="mt-1"><Link href="/my-page" className="inline-flex min-h-[44px] items-center font-semibold text-dd-teal underline underline-offset-[3px]">Already on Doctor Dekho? Sign in</Link></p>
                 </div>
                 {field("name", "Your name", { autoComplete: "name", placeholder: "Dr" })}
                 <div className="grid gap-4 sm:grid-cols-2">

@@ -64,13 +64,13 @@ export default function PublishDatePanel({ slug, scheduledFor, waiting, canSched
   if (!canSchedule && !ahead) return null;
   return (
     <section className={panelClass} aria-labelledby="af-publish-date">
-      <h2 id="af-publish-date" className={`${titleClass} flex items-center gap-2`}><CalendarClock className="w-4 h-4 text-slate-400" aria-hidden="true" /> Publishing date <span className="font-normal text-slate-400">(optional)</span></h2>
+      <h2 id="af-publish-date" className={`${titleClass} flex items-center gap-2`}><CalendarClock className="w-4 h-4 text-dd-dim" aria-hidden="true" /> Publishing date <span className="font-normal text-dd-dim">(optional)</span></h2>
       {ahead ? (
-        <p className="text-sm text-slate-700">
-          {waiting ? "Approved. It goes live on " : "It will go live on "}<b className="text-slate-900">{formatWhen(scheduledFor!)}</b>{waiting ? "." : selfPublish ? ", once you publish it." : ", once it is approved."}
+        <p className="text-sm text-dd-text">
+          {waiting ? "Approved. It goes live on " : "It will go live on "}<b className="text-dd-ink">{formatWhen(scheduledFor!)}</b>{waiting ? "." : selfPublish ? ", once you publish it." : ", once it is approved."}
         </p>
       ) : (
-        <p className="text-xs text-slate-500">{selfPublish ? "It goes live as soon as you publish it. Choose a date to hold it until then." : "It goes live as soon as it is approved. Choose a date to hold it until then."}</p>
+        <p className="text-xs text-dd-dim">{selfPublish ? "It goes live as soon as you publish it. Choose a date to hold it until then." : "It goes live as soon as it is approved. Choose a date to hold it until then."}</p>
       )}
 
       {canSchedule && !editing && (
@@ -81,7 +81,7 @@ export default function PublishDatePanel({ slug, scheduledFor, waiting, canSched
       )}
       {canSchedule && editing && (
         <div className="space-y-2">
-          <label htmlFor="af-publish-when" className="block text-xs font-bold text-slate-700">Go live on (your local time)</label>
+          <label htmlFor="af-publish-when" className="block text-xs font-bold text-dd-text">Go live on (your local time)</label>
           <input id="af-publish-when" type="datetime-local" className={input} value={value} onChange={(e) => setValue(e.target.value)} />
           <div className="flex gap-2">
             <button type="button" className={`${primaryBtn} !px-3 !py-2`} disabled={busy} onClick={set}>{busy ? "Saving…" : "Set date"}</button>
@@ -89,7 +89,7 @@ export default function PublishDatePanel({ slug, scheduledFor, waiting, canSched
           </div>
         </div>
       )}
-      {error && <p role="alert" className="text-xs font-medium text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-xs font-medium text-[#a3341a]">{error}</p>}
     </section>
   );
 }

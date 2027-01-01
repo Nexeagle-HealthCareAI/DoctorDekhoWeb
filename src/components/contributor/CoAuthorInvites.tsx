@@ -32,14 +32,14 @@ export default function CoAuthorInvites() {
 
   if (invites.length === 0) return null;
   return (
-    <section aria-labelledby="coauthor-invites" className={`${card} p-4 sm:p-5 border-amber-200 bg-amber-50/50`}>
-      <h2 id="coauthor-invites" className="font-display font-bold text-slate-900 mb-3">You are invited as a co-author</h2>
+    <section aria-labelledby="coauthor-invites" className={`${card} p-4 sm:p-5 border-[#ecd3a6] bg-[#fdf3e3]`}>
+      <h2 id="coauthor-invites" className="font-display font-bold text-dd-ink mb-3">You are invited as a co-author</h2>
       <ul className="space-y-3 list-none p-0">
         {invites.map((i) => (
           <li key={i.slug} className="flex flex-wrap items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="font-semibold text-slate-900">{i.title || "Untitled article"}</p>
-              <p className="text-xs text-slate-600">{i.authorName ? `Invited by ${i.authorName}. ` : ""}Your name appears on the article only if you accept.</p>
+              <p className="font-semibold text-dd-ink">{i.title || "Untitled article"}</p>
+              <p className="text-xs text-dd-text">{i.authorName ? `Invited by ${i.authorName}. ` : ""}Your name appears on the article only if you accept.</p>
             </div>
             <div className="flex gap-2">
               <button type="button" className={`${primaryBtn} !py-2`} disabled={busy === i.slug} onClick={() => void answer(i.slug, true)}>Accept</button>

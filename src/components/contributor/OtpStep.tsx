@@ -90,15 +90,15 @@ export default function OtpStep({ inviteToken, role, title = "Confirm it is you"
       {phase === "mobile" ? (
         <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); void send(); }}>
           <div className="text-center space-y-2">
-            <div className="w-12 h-12 bg-teal-50 rounded-full flex items-center justify-center mx-auto border border-teal-100">{byEmail ? <Mail className="w-6 h-6 text-brand-teal" aria-hidden="true" /> : <Smartphone className="w-6 h-6 text-brand-teal" aria-hidden="true" />}</div>
-            <h2 className="text-xl font-display font-bold text-slate-900">{title}</h2>
-            <p className="text-sm text-slate-500">{byEmail ? "We send a 6-digit code to your email. No mobile number is needed." : "We send a 6-digit code on WhatsApp to your mobile number."}</p>
+            <div className="w-12 h-12 bg-dd-tint rounded-full flex items-center justify-center mx-auto border border-dd-line">{byEmail ? <Mail className="w-6 h-6 text-dd-teal" aria-hidden="true" /> : <Smartphone className="w-6 h-6 text-dd-teal" aria-hidden="true" />}</div>
+            <h2 className="text-xl font-display font-bold text-dd-ink">{title}</h2>
+            <p className="text-sm text-dd-dim">{byEmail ? "We send a 6-digit code to your email. No mobile number is needed." : "We send a 6-digit code on WhatsApp to your mobile number."}</p>
           </div>
           {!inviteToken && (
-            <div role="group" aria-label="Where to send the code" className="grid grid-cols-2 gap-1 bg-slate-100 rounded-xl p-1">
+            <div role="group" aria-label="Where to send the code" className="grid grid-cols-2 gap-1 bg-dd-ground rounded-xl p-1">
               {(["whatsapp", "email"] as const).map((c) => (
                 <button key={c} type="button" aria-pressed={channel === c} onClick={() => { setChannel(c); setError(null); }}
-                  className={cn("py-2 rounded-lg text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal", channel === c ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900")}>
+                  className={cn("py-2 rounded-lg text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-dd-teal", channel === c ? "bg-white text-dd-ink" : "text-dd-text hover:text-dd-ink")}>
                   {c === "whatsapp" ? "WhatsApp" : "Email"}
                 </button>
               ))}
@@ -106,23 +106,23 @@ export default function OtpStep({ inviteToken, role, title = "Confirm it is you"
           )}
           {byEmail ? (
             <div className="space-y-1.5">
-              <label htmlFor="otp-email" className="block text-sm font-bold text-slate-800">Email address</label>
+              <label htmlFor="otp-email" className="block text-sm font-bold text-dd-ink">Email address</label>
               <input
                 id="otp-email" type="email" inputMode="email" autoComplete="email" autoFocus value={email} maxLength={200}
                 onChange={(e) => setEmail(e.target.value)} placeholder="you@example.org" aria-invalid={!!error}
-                className={cn("w-full px-4 py-3.5 bg-slate-50 border rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-brand-teal/20", error ? "border-red-300" : "border-slate-200 focus:border-brand-teal")}
+                className={cn("w-full px-4 py-3.5 bg-dd-ground border rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-dd-teal", error ? "border-[#b3361b]" : "border-dd-line focus:border-dd-teal")}
               />
-              {error && <p role="alert" className="text-xs font-medium text-red-600">{error}</p>}
-              <p className="text-xs text-slate-500">Updates about your profile and articles will come to this email. It is never shown to readers.</p>
+              {error && <p role="alert" className="text-xs font-medium text-[#a3341a]">{error}</p>}
+              <p className="text-xs text-dd-dim">Updates about your profile and articles will come to this email. It is never shown to readers.</p>
             </div>
           ) : (
           <div className="space-y-1.5">
-            <label htmlFor="otp-mobile" className="block text-sm font-bold text-slate-800">WhatsApp number</label>
+            <label htmlFor="otp-mobile" className="block text-sm font-bold text-dd-ink">WhatsApp number</label>
             <div className="flex gap-2">
               <select
                 aria-label="Country" value={country.iso}
                 onChange={(e) => { const c = COUNTRIES.find((x) => x.iso === e.target.value) ?? DEFAULT_COUNTRY; setCountry(c); setMobile((m) => cleanNational(c, m)); }}
-                className="w-28 shrink-0 px-2 py-3.5 bg-slate-50 border border-slate-200 rounded-xl font-medium focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+                className="w-28 shrink-0 px-2 py-3.5 bg-dd-ground border border-dd-line rounded-xl font-medium focus:outline-none focus:border-dd-teal focus:ring-2 focus:ring-dd-teal"
               >
                 {COUNTRIES.map((c) => <option key={c.iso} value={c.iso}>{c.iso} +{c.dial}</option>)}
               </select>
@@ -130,10 +130,10 @@ export default function OtpStep({ inviteToken, role, title = "Confirm it is you"
                 id="otp-mobile" type="tel" inputMode="numeric" autoComplete="tel-national" autoFocus value={mobile}
                 onChange={(e) => setMobile(cleanNational(country, e.target.value))}
                 placeholder={country.dial === "91" ? "98765 43210" : "Your WhatsApp number"} aria-invalid={!!error}
-                className={cn("min-w-0 flex-1 px-4 py-3.5 bg-slate-50 border rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-brand-teal/20", error ? "border-red-300" : "border-slate-200 focus:border-brand-teal")}
+                className={cn("min-w-0 flex-1 px-4 py-3.5 bg-dd-ground border rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-dd-teal", error ? "border-[#b3361b]" : "border-dd-line focus:border-dd-teal")}
               />
             </div>
-            {error && <p role="alert" className="text-xs font-medium text-red-600">{error}</p>}
+            {error && <p role="alert" className="text-xs font-medium text-[#a3341a]">{error}</p>}
           </div>
           )}
           <button type="submit" disabled={busy || (byEmail ? !emailOk : !apiMobile)} className={cn(primaryBtn, "w-full py-3.5")}>
@@ -143,23 +143,23 @@ export default function OtpStep({ inviteToken, role, title = "Confirm it is you"
       ) : (
         <div className="space-y-6">
           <div className="text-center space-y-2">
-            <div className="w-12 h-12 bg-sky-50 rounded-full flex items-center justify-center mx-auto border border-sky-100"><ShieldCheck className="w-6 h-6 text-sky-500" aria-hidden="true" /></div>
-            <h2 className="text-xl font-display font-bold text-slate-900">Enter the code</h2>
-            <p className="text-sm text-slate-500">{byEmail ? "Sent by email to" : "Sent on WhatsApp to"} <b className="text-slate-700 break-all">{byEmail ? cleanEmail : displayMobile(country, mobile)}</b>. It works for 10 minutes.{byEmail ? " Check your spam folder if you do not see it." : ""}</p>
+            <div className="w-12 h-12 bg-dd-tint rounded-full flex items-center justify-center mx-auto border border-dd-line"><ShieldCheck className="w-6 h-6 text-dd-deep" aria-hidden="true" /></div>
+            <h2 className="text-xl font-display font-bold text-dd-ink">Enter the code</h2>
+            <p className="text-sm text-dd-dim">{byEmail ? "Sent by email to" : "Sent on WhatsApp to"} <b className="text-dd-text break-all">{byEmail ? cleanEmail : displayMobile(country, mobile)}</b>. It works for 10 minutes.{byEmail ? " Check your spam folder if you do not see it." : ""}</p>
           </div>
-          {demoCode && <p className="text-center text-xs rounded-lg bg-amber-50 text-amber-800 border border-amber-200 py-2">Test server only: your code is <b>{demoCode}</b></p>}
+          {demoCode && <p className="text-center text-xs rounded-lg bg-[#fdf3e3] text-[#7a4a06] border border-[#ecd3a6] py-2">Test server only: your code is <b>{demoCode}</b></p>}
           <div className="flex justify-center">
             <InputOTP maxLength={6} value={code} onChange={verify} disabled={busy} autoFocus aria-label="6-digit code">
               <InputOTPGroup>{[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} />)}</InputOTPGroup>
             </InputOTP>
           </div>
-          {error && <p role="alert" className="text-center text-sm font-medium text-red-600">{error}</p>}
+          {error && <p role="alert" className="text-center text-sm font-medium text-[#a3341a]">{error}</p>}
           <div className="flex items-center justify-between text-sm">
-            <button type="button" className="font-semibold text-slate-500 hover:text-brand-teal" onClick={() => { setPhase("mobile"); setError(null); }}>{byEmail ? "Change email" : "Change number"}</button>
+            <button type="button" className="font-semibold text-dd-dim hover:text-dd-teal" onClick={() => { setPhase("mobile"); setError(null); }}>{byEmail ? "Change email" : "Change number"}</button>
             {resendIn > 0 ? (
-              <span className="text-slate-400">Resend in {resendIn}s</span>
+              <span className="text-dd-dim">Resend in {resendIn}s</span>
             ) : (
-              <button type="button" disabled={busy} className="font-semibold text-brand-teal hover:underline" onClick={() => void send()}>Resend code</button>
+              <button type="button" disabled={busy} className="font-semibold text-dd-teal hover:underline" onClick={() => void send()}>Resend code</button>
             )}
           </div>
         </div>

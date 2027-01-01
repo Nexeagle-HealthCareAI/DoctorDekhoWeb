@@ -34,8 +34,8 @@ export default function TopicsPage() {
 
       {list.length === 0 ? (
         <div className={`${card} p-10 text-center`}>
-          <p className="font-display font-bold text-slate-900">No requests yet</p>
-          <p className="text-sm text-slate-500 mt-1">Suggest a topic and the team will let you know on WhatsApp.</p>
+          <p className="font-display font-bold text-dd-ink">No requests yet</p>
+          <p className="text-sm text-dd-dim mt-1">Suggest a topic and the team will let you know on WhatsApp.</p>
         </div>
       ) : (
         <ul className="grid grid-cols-1 xl:grid-cols-2 gap-3 items-start">
@@ -43,12 +43,12 @@ export default function TopicsPage() {
             <li key={t.id} className={`${card} p-5 space-y-3`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="font-display font-extrabold text-slate-900 leading-snug">{t.title}</h2>
-                  <p className="text-xs text-slate-500 mt-1">Sent {formatDate(t.createdAt)}</p>
+                  <h2 className="font-display font-bold text-dd-ink leading-snug">{t.title}</h2>
+                  <p className="text-xs text-dd-dim mt-1">Sent {formatDate(t.createdAt)}</p>
                 </div>
                 <div className="flex gap-2"><Chip tone="sky">{ARTICLE_TYPE_LABEL[t.type]}</Chip>{t.requestWriter && <Chip tone="amber">Writer requested</Chip>}<TopicStatusChip status={t.status} /></div>
               </div>
-              <p className="text-sm text-slate-600">{t.outline}</p>
+              <p className="text-sm text-dd-text">{t.outline}</p>
 
               {t.status === "DECLINED" && t.decisionNote && <Banner tone="warn"><b>Not accepted:</b> {t.decisionNote}</Banner>}
               {t.status === "NEEDS_DETAIL" && (
@@ -61,7 +61,7 @@ export default function TopicsPage() {
                       onCancel={() => setAdding(null)}
                     />
                   ) : (
-                    <button type="button" onClick={() => setAdding(t.id)} className="text-sm font-bold text-brand-teal hover:underline">Add the detail</button>
+                    <button type="button" onClick={() => setAdding(t.id)} className="text-sm font-bold text-dd-teal hover:underline">Add the detail</button>
                   )}
                 </>
               )}

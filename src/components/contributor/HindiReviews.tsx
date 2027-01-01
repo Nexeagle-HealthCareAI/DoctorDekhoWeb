@@ -18,13 +18,13 @@ export default function HindiReviews() {
   }, []);
   if (items.length === 0) return null;
   return (
-    <section className={`${card} p-5 border-amber-300`} aria-labelledby="hindi-reviews-h">
-      <h2 id="hindi-reviews-h" className="font-display font-extrabold text-slate-900 flex items-center gap-2"><Languages className="w-5 h-5 text-amber-600" aria-hidden="true" /> Hindi versions waiting for your review ({items.length})</h2>
+    <section className={`${card} p-5 border-[#ecd3a6]`} aria-labelledby="hindi-reviews-h">
+      <h2 id="hindi-reviews-h" className="font-display font-bold text-dd-ink flex items-center gap-2"><Languages className="w-5 h-5 text-[#7a4a06]" aria-hidden="true" /> Hindi versions waiting for your review ({items.length})</h2>
       <ul className="list-none p-0 mt-3 space-y-2">
         {items.map((i) => (
           <li key={i.slug} className="flex flex-wrap items-center justify-between gap-3">
-            <span className="min-w-0"><span className="block font-semibold text-slate-900">{i.title}</span><span className="block text-sm text-slate-600" lang="hi-IN">{i.hindiTitle}</span></span>
-            <Link href={`/contribute/hindi/${i.slug}`} className="px-4 py-2 rounded-xl bg-brand-teal text-white text-sm font-bold hover:opacity-90">Review</Link>
+            <span className="min-w-0"><span className="block font-semibold text-dd-ink">{i.title}</span><span className="block text-sm text-dd-text" lang="hi-IN">{i.hindiTitle}</span></span>
+            <Link href={`/contribute/hindi/${i.slug}`} className="px-4 py-2 rounded-xl bg-dd-teal text-white text-sm font-bold hover:opacity-90">Review</Link>
           </li>
         ))}
       </ul>

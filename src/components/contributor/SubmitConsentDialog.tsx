@@ -28,7 +28,7 @@ export default function SubmitConsentDialog({ open, medical, busy, selfPublish =
           <DialogHeader>
             <DialogTitle>Publish this article now?</DialogTitle>
             <DialogDescription asChild>
-              <div className="space-y-3 text-sm text-slate-600 text-left">
+              <div className="space-y-3 text-sm text-dd-text text-left">
                 <p>As a verified doctor you can publish without a review. Your article goes live on Doctor Dekho at once.</p>
                 <ul className="list-disc pl-5 space-y-1">
                   <li>It is shown under your name{medical ? ", without a \"Medically reviewed by\" badge, because nobody else reviewed it" : ""}.</li>
@@ -38,8 +38,8 @@ export default function SubmitConsentDialog({ open, medical, busy, selfPublish =
               </div>
             </DialogDescription>
           </DialogHeader>
-          <label className="flex gap-3 items-start text-sm text-slate-800 cursor-pointer">
-            <input type="checkbox" className="mt-0.5 w-4 h-4 accent-[hsl(var(--brand-teal))]" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+          <label className="flex gap-3 items-start text-sm text-dd-ink cursor-pointer">
+            <input type="checkbox" className="mt-0.5 w-4 h-4 accent-[hsl(var(--dd-teal))]" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
             <span>I have checked this article and I am responsible for what it says.</span>
           </label>
           <DialogFooter className="gap-2 sm:gap-2">
@@ -56,7 +56,7 @@ export default function SubmitConsentDialog({ open, medical, busy, selfPublish =
         <DialogHeader>
           <DialogTitle>Send this article for review?</DialogTitle>
           <DialogDescription asChild>
-            <div className="space-y-3 text-sm text-slate-600 text-left">
+            <div className="space-y-3 text-sm text-dd-text text-left">
               <p>
                 {medical
                   ? "Your article goes to the reviewing doctor the NexEagle team assigns."
@@ -71,8 +71,8 @@ export default function SubmitConsentDialog({ open, medical, busy, selfPublish =
             </div>
           </DialogDescription>
         </DialogHeader>
-        <label className="flex gap-3 items-start text-sm text-slate-800 cursor-pointer">
-          <input type="checkbox" className="mt-0.5 w-4 h-4 accent-[hsl(var(--brand-teal))]" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+        <label className="flex gap-3 items-start text-sm text-dd-ink cursor-pointer">
+          <input type="checkbox" className="mt-0.5 w-4 h-4 accent-[hsl(var(--dd-teal))]" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
           <span>I agree that the {reviewer} may publish this article on Doctor Dekho if it is correct.</span>
         </label>
         <DialogFooter className="gap-2 sm:gap-2">

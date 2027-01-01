@@ -94,11 +94,11 @@ export default function HindiVersionEditor({ initial }: { initial: HindiVersion 
 
       {v.canEdit && (
         <div className={cn(card, "p-4 flex flex-wrap items-center gap-3")}>
-          <Sparkles className="w-5 h-5 text-brand-teal shrink-0" aria-hidden="true" />
-          <p className="text-sm text-slate-700 flex-1 min-w-[14rem]">{hasText ? "Start again from a fresh automatic draft of the English as it is now." : "Start from an automatic draft, then correct it. Or type the Hindi yourself below."}</p>
+          <Sparkles className="w-5 h-5 text-dd-teal shrink-0" aria-hidden="true" />
+          <p className="text-sm text-dd-text flex-1 min-w-[14rem]">{hasText ? "Start again from a fresh automatic draft of the English as it is now." : "Start from an automatic draft, then correct it. Or type the Hindi yourself below."}</p>
           {confirmReplace ? (
             <span className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="font-semibold text-slate-900">This replaces the Hindi text below.</span>
+              <span className="font-semibold text-dd-ink">This replaces the Hindi text below.</span>
               <button type="button" className={cn(primaryBtn, "!px-3 !py-2")} disabled={working} onClick={() => machineDraft(true)}>Replace it</button>
               <button type="button" className={cn(secondaryBtn, "!px-3 !py-2")} onClick={() => setConfirmReplace(false)}>Keep my text</button>
             </span>
@@ -112,44 +112,44 @@ export default function HindiVersionEditor({ initial }: { initial: HindiVersion 
 
       <div className="grid gap-6 xl:grid-cols-2 items-start">
         <section className={cn(card, "p-5 min-w-0")} aria-labelledby="hv-en" lang="en-IN">
-          <h2 id="hv-en" className="text-xs font-bold uppercase tracking-wide text-slate-500 mb-3">English (as published)</h2>
-          <p className="font-display text-xl font-extrabold text-slate-900 leading-snug">{v.english.title}</p>
-          {v.english.description && <p className="text-sm text-slate-600 mt-2">{v.english.description}</p>}
-          <div className="mt-4 border-t border-slate-100 pt-4"><ArticleBody markdown={v.english.content} referenceCount={0} /></div>
+          <h2 id="hv-en" className="text-xs font-bold text-dd-dim mb-3">English (as published)</h2>
+          <p className="font-display text-xl font-bold text-dd-ink leading-snug">{v.english.title}</p>
+          {v.english.description && <p className="text-sm text-dd-text mt-2">{v.english.description}</p>}
+          <div className="mt-4 border-t border-dd-line pt-4"><ArticleBody markdown={v.english.content} referenceCount={0} /></div>
         </section>
 
         <section className={cn(card, "p-5 min-w-0")} aria-labelledby="hv-hi">
-          <h2 id="hv-hi" className="text-xs font-bold uppercase tracking-wide text-slate-500 mb-3 flex items-center gap-2"><Languages className="w-4 h-4" aria-hidden="true" /> हिन्दी (Hindi)</h2>
+          <h2 id="hv-hi" className="text-xs font-bold text-dd-dim mb-3 flex items-center gap-2"><Languages className="w-4 h-4" aria-hidden="true" /> हिन्दी (Hindi)</h2>
           {v.canEdit ? (
             <div className="space-y-4" lang="hi-IN">
               <div>
-                <label htmlFor="hv-title" className="block text-sm font-bold text-slate-900 mb-1" lang="en-IN">Title in Hindi</label>
+                <label htmlFor="hv-title" className="block text-sm font-bold text-dd-ink mb-1" lang="en-IN">Title in Hindi</label>
                 <input id="hv-title" className={input} value={title} maxLength={300} onChange={(e) => { setTitle(e.target.value); setDirty(true); }} />
               </div>
               <div>
-                <label htmlFor="hv-desc" className="block text-sm font-bold text-slate-900 mb-1" lang="en-IN">Short summary in Hindi <span className="font-normal text-slate-500">(optional)</span></label>
+                <label htmlFor="hv-desc" className="block text-sm font-bold text-dd-ink mb-1" lang="en-IN">Short summary in Hindi <span className="font-normal text-dd-dim">(optional)</span></label>
                 <textarea id="hv-desc" className={input} rows={3} value={description} maxLength={1000} onChange={(e) => { setDescription(e.target.value); setDirty(true); }} />
               </div>
               <div>
-                <p id="hv-body" className="block text-sm font-bold text-slate-900 mb-1" lang="en-IN">Article in Hindi</p>
+                <p id="hv-body" className="block text-sm font-bold text-dd-ink mb-1" lang="en-IN">Article in Hindi</p>
                 <RichTextEditor key={editorKey} initialMarkdown={content} labelledBy="hv-body" disabled={working} onChange={(md) => { setContent(md); setDirty(true); }} />
               </div>
             </div>
           ) : v.hindi ? (
             <div lang="hi-IN">
-              <p className="font-display text-xl font-extrabold text-slate-900 leading-snug">{v.hindi.title}</p>
-              {v.hindi.description && <p className="text-sm text-slate-600 mt-2">{v.hindi.description}</p>}
-              <div className="mt-4 border-t border-slate-100 pt-4"><ArticleBody markdown={v.hindi.content} referenceCount={0} /></div>
+              <p className="font-display text-xl font-bold text-dd-ink leading-snug">{v.hindi.title}</p>
+              {v.hindi.description && <p className="text-sm text-dd-text mt-2">{v.hindi.description}</p>}
+              <div className="mt-4 border-t border-dd-line pt-4"><ArticleBody markdown={v.hindi.content} referenceCount={0} /></div>
             </div>
           ) : (
-            <p className="text-sm text-slate-600">No Hindi version has been written yet.</p>
+            <p className="text-sm text-dd-text">No Hindi version has been written yet.</p>
           )}
         </section>
       </div>
 
       {v.canEdit && (
         <div className={cn(card, "p-4 flex flex-wrap items-center gap-3 sticky bottom-3")}>
-          <p className="text-sm text-slate-600 flex-1 min-w-[14rem]">
+          <p className="text-sm text-dd-text flex-1 min-w-[14rem]">
             {v.publishesDirectly ? "When you publish, readers can switch this article to Hindi." : `When you send it, ${v.reviewerName ?? "the reviewing doctor"} checks the Hindi before readers see it.`}
             {v.live && " Until then they keep the version that is live now."}
           </p>
@@ -164,10 +164,10 @@ export default function HindiVersionEditor({ initial }: { initial: HindiVersion 
 
       {v.canReview && (
         <div className={cn(card, "p-5 space-y-3")}>
-          <h2 className="font-display font-extrabold text-slate-900">Your review of the Hindi version</h2>
-          <p className="text-sm text-slate-600">Check that the Hindi says what the English says, above all medicine names, doses and numbers. Approving puts it in front of readers.</p>
-          {v.canEdit && <p className="text-sm text-slate-600">The NexEagle team wrote this Hindi version. You can also correct the text above yourself and publish it.</p>}
-          <label htmlFor="hv-note" className="block text-sm font-bold text-slate-900">What needs to change <span className="font-normal text-slate-500">(only when sending it back)</span></label>
+          <h2 className="font-display font-bold text-dd-ink">Your review of the Hindi version</h2>
+          <p className="text-sm text-dd-text">Check that the Hindi says what the English says, above all medicine names, doses and numbers. Approving puts it in front of readers.</p>
+          {v.canEdit && <p className="text-sm text-dd-text">The NexEagle team wrote this Hindi version. You can also correct the text above yourself and publish it.</p>}
+          <label htmlFor="hv-note" className="block text-sm font-bold text-dd-ink">What needs to change <span className="font-normal text-dd-dim">(only when sending it back)</span></label>
           <textarea id="hv-note" className={input} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
           <div className="flex flex-wrap gap-3">
             <button type="button" className={primaryBtn} disabled={working} onClick={() => review(true)}>Approve Hindi version</button>

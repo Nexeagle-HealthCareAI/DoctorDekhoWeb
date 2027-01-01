@@ -30,9 +30,9 @@ export default function SsoPage() {
   if (!error) return <Loading label="Signing you in from EasyHMS…" />;
   return (
     <div className={`${card} max-w-lg mx-auto p-6 sm:p-8 space-y-4`}>
-      <h1 className="font-display text-xl font-bold text-slate-900">We could not sign you in</h1>
+      <h1 className="font-display text-xl font-bold text-dd-ink">We could not sign you in</h1>
       <Banner tone="warn">{error}</Banner>
-      <p className="text-sm text-slate-600">The link from EasyHMS works once and only for a minute. Open EasyHMS, go to Health Wiki and choose Write an article again.</p>
+      <p className="text-sm text-dd-text">The link from EasyHMS works once and only for a minute. Open EasyHMS, go to Health Wiki and choose Write an article again.</p>
     </div>
   );
 }

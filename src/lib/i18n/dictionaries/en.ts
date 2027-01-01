@@ -138,6 +138,7 @@ export const en = {
   "own.belongs": "This page belongs to {name}, on Doctor Dekho by NexEagle.",
   "own.isThisYou": "Is this you? Share your page",
   "own.makeYours": "Are you a doctor? Make your page",
+  "own.signIn": "Doctor sign in",
   "listing.sitsToday": "The doctor sees patients today.",
   "listing.oneToday": "1 of them sees patients today.",
   "listing.someToday": "{n} of them see patients today.",

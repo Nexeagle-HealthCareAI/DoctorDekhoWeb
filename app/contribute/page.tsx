@@ -17,8 +17,8 @@ import CoAuthorInvites from "@/components/contributor/CoAuthorInvites";
 function Thumb({ a }: { a: MyArticle }) {
   return a.coverImageUrl
     // eslint-disable-next-line @next/next/no-img-element
-    ? <img src={a.coverImageUrl} alt="" className="w-28 sm:w-36 aspect-video object-cover rounded-xl shrink-0 bg-slate-100" />
-    : <div aria-hidden="true" className="w-28 sm:w-36 aspect-video rounded-xl shrink-0 bg-gradient-to-br from-brand-teal/15 to-brand-sky/15" />;
+    ? <img src={a.coverImageUrl} alt="" className="w-28 sm:w-36 aspect-video object-cover rounded-xl shrink-0 bg-dd-ground" />
+    : <div aria-hidden="true" className="w-28 sm:w-36 aspect-video rounded-xl shrink-0 bg-dd-tint" />;
 }
 
 function Row({ a, tab, canEditLive }: { a: MyArticle; tab: ArticleListTab; canEditLive: boolean }) {
@@ -26,12 +26,12 @@ function Row({ a, tab, canEditLive }: { a: MyArticle; tab: ArticleListTab; canEd
   const href = tab === "pending" ? `/contribute/review/${a.slug}` : tab === "drafts" || (a.waitingForDate && a.myRole === "AUTHOR") || (tab === "published" && canEditLive && a.myRole === "AUTHOR" && !a.holdForReview) ? `/contribute/write/${a.slug}` : articlePath(a);
   return (
     <li>
-      <Link href={href} className={cn(card, "flex gap-4 items-center p-3 sm:p-4 hover:border-brand-teal/40 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal")}>
+      <Link href={href} className={cn(card, "flex gap-4 items-center p-3 sm:p-4 hover:border-dd-teal transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-dd-teal")}>
         <Thumb a={a} />
         <div className="min-w-0 flex-1">
-          <p className="font-display font-extrabold text-slate-900 leading-snug">{a.title}</p>
-          {a.description && <p className="text-sm text-slate-500 line-clamp-2 mt-0.5">{a.description}</p>}
-          <div className="flex flex-wrap items-center gap-2 mt-2 text-xs text-slate-500">
+          <p className="font-display font-bold text-dd-ink leading-snug">{a.title}</p>
+          {a.description && <p className="text-sm text-dd-dim line-clamp-2 mt-0.5">{a.description}</p>}
+          <div className="flex flex-wrap items-center gap-2 mt-2 text-xs text-dd-dim">
             <Chip tone="sky">{ARTICLE_TYPE_LABEL[a.type]}</Chip>
             {tab === "pending" && a.waitingDays !== null && <WaitingChip days={a.waitingDays} />}
             {tab === "pending" && <span>From {a.authorName}</span>}
@@ -44,15 +44,15 @@ function Row({ a, tab, canEditLive }: { a: MyArticle; tab: ArticleListTab; canEd
           </div>
         </div>
         {tab === "published" && a.views !== null && (
-          <div className="hidden sm:flex gap-4 font-semibold text-slate-700 tabular-nums shrink-0" aria-label={`${a.views} views and ${a.likes ?? 0} helpful votes`}>
-            <span className="inline-flex items-center gap-1.5"><Eye className="w-4 h-4 text-slate-400" aria-hidden="true" />{a.views.toLocaleString("en-IN")}</span>
-            <span className="inline-flex items-center gap-1.5"><Heart className="w-4 h-4 text-slate-400" aria-hidden="true" />{(a.likes ?? 0).toLocaleString("en-IN")}</span>
+          <div className="hidden sm:flex gap-4 font-semibold text-dd-text tabular-nums shrink-0" aria-label={`${a.views} views and ${a.likes ?? 0} helpful votes`}>
+            <span className="inline-flex items-center gap-1.5"><Eye className="w-4 h-4 text-dd-dim" aria-hidden="true" />{a.views.toLocaleString("en-IN")}</span>
+            <span className="inline-flex items-center gap-1.5"><Heart className="w-4 h-4 text-dd-dim" aria-hidden="true" />{(a.likes ?? 0).toLocaleString("en-IN")}</span>
           </div>
         )}
-        {tab === "pending" && <span className="hidden sm:inline-flex px-4 py-2 rounded-xl bg-brand-teal text-white text-sm font-bold">Review</span>}
+        {tab === "pending" && <span className="hidden sm:inline-flex px-4 py-2 rounded-xl bg-dd-teal text-white text-sm font-bold">Review</span>}
       </Link>
       {tab === "published" && !a.awaitingVerification && !a.waitingForDate && (
-        <Link href={`/contribute/hindi/${a.slug}`} className="mt-1 ml-1 inline-flex items-center gap-1.5 min-h-[36px] text-xs font-bold text-brand-teal-ink hover:underline">
+        <Link href={`/contribute/hindi/${a.slug}`} className="mt-1 ml-1 inline-flex items-center gap-1.5 min-h-[36px] text-xs font-bold text-dd-teal hover:underline">
           <Languages className="w-3.5 h-3.5" aria-hidden="true" /> Hindi version<span className="sr-only"> of {a.title}</span>
         </Link>
       )}
@@ -110,11 +110,11 @@ export default function ContributorHome() {
       <div role="tablist" aria-label="Your articles" className={cn("grid gap-3 lg:hidden", tabs.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
         {tabs.map((t) => (
           <button key={t.key} type="button" role="tab" aria-selected={t.key === tab} onClick={() => router.replace(`/contribute?tab=${t.key}`)}
-            className={cn("text-left rounded-2xl border-[1.5px] p-4 flex items-center gap-4 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal", t.key === tab ? "border-brand-teal bg-teal-50/60" : "border-slate-200 bg-white hover:border-brand-teal/40")}>
-            <span className={cn("font-display text-3xl font-extrabold tabular-nums min-w-[2ch]", t.key === "pending" ? "text-amber-600" : t.key === "published" ? "text-emerald-600" : "text-slate-800")}>{t.items.length}</span>
+            className={cn("text-left rounded-[14px] border-[1.5px] p-4 flex items-center gap-4 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-dd-teal", t.key === tab ? "border-dd-teal bg-dd-tint" : "border-dd-line bg-white hover:border-dd-teal")}>
+            <span className={cn("font-display text-3xl font-bold tabular-nums min-w-[2ch]", t.key === "pending" ? "text-[#7a4a06]" : t.key === "published" ? "text-dd-deep" : "text-dd-ink")}>{t.items.length}</span>
             <span>
-              <span className="block font-bold text-slate-900 text-sm">{t.label}</span>
-              <span className="block text-xs text-slate-500">{t.sub}</span>
+              <span className="block font-bold text-dd-ink text-sm">{t.label}</span>
+              <span className="block text-xs text-dd-dim">{t.sub}</span>
             </span>
           </button>
         ))}
@@ -122,14 +122,14 @@ export default function ContributorHome() {
 
       {/* Large screens: the menu at the left names the section, so its title and numbers are shown here instead of the tab cards */}
       <div className="hidden lg:block">
-        <h2 className="font-display text-xl font-extrabold text-slate-900">{active.label}</h2>
-        <p className="text-sm text-slate-500">{active.sub}</p>
+        <h2 className="font-display text-xl font-bold text-dd-ink">{active.label}</h2>
+        <p className="text-sm text-dd-dim">{active.sub}</p>
       </div>
 
       {active.items.length === 0 ? (
         <div className={`${card} p-10 text-center`} role="tabpanel">
-          <p className="font-display font-bold text-slate-900">{EMPTY[active.key].title}</p>
-          <p className="text-sm text-slate-500 mt-1">{EMPTY[active.key].text}</p>
+          <p className="font-display font-bold text-dd-ink">{EMPTY[active.key].title}</p>
+          <p className="text-sm text-dd-dim mt-1">{EMPTY[active.key].text}</p>
         </div>
       ) : (
         <ul className="grid grid-cols-1 xl:grid-cols-2 gap-3 items-start" role="tabpanel">{active.items.map((a) => <Row key={a.slug} a={a} tab={active.key} canEditLive={!!me && canSelfPublish(me)} />)}</ul>

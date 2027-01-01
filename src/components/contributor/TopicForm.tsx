@@ -75,12 +75,12 @@ export default function TopicForm({ sectorOnly, canAskWriter = false, submitLabe
         <textarea id="tf-refs" rows={2} className={input} value={references} onChange={(e) => setReferences(e.target.value)} />
       </Field>
       {canAskWriter && (
-        <p className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
-          <b className="text-slate-900">The NexEagle team writes this one.</b>{" "}
+        <p className="rounded-xl border border-dd-line bg-dd-ground p-3 text-sm text-dd-text">
+          <b className="text-dd-ink">The NexEagle team writes this one.</b>{" "}
           The team picks a writer, and you review a medical article before it goes live. If you would rather write an article yourself, use <i>Write an article</i>: as a verified doctor you can publish it directly.
         </p>
       )}
-      {errors.form && <p role="alert" className="text-sm font-medium text-red-600">{errors.form}</p>}
+      {errors.form && <p role="alert" className="text-sm font-medium text-[#a3341a]">{errors.form}</p>}
       <div className="flex gap-3">
         <button type="submit" disabled={busy} className={primaryBtn}>{busy ? "Sending…" : submitLabel}</button>
         {onCancel && <button type="button" onClick={onCancel} disabled={busy} className={secondaryBtn}>Cancel</button>}

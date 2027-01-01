@@ -129,6 +129,7 @@ export const hinglish: Record<keyof typeof en, string> = {
   "own.belongs": "Yeh page {name} ka hai, NexEagle ke Doctor Dekho par.",
   "own.isThisYou": "Kya yeh aap hain? Apna page share karein",
   "own.makeYours": "Aap doctor hain? Apna page banayein",
+  "own.signIn": "Doctor sign in",
   "listing.sitsToday": "Doctor aaj mareez dekh rahe hain.",
   "listing.oneToday": "Inmein se 1 aaj mareez dekh rahe hain.",
   "listing.someToday": "Inmein se {n} aaj mareez dekh rahe hain.",

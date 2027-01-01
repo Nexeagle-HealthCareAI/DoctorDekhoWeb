@@ -81,25 +81,25 @@ export default function RegisterForm({ role, defaultName = "", onDone }: Props) 
   return (
     <form onSubmit={submit} noValidate className={`${card} p-6 sm:p-8 max-w-xl w-full mx-auto space-y-5`}>
       <div>
-        <h2 className="font-display text-xl font-bold text-slate-900">{doctor ? "Register as an independent doctor" : `Register as a ${ENROL_ROLE_LABEL[role].toLowerCase()}`}</h2>
-        <p className="text-sm text-slate-500 mt-1">One time only. These details appear on the articles you write{doctor ? " or review" : ""}.</p>
+        <h2 className="font-display text-xl font-bold text-dd-ink">{doctor ? "Register as an independent doctor" : `Register as a ${ENROL_ROLE_LABEL[role].toLowerCase()}`}</h2>
+        <p className="text-sm text-dd-dim mt-1">One time only. These details appear on the articles you write{doctor ? " or review" : ""}.</p>
       </div>
 
       <div className="flex items-center gap-4">
         <button type="button" onClick={() => photoInput.current?.click()} aria-label="Choose a profile photo"
-          className="w-16 h-16 rounded-full bg-slate-100 border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden shrink-0 hover:border-brand-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal">
+          className="w-16 h-16 rounded-full bg-dd-ground border-2 border-dashed border-dd-edge flex items-center justify-center overflow-hidden shrink-0 hover:border-dd-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-dd-teal">
           {v.photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={v.photoUrl} alt="" className="w-full h-full object-cover" />
           ) : (
-            <Camera className="w-6 h-6 text-slate-400" aria-hidden="true" />
+            <Camera className="w-6 h-6 text-dd-dim" aria-hidden="true" />
           )}
         </button>
         <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { void pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
         <div>
-          <p className="text-sm font-bold text-slate-800">Profile photo <span className="font-normal text-slate-400">(optional)</span></p>
-          <p className="text-xs text-slate-500">JPG, PNG or WebP, up to 2 MB.</p>
-          {errors.photoUrl && <p role="alert" className="text-xs font-medium text-red-600">{errors.photoUrl}</p>}
+          <p className="text-sm font-bold text-dd-ink">Profile photo <span className="font-normal text-dd-dim">(optional)</span></p>
+          <p className="text-xs text-dd-dim">JPG, PNG or WebP, up to 2 MB.</p>
+          {errors.photoUrl && <p role="alert" className="text-xs font-medium text-[#a3341a]">{errors.photoUrl}</p>}
         </div>
       </div>
 
@@ -168,14 +168,14 @@ export default function RegisterForm({ role, defaultName = "", onDone }: Props) 
       </Banner>
 
       <div className="space-y-1">
-        <label className="flex gap-3 items-start cursor-pointer text-sm text-slate-700">
-          <input type="checkbox" className="mt-0.5 w-4 h-4 accent-[hsl(var(--brand-teal))]" checked={v.consent} onChange={(e) => set("consent", e.target.checked)} />
+        <label className="flex gap-3 items-start cursor-pointer text-sm text-dd-text">
+          <input type="checkbox" className="mt-0.5 w-4 h-4 accent-[hsl(var(--dd-teal))]" checked={v.consent} onChange={(e) => set("consent", e.target.checked)} />
           <span>I confirm these details are correct, and I allow NexEagle to show my {publicFields} on articles I {doctor ? "review or " : ""}write. My mobile number and email are never shown. I agree that NexEagle may message me on WhatsApp or by email about my profile and my articles (links, review requests and updates).</span>
         </label>
-        {errors.consent && <p role="alert" className="text-xs font-medium text-red-600 pl-7">{errors.consent}</p>}
+        {errors.consent && <p role="alert" className="text-xs font-medium text-[#a3341a] pl-7">{errors.consent}</p>}
       </div>
 
-      {errors.form && <p role="alert" className="text-sm font-medium text-red-600">{errors.form}</p>}
+      {errors.form && <p role="alert" className="text-sm font-medium text-[#a3341a]">{errors.form}</p>}
       <button type="submit" disabled={busy} className={`${primaryBtn} w-full`}>{busy ? "Creating your profile…" : "Create my profile"}</button>
     </form>
   );

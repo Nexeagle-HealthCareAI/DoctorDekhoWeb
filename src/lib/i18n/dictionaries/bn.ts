@@ -127,6 +127,7 @@ export const bn: Record<keyof typeof en, string> = {
   "own.belongs": "এই পেজটি {name}-এর, NexEagle-এর Doctor Dekho-তে।",
   "own.isThisYou": "এটা কি আপনি? নিজের পেজ শেয়ার করুন",
   "own.makeYours": "আপনি কি ডাক্তার? নিজের পেজ বানান",
+  "own.signIn": "ডাক্তার সাইন ইন",
   "listing.sitsToday": "ডাক্তার আজ রোগী দেখছেন।",
   "listing.oneToday": "এঁদের মধ্যে ১ জন আজ রোগী দেখছেন।",
   "listing.someToday": "এঁদের মধ্যে {n} জন আজ রোগী দেখছেন।",

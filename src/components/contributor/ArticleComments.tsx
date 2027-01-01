@@ -25,7 +25,7 @@ export function selectedQuote(): string {
  * Working comments on an article, for its author, co-authors and reviewer. Select some words in the article and the comment is
  * attached to them. Each comment can be marked done. Readers never see these.
  */
-export default function ArticleComments({ slug, className = "", titleClass = "font-display font-bold text-slate-900" }: { slug: string; className?: string; titleClass?: string }) {
+export default function ArticleComments({ slug, className = "", titleClass = "font-display font-bold text-dd-ink" }: { slug: string; className?: string; titleClass?: string }) {
   const [comments, setComments] = useState<ArticleComment[] | null>(null);
   const [quote, setQuote] = useState("");
   const [body, setBody] = useState("");
@@ -60,13 +60,13 @@ export default function ArticleComments({ slug, className = "", titleClass = "fo
   const open = (comments ?? []).filter((c) => !c.resolved);
   const done = (comments ?? []).filter((c) => c.resolved);
   const item = (c: ArticleComment) => (
-    <li key={c.commentId} className={`rounded-xl border p-3 space-y-1.5 ${c.resolved ? "border-slate-100 bg-slate-50 opacity-70" : "border-slate-200 bg-white"}`}>
-      {c.quote && <p className="text-xs text-slate-600 border-l-2 border-amber-300 pl-2 italic break-words">“{c.quote}”</p>}
-      <p className="text-sm text-slate-800 whitespace-pre-wrap break-words">{c.body}</p>
+    <li key={c.commentId} className={`rounded-xl border p-3 space-y-1.5 ${c.resolved ? "border-dd-line bg-dd-ground opacity-70" : "border-dd-line bg-white"}`}>
+      {c.quote && <p className="text-xs text-dd-text border-l-2 border-[#ecd3a6] pl-2 italic break-words">“{c.quote}”</p>}
+      <p className="text-sm text-dd-ink whitespace-pre-wrap break-words">{c.body}</p>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] text-slate-500">{c.mine ? "You" : c.byName} · {ROLE[c.byRole] ?? "Contributor"}</p>
+        <p className="text-[11px] text-dd-dim">{c.mine ? "You" : c.byName} · {ROLE[c.byRole] ?? "Contributor"}</p>
         {!c.resolved && (
-          <button type="button" disabled={busy} className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-teal-ink hover:underline disabled:opacity-50"
+          <button type="button" disabled={busy} className="inline-flex items-center gap-1 text-[11px] font-bold text-dd-teal hover:underline disabled:opacity-50"
             onClick={() => void run(() => contributorApi.resolveComment(slug, c.commentId))}>
             <Check className="w-3.5 h-3.5" aria-hidden="true" /> Mark done
           </button>
@@ -77,13 +77,13 @@ export default function ArticleComments({ slug, className = "", titleClass = "fo
 
   return (
     <section className={className} aria-labelledby="article-comments">
-      <h2 id="article-comments" className={`${titleClass} flex items-center gap-2`}><MessageSquare className="w-4 h-4 text-slate-400" aria-hidden="true" /> Comments{open.length > 0 ? ` (${open.length})` : ""}</h2>
-      <p className="text-xs text-slate-500">Select some words in the article to comment on them. Only the people working on this article see comments.</p>
+      <h2 id="article-comments" className={`${titleClass} flex items-center gap-2`}><MessageSquare className="w-4 h-4 text-dd-dim" aria-hidden="true" /> Comments{open.length > 0 ? ` (${open.length})` : ""}</h2>
+      <p className="text-xs text-dd-dim">Select some words in the article to comment on them. Only the people working on this article see comments.</p>
 
       {open.length > 0 && <ul className="space-y-2 list-none p-0">{open.map(item)}</ul>}
       {done.length > 0 && (
         <>
-          <button type="button" className="text-xs font-semibold text-slate-500 hover:text-slate-800" aria-expanded={showDone} onClick={() => setShowDone((v) => !v)}>
+          <button type="button" className="text-xs font-semibold text-dd-dim hover:text-dd-ink" aria-expanded={showDone} onClick={() => setShowDone((v) => !v)}>
             {showDone ? "Hide" : "Show"} {done.length} done
           </button>
           {showDone && <ul className="space-y-2 list-none p-0">{done.map(item)}</ul>}
@@ -92,14 +92,14 @@ export default function ArticleComments({ slug, className = "", titleClass = "fo
 
       <div className="space-y-2">
         {quote && (
-          <p className="flex items-start gap-2 text-xs text-slate-600 border-l-2 border-amber-300 pl-2">
+          <p className="flex items-start gap-2 text-xs text-dd-text border-l-2 border-[#ecd3a6] pl-2">
             <span className="flex-1 italic break-words">About: “{quote}”</span>
-            <button type="button" aria-label="Comment on the whole article instead" className="text-slate-400 hover:text-slate-700" onClick={() => setQuote("")}><X className="w-3.5 h-3.5" aria-hidden="true" /></button>
+            <button type="button" aria-label="Comment on the whole article instead" className="text-dd-dim hover:text-dd-text" onClick={() => setQuote("")}><X className="w-3.5 h-3.5" aria-hidden="true" /></button>
           </p>
         )}
         <label htmlFor="article-comment-box" className="sr-only">Your comment</label>
         <textarea id="article-comment-box" rows={3} maxLength={2000} className={input} placeholder={quote ? "What should change here?" : "Add a comment"} value={body} onChange={(e) => setBody(e.target.value)} />
-        {error && <p role="alert" className="text-xs font-medium text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-xs font-medium text-[#a3341a]">{error}</p>}
         <button type="button" className={`${primaryBtn} !py-2`} disabled={busy} onClick={add}>Add comment</button>
       </div>
     </section>

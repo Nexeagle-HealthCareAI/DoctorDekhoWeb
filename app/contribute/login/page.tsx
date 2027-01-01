@@ -29,7 +29,7 @@ function LoginInner() {
     <div>
       <PageTitle title="Sign in" sub="Use the mobile number you registered with." />
       <OtpStep title="Sign in with WhatsApp" onVerified={(needs) => router.replace(needs ? "/contribute/join" : next)} />
-      <p className="text-center text-sm text-slate-500 mt-8">New here? <Link href="/contribute/join" className="font-bold text-brand-teal hover:underline">Join as a contributor</Link></p>
+      <p className="text-center text-sm text-dd-dim mt-8">New here? <Link href="/contribute/join" className="font-bold text-dd-teal hover:underline">Join as a contributor</Link></p>
     </div>
   );
 }

@@ -52,12 +52,12 @@ export default function SignInEmailCard({ me }: { me: ContributorMe }) {
   return (
     <section className={`${card} p-5 sm:p-6 mt-6 max-w-3xl`} aria-labelledby="signin-email">
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-full bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0"><Mail className="w-5 h-5 text-brand-teal" aria-hidden="true" /></div>
+        <div className="w-10 h-10 rounded-full bg-dd-tint border border-dd-line flex items-center justify-center shrink-0"><Mail className="w-5 h-5 text-dd-teal" aria-hidden="true" /></div>
         <div className="min-w-0 flex-1 space-y-3">
           <div>
-            <h2 id="signin-email" className="font-display text-lg font-bold text-slate-900">Sign-in email</h2>
-            <p className="text-sm text-slate-600">
-              {current ? <>You can sign in with <b className="text-slate-900 break-all">{current}</b>{me.signsInByEmail ? "." : " as well as your WhatsApp number."}</> : "Add an email so you can also sign in without your phone."} It is never shown to readers.
+            <h2 id="signin-email" className="font-display text-lg font-bold text-dd-ink">Sign-in email</h2>
+            <p className="text-sm text-dd-text">
+              {current ? <>You can sign in with <b className="text-dd-ink break-all">{current}</b>{me.signsInByEmail ? "." : " as well as your WhatsApp number."}</> : "Add an email so you can also sign in without your phone."} It is never shown to readers.
             </p>
           </div>
 
@@ -65,9 +65,9 @@ export default function SignInEmailCard({ me }: { me: ContributorMe }) {
 
           {step === "email" && (
             <form noValidate className="space-y-2" onSubmit={(e) => { e.preventDefault(); send(); }}>
-              <label htmlFor="signin-email-input" className="block text-sm font-bold text-slate-800">Email address</label>
+              <label htmlFor="signin-email-input" className="block text-sm font-bold text-dd-ink">Email address</label>
               <input id="signin-email-input" type="email" inputMode="email" autoComplete="email" autoFocus maxLength={200} className={input} value={email} placeholder="you@example.org" onChange={(e) => setEmail(e.target.value)} />
-              {error && <p role="alert" className="text-xs font-medium text-red-600">{error}</p>}
+              {error && <p role="alert" className="text-xs font-medium text-[#a3341a]">{error}</p>}
               <div className="flex gap-2">
                 <button type="submit" className={primaryBtn} disabled={busy}>{busy ? <Loader2 className="w-4 h-4 animate-spin" aria-label="Sending" /> : "Send code"}</button>
                 <button type="button" className={secondaryBtn} disabled={busy} onClick={() => setStep("closed")}>Cancel</button>
@@ -77,11 +77,11 @@ export default function SignInEmailCard({ me }: { me: ContributorMe }) {
 
           {step === "code" && (
             <form noValidate className="space-y-2" onSubmit={(e) => { e.preventDefault(); confirm(); }}>
-              <label htmlFor="signin-email-code" className="block text-sm font-bold text-slate-800">Code sent to <span className="break-all">{clean}</span></label>
-              {demoCode && <p className="text-xs rounded-lg bg-amber-50 text-amber-800 border border-amber-200 px-3 py-2">Test server only: your code is <b>{demoCode}</b></p>}
+              <label htmlFor="signin-email-code" className="block text-sm font-bold text-dd-ink">Code sent to <span className="break-all">{clean}</span></label>
+              {demoCode && <p className="text-xs rounded-lg bg-[#fdf3e3] text-[#7a4a06] border border-[#ecd3a6] px-3 py-2">Test server only: your code is <b>{demoCode}</b></p>}
               <input id="signin-email-code" inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} className={`${input} tracking-[0.4em] max-w-[12rem]`} value={code} placeholder="000000" onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
-              <p className="text-xs text-slate-500">It works for 10 minutes. Check your spam folder if you do not see it.</p>
-              {error && <p role="alert" className="text-xs font-medium text-red-600">{error}</p>}
+              <p className="text-xs text-dd-dim">It works for 10 minutes. Check your spam folder if you do not see it.</p>
+              {error && <p role="alert" className="text-xs font-medium text-[#a3341a]">{error}</p>}
               <div className="flex gap-2">
                 <button type="submit" className={primaryBtn} disabled={busy}>{busy ? <Loader2 className="w-4 h-4 animate-spin" aria-label="Checking" /> : "Confirm email"}</button>
                 <button type="button" className={secondaryBtn} disabled={busy} onClick={() => { setStep("email"); setError(""); }}>Use another email</button>

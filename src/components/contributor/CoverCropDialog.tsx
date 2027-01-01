@@ -117,19 +117,19 @@ export default function CoverCropDialog({ file, onApply, onSkip, onCancel, onErr
   };
 
   return (
-    <div className="fixed inset-0 z-[70] grid place-items-center bg-slate-900/50 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="crop-title" className="w-full max-w-2xl max-h-[92vh] overflow-auto rounded-3xl bg-white p-5 sm:p-6 shadow-xl space-y-4">
+    <div className="fixed inset-0 z-[70] grid place-items-center bg-dd-ink/50 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="crop-title" className="w-full max-w-2xl max-h-[92vh] overflow-auto rounded-[14px] bg-white p-5 sm:p-6 shadow-xl space-y-4">
         <div>
-          <h2 id="crop-title" className="font-display text-lg font-bold text-slate-900">Crop and position your cover</h2>
-          <p className="text-sm text-slate-600">The cover is shown wide (16:9). Drag the picture to choose what shows, and zoom to get closer.</p>
+          <h2 id="crop-title" className="font-display text-lg font-bold text-dd-ink">Crop and position your cover</h2>
+          <p className="text-sm text-dd-text">The cover is shown wide (16:9). Drag the picture to choose what shows, and zoom to get closer.</p>
         </div>
 
-        <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-video">
-          {!picture && <p className="h-full grid place-items-center text-sm text-slate-500" role="status">Opening your picture…</p>}
+        <div className="rounded-[14px] overflow-hidden border border-dd-line bg-dd-ground aspect-video">
+          {!picture && <p className="h-full grid place-items-center text-sm text-dd-dim" role="status">Opening your picture…</p>}
           <canvas
             ref={canvas} width={FRAME.width} height={FRAME.height} tabIndex={0} role="img" aria-label="Cover preview. Use the arrow keys to move the picture, plus and minus to zoom."
             onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key}
-            className={`w-full h-full touch-none select-none ${picture ? "cursor-grab active:cursor-grabbing" : "hidden"} focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-teal`}
+            className={`w-full h-full touch-none select-none ${picture ? "cursor-grab active:cursor-grabbing" : "hidden"} focus-visible:outline focus-visible:outline-2 focus-visible:outline-dd-teal`}
           />
         </div>
 
@@ -138,7 +138,7 @@ export default function CoverCropDialog({ file, onApply, onSkip, onCancel, onErr
             <button type="button" className={SMALL_BTN} aria-label="Zoom out" disabled={!picture} onClick={() => zoomTo(crop.zoom / 1.2)}><ZoomOut className="w-4 h-4" aria-hidden="true" /></button>
             <input
               type="range" aria-label="Zoom" min={MIN_ZOOM * 100} max={MAX_ZOOM * 100} step={5} value={Math.round(crop.zoom * 100)} disabled={!picture}
-              onChange={(e) => zoomTo(Number(e.target.value) / 100)} className="flex-1 accent-[hsl(var(--brand-teal))]"
+              onChange={(e) => zoomTo(Number(e.target.value) / 100)} className="flex-1 accent-[hsl(var(--dd-teal))]"
             />
             <button type="button" className={SMALL_BTN} aria-label="Zoom in" disabled={!picture} onClick={() => zoomTo(crop.zoom * 1.2)}><ZoomIn className="w-4 h-4" aria-hidden="true" /></button>
           </div>
@@ -146,13 +146,13 @@ export default function CoverCropDialog({ file, onApply, onSkip, onCancel, onErr
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2" role="group" aria-label="Align the picture">
           <div className="flex items-center gap-1.5">
-            <span className="text-xs font-bold text-slate-500 w-16">Across</span>
+            <span className="text-xs font-bold text-dd-dim w-16">Across</span>
             <button type="button" className={SMALL_BTN} disabled={!picture || !slackX} onClick={() => align("x", "start")}><AlignLeft className="w-4 h-4" aria-hidden="true" />Left</button>
             <button type="button" className={SMALL_BTN} disabled={!picture || !slackX} onClick={() => align("x", "center")}><AlignCenter className="w-4 h-4" aria-hidden="true" />Centre</button>
             <button type="button" className={SMALL_BTN} disabled={!picture || !slackX} onClick={() => align("x", "end")}><AlignRight className="w-4 h-4" aria-hidden="true" />Right</button>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-xs font-bold text-slate-500 w-16">Up / down</span>
+            <span className="text-xs font-bold text-dd-dim w-16">Up / down</span>
             <button type="button" className={SMALL_BTN} disabled={!picture || !slackY} onClick={() => align("y", "start")}><ArrowUpToLine className="w-4 h-4" aria-hidden="true" />Top</button>
             <button type="button" className={SMALL_BTN} disabled={!picture || !slackY} onClick={() => align("y", "center")}><ChevronsUpDown className="w-4 h-4" aria-hidden="true" />Middle</button>
             <button type="button" className={SMALL_BTN} disabled={!picture || !slackY} onClick={() => align("y", "end")}><ArrowDownToLine className="w-4 h-4" aria-hidden="true" />Bottom</button>
@@ -160,7 +160,7 @@ export default function CoverCropDialog({ file, onApply, onSkip, onCancel, onErr
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <button type="button" className="text-sm font-semibold text-slate-500 hover:text-brand-teal underline-offset-2 hover:underline" disabled={!picture || busy} onClick={onSkip}>Use the whole picture, no crop</button>
+          <button type="button" className="text-sm font-semibold text-dd-dim hover:text-dd-teal underline-offset-2 hover:underline" disabled={!picture || busy} onClick={onSkip}>Use the whole picture, no crop</button>
           <div className="flex gap-2">
             <button type="button" className={secondaryBtn} onClick={onCancel} disabled={busy}>Cancel</button>
             <button type="button" className={primaryBtn} onClick={() => void apply()} disabled={!picture || busy}>{busy ? "Getting it ready…" : "Use this crop"}</button>
