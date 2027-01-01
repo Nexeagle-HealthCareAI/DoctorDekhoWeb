@@ -83,7 +83,9 @@ export default function HindiVersionEditor({ initial }: { initial: HindiVersion 
       </div>
 
       {v.outOfDate && <Banner tone="warn">The English article has changed since the live Hindi version was checked. Readers see a note saying so. Update the Hindi and publish it again.</Banner>}
-      {v.reviewerNote && <Banner tone="warn"><b>{v.reviewerName ?? "The reviewing doctor"} asked for changes:</b> {v.reviewerNote}</Banner>}
+      {v.reviewerNote && (
+        <Banner tone="warn">{v.reviewerNote.startsWith("Taken down by") ? v.reviewerNote : <><b>{v.reviewerName ?? "The reviewing doctor"} asked for changes:</b> {v.reviewerNote}</>}</Banner>
+      )}
       {v.status === "IN_REVIEW" && !v.canReview && <Banner tone="info">The Hindi version is with {v.reviewerName ?? "the reviewing doctor"}. It can be changed once they have answered.</Banner>}
       {v.machineDrafted && v.canEdit && v.status === "DRAFT" && (
         <Banner tone="info">This text started as an automatic translation. Please read every line against the English, above all medicine names, doses and numbers, before it goes to readers.</Banner>
@@ -164,6 +166,7 @@ export default function HindiVersionEditor({ initial }: { initial: HindiVersion 
         <div className={cn(card, "p-5 space-y-3")}>
           <h2 className="font-display font-extrabold text-slate-900">Your review of the Hindi version</h2>
           <p className="text-sm text-slate-600">Check that the Hindi says what the English says, above all medicine names, doses and numbers. Approving puts it in front of readers.</p>
+          {v.canEdit && <p className="text-sm text-slate-600">The NexEagle team wrote this Hindi version. You can also correct the text above yourself and publish it.</p>}
           <label htmlFor="hv-note" className="block text-sm font-bold text-slate-900">What needs to change <span className="font-normal text-slate-500">(only when sending it back)</span></label>
           <textarea id="hv-note" className={input} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
           <div className="flex flex-wrap gap-3">
