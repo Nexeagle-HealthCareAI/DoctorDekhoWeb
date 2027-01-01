@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function CallMeBackPage({ searchParams }: { searchParams: { from?: string; town?: string } }) {
   const from = searchParams.from === "vita" ? "vita" : searchParams.from === "empty_search" ? "empty_search" : "list";
   return (
-    <div className="min-h-screen bg-slate-50 pb-24">
+    <div className="min-h-screen bg-dd-ground pb-24">
       <PatientTopBar showBackButton={true} />
       <main className="mx-auto max-w-md px-4 py-6">
         <HelpCallForm fromPage={from} town={searchParams.town?.slice(0, 60)} />

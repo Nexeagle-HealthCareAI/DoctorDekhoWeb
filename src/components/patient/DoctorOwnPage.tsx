@@ -250,7 +250,7 @@ function OwnPage({ doctor, canonicalSlug, faqs, articles, reviews, cmsText }: Pr
           <nav aria-label="Doctor Dekho" className="flex flex-wrap items-center gap-x-6 font-semibold">
             <Link href={`/doctors/${canonicalSlug}/share`} rel="nofollow" className="flex min-h-[44px] items-center text-inherit hover:underline">{t("own.isThisYou")}</Link>
             <button type="button" onClick={openVita} data-vita-peek="home" className="min-h-[44px] text-inherit hover:underline">{t("vita.askCta")}</button>
-            <a href={waLink("Hi, I am a doctor. I want my own page on Doctor Dekho.")} target="_blank" rel="noopener noreferrer" className="flex min-h-[44px] items-center text-inherit hover:underline">{t("own.makeYours")}</a>
+            <Link href="/join" className="flex min-h-[44px] items-center text-inherit hover:underline">{t("own.makeYours")}</Link>
           </nav>
           <p className="flex w-full flex-wrap gap-x-5 text-[13px] text-white/80">
             <a href={`${BUSINESS_URL}/privacy`} className="flex min-h-[44px] items-center text-inherit hover:underline">{t("footer.privacy")}</a>

@@ -16,7 +16,7 @@ export default async function ClaimPage({ params }: { params: { doctorSlug: stri
   if (!found) notFound();
   if (!("id" in found) || found.ownerVerified) redirect(`/doctors/${params.doctorSlug}`);
   return (
-    <div className="min-h-screen bg-slate-50 pb-24">
+    <div className="min-h-screen bg-dd-ground pb-24">
       <PatientTopBar showBackButton={true} />
       <main className="mx-auto max-w-xl px-4 py-5">
         <ClaimClient doctorId={found.id} doctorName={found.name} clinicName={found.chambers[0]?.clinic.name} profileHref={`/doctors/${found.slug}`} />

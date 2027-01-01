@@ -40,6 +40,7 @@ function withHindi(path: string, hindi: boolean, rest: Omit<Entry, "url" | "alte
 const STATIC_ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
   { path: "/", priority: 1.0, changeFrequency: "daily" },
   { path: "/hospitals", priority: 0.6, changeFrequency: "weekly" },
+  { path: "/join", priority: 0.5, changeFrequency: "monthly" },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

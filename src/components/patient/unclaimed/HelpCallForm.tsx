@@ -59,14 +59,13 @@ export default function HelpCallForm({ town, fromPage }: { town?: string; fromPa
   };
 
   return (
-    <section className="rounded-[28px] border border-dd-line bg-white p-5 space-y-4" aria-label="Call me back">
+    <section className="rounded-[14px] border border-dd-line bg-white p-5 space-y-4" aria-label="Call me back">
       <div>
-        <span className="block text-sm font-bold text-dd-teal">CALL ME BACK</span>
-        <h3 className="font-display text-lg font-bold text-dd-ink">A helper will call you</h3>
-        <p className="text-[13px] text-dd-dim">Free. They help you choose a doctor and book. They don’t give medical advice.</p>
+        <h3 className="font-display text-xl font-bold tracking-[-0.02em] text-dd-ink">A helper will call you</h3>
+        <p className="text-[15px] text-dd-dim">Free. They help you choose a doctor and book. They don’t give medical advice.</p>
       </div>
-      <div role="note" className="flex gap-2.5 items-center rounded-[14px] bg-rose-50 px-3 py-2.5 text-[13px] text-rose-900">
-        <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0" />
+      <div role="note" className="flex gap-2.5 items-center rounded-[14px] bg-[#fdf0ec] px-3 py-2.5 text-[15px] text-[#7a2413]">
+        <AlertTriangle className="w-4 h-4 text-[#7a2413] shrink-0" />
         <span>Chest pain, breathing trouble or heavy bleeding? Call <a className="font-bold underline" href="tel:108">108</a> now.</span>
       </div>
       {done ? (
@@ -79,27 +78,27 @@ export default function HelpCallForm({ town, fromPage }: { town?: string; fromPa
       ) : (
         <>
           <label className="block">
-            <span className="block text-[12.5px] text-dd-dim mb-1">What it’s about (you can leave this empty)</span>
-            <input className="w-full h-12 rounded-[14px] border border-dd-line px-3 text-[15px]" maxLength={300} value={words} onChange={(e) => setWords(e.target.value)} />
+            <span className="block text-[15px] font-semibold text-dd-ink mb-1">What it’s about (you can leave this empty)</span>
+            <input className="w-full h-[52px] rounded-xl border-[1.5px] border-dd-edge bg-white px-3.5 text-base" maxLength={300} value={words} onChange={(e) => setWords(e.target.value)} />
           </label>
           <fieldset>
-            <legend className="text-sm font-bold text-dd-dim mb-2">WHEN SHOULD WE CALL?</legend>
+            <legend className="text-[15px] font-semibold text-dd-ink mb-2">When should we call?</legend>
             <div className="grid grid-cols-3 gap-2">
               {CALL_BY.map((c) => (
                 <button key={c.id} type="button" aria-pressed={callBy === c.id} onClick={() => setCallBy(c.id)}
-                  className={cn("h-10 rounded-[14px] border text-[13px] font-semibold", callBy === c.id ? "border-dd-teal bg-dd-tint text-dd-deep" : "border-dd-line text-dd-text")}>{c.label}</button>
+                  className={cn("min-h-[48px] rounded-xl border-[1.5px] px-1 text-[15px] font-semibold", callBy === c.id ? "border-dd-teal bg-dd-tint text-dd-deep" : "border-dd-line text-dd-text")}>{c.label}</button>
               ))}
             </div>
           </fieldset>
-          <label className="flex gap-2.5 items-start text-[13px] text-dd-text leading-relaxed">
+          <label className="flex gap-2.5 items-start text-[15px] text-dd-text leading-relaxed">
             <input type="checkbox" className="mt-0.5 w-5 h-5 accent-dd-ink shrink-0" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
             {HELP_CONSENT}
           </label>
-          {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
-          <button type="button" disabled={busy} onClick={send} className="w-full h-[52px] rounded-[14px] bg-dd-teal text-white font-bold text-[15px] flex items-center justify-center gap-2 disabled:opacity-60">
+          {error && <p role="alert" className="text-sm text-[#7a2413]">{error}</p>}
+          <button type="button" disabled={busy} onClick={send} className="w-full h-[52px] rounded-xl bg-dd-teal text-white font-bold text-[15px] flex items-center justify-center gap-2 disabled:opacity-60">
             <PhoneCall className="w-4 h-4" /> {busy ? "Sending…" : "Call me back"}
           </button>
-          <p className="text-center text-[13px] text-dd-dim">9 am–7 pm. After 7 pm we call next morning.</p>
+          <p className="text-center text-[15px] text-dd-dim">9 am–7 pm. After 7 pm we call next morning.</p>
         </>
       )}
     </section>

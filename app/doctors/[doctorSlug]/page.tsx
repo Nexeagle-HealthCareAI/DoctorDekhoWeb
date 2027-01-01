@@ -175,14 +175,14 @@ async function UnclaimedDoctorPage({ id, slug }: { id: string; slug: string }) {
 function ChooseDoctor({ options }: { options: { doctor: Doctor; slug: string }[] }) {
   return (
     <main className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="font-display text-2xl font-extrabold text-slate-900">Which doctor?</h1>
-      <p className="mt-2 text-sm text-slate-600">More than one doctor goes by this name here. Choose the one you want.</p>
+      <h1 className="font-display text-2xl font-bold text-dd-ink">Which doctor?</h1>
+      <p className="mt-2 text-sm text-dd-text">More than one doctor goes by this name here. Choose the one you want.</p>
       <ul className="mt-6 flex flex-col gap-3">
         {options.map(({ doctor, slug }) => (
           <li key={doctor.id}>
-            <Link href={`/doctors/${slug}`} className="block rounded-2xl border border-slate-200 p-4 hover:border-slate-900">
-              <span className="font-bold text-slate-900">{doctor.name}</span>
-              <span className="block text-sm text-slate-600">{[doctor.specialty, doctor.hospitalName, doctor.city].filter(Boolean).join(" · ")}</span>
+            <Link href={`/doctors/${slug}`} className="block rounded-xl border border-dd-line p-4 hover:border-dd-teal">
+              <span className="font-bold text-dd-ink">{doctor.name}</span>
+              <span className="block text-sm text-dd-text">{[doctor.specialty, doctor.hospitalName, doctor.city].filter(Boolean).join(" · ")}</span>
             </Link>
           </li>
         ))}

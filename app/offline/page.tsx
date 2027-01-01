@@ -1,6 +1,5 @@
 "use client";
 
-import { WifiOff, RotateCw, Home } from "lucide-react";
 import Link from "next/link";
 
 // Served by the service worker (see app/sw.ts's `fallbacks` config) when a page
@@ -9,40 +8,18 @@ import Link from "next/link";
 // Query, no fetch) so it always renders instantly regardless of network state.
 export default function OfflinePage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-6">
-      <div className="w-full max-w-sm rounded-3xl border border-slate-200/80 bg-white shadow-sm p-8 text-center">
-        {/* Vita sleeps while there's no connection. A plain <img>: this page is served with no network, and if the
-            picture isn't cached either, the usual Wi-Fi icon shows instead. */}
-        <div className="relative mx-auto flex h-28 w-28 items-center justify-center">
-          <div className="absolute inset-0 m-auto flex w-14 h-14 rounded-2xl bg-teal-50 text-brand-teal items-center justify-center">
-            <WifiOff className="w-7 h-7" />
-          </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/vita/sleeping.png" alt="" aria-hidden="true" className="relative h-28 w-28 object-contain bg-white" onError={(e) => { e.currentTarget.style.display = "none"; }} />
-        </div>
-        <h1 className="mt-5 text-lg font-bold text-slate-900">You&apos;re offline</h1>
-        <p className="mt-2 text-sm text-slate-500 leading-relaxed">
-          We couldn&apos;t reach NexEagle. Check your connection — pages you&apos;ve
-          already visited will still open from where you left off.
-        </p>
-        <div className="mt-6 flex flex-col gap-2.5">
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-teal text-white text-sm font-bold py-3 shadow-sm hover:bg-brand-teal/90 active:scale-[0.98] transition"
-          >
-            <RotateCw className="w-4 h-4" />
-            Try Again
-          </button>
-          <Link
-            href="/"
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 text-slate-700 text-sm font-bold py-3 hover:bg-slate-50 active:scale-[0.98] transition"
-          >
-            <Home className="w-4 h-4" />
-            Go to Home
-          </Link>
+    <main className="min-h-screen bg-dd-ground px-4 py-10 text-base text-dd-ink">
+      <div className="mx-auto max-w-[460px]">
+        {/* Vita sleeps while there is no connection. A plain <img>: this page is served with no network, and the picture is simply left out when it is not cached. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/vita/sleeping.png" alt="" width={112} height={112} className="h-28 w-28 object-contain" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+        <h1 className="mt-4 font-display text-[26px] font-bold leading-tight tracking-[-0.02em]">You&apos;re offline</h1>
+        <p className="mt-2 text-dd-text">Check your connection and try again. Pages you have already opened still work.</p>
+        <div className="mt-5 flex flex-wrap gap-2.5">
+          <button type="button" onClick={() => window.location.reload()} className="h-[52px] rounded-xl bg-dd-teal px-5 font-semibold text-white">Try again</button>
+          <Link href="/" className="flex h-[52px] items-center rounded-xl border-[1.5px] border-dd-teal bg-white px-5 font-semibold text-dd-deep">Go to home</Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

@@ -44,6 +44,7 @@ export default function PatientFooter() {
             <p className={HEAD}>Company</p>
             <ul className="space-y-2.5">
               <li><Link href="/about" className={LINK}>About &amp; Verification</Link></li>
+              <li><Link href="/join" className={LINK}>{t("own.makeYours")}</Link></li>
             </ul>
           </nav>
 

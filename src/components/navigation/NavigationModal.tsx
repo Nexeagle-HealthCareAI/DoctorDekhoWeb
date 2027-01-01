@@ -456,7 +456,7 @@ export default function NavigationModal({ destination, onClose, onProgress }: Na
       href={googleMapsUrl(destination)}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-slate-500 hover:text-brand-teal transition"
+      className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-dd-dim hover:text-dd-teal transition"
     >
       <ExternalLink className="w-3.5 h-3.5" />
       {t("nav.openGoogle")}
@@ -468,26 +468,26 @@ export default function NavigationModal({ destination, onClose, onProgress }: Na
       role="dialog"
       aria-modal="true"
       aria-label={t("nav.title", { name: destination.name })}
-      className="fixed inset-0 z-[100] flex flex-col bg-slate-50"
+      className="fixed inset-0 z-[100] flex flex-col bg-dd-ground"
     >
       {/* ── Header ── */}
-      <header className="flex items-center gap-3 px-3 sm:px-5 py-3 bg-white border-b border-slate-200 shadow-sm">
+      <header className="flex items-center gap-3 px-3 sm:px-5 py-3 bg-white border-b border-dd-line">
         <button
           ref={closeButtonRef}
           type="button"
           onClick={onClose}
           aria-label={t("nav.close")}
-          className="h-10 w-10 shrink-0 inline-flex items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition"
+          className="h-10 w-10 shrink-0 inline-flex items-center justify-center rounded-xl border border-dd-line text-dd-text hover:bg-dd-ground transition"
         >
           <X className="w-5 h-5" />
         </button>
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm sm:text-base font-extrabold text-slate-900 truncate">
+          <h2 className="text-sm sm:text-base font-bold text-dd-ink truncate">
             {t("nav.title", { name: destination.name })}
           </h2>
-          {destination.address && <p className="text-[11px] text-slate-500 truncate">{destination.address}</p>}
+          {destination.address && <p className="text-xs text-dd-dim truncate">{destination.address}</p>}
         </div>
-        <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1">
+        <div className="flex items-center gap-1 rounded-xl bg-dd-ground p-1">
           {PROFILES.map(({ id, icon: Icon, labelKey }) => (
             <button
               key={id}
@@ -497,7 +497,7 @@ export default function NavigationModal({ destination, onClose, onProgress }: Na
               title={t(labelKey)}
               className={cn(
                 "inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-bold transition",
-                profile === id ? "bg-white text-brand-teal shadow-sm" : "text-slate-500 hover:text-slate-700"
+                profile === id ? "bg-white text-dd-teal" : "text-dd-dim hover:text-dd-text"
               )}
             >
               <Icon className="w-4 h-4" />
@@ -518,17 +518,17 @@ export default function NavigationModal({ destination, onClose, onProgress }: Na
           </div>
 
           {navigating && upcoming && (
-            <div className="absolute top-3 left-3 right-14 sm:right-auto sm:max-w-md flex items-center gap-3 rounded-2xl bg-brand-teal text-white px-4 py-3 shadow-xl">
+            <div className="absolute top-3 left-3 right-14 sm:right-auto sm:max-w-md flex items-center gap-3 rounded-xl bg-dd-teal text-white px-4 py-3 shadow-xl">
               <ManeuverIcon type={upcoming.type} modifier={upcoming.modifier} className="w-8 h-8 shrink-0" />
               <div className="min-w-0">
-                <p className="text-lg font-extrabold leading-tight">{formatDistance(distToUpcoming)}</p>
+                <p className="text-lg font-bold leading-tight">{formatDistance(distToUpcoming)}</p>
                 <p className="text-xs font-semibold opacity-95 leading-snug">{upcoming.instruction}</p>
               </div>
             </div>
           )}
 
           {rerouting && (
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-slate-900/85 text-white text-xs font-bold px-3.5 py-2 shadow-lg">
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-dd-ink text-white text-xs font-bold px-3.5 py-2 shadow-lg">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
               {t("nav.rerouting")}
             </div>
@@ -538,7 +538,7 @@ export default function NavigationModal({ destination, onClose, onProgress }: Na
             <button
               type="button"
               onClick={recenter}
-              className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white text-brand-teal text-xs font-bold px-3.5 py-2 shadow-lg border border-slate-200"
+              className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white text-dd-teal text-xs font-bold px-3.5 py-2 shadow-lg border border-dd-line"
             >
               <LocateFixed className="w-3.5 h-3.5" />
               {t("nav.recenter")}
@@ -547,25 +547,25 @@ export default function NavigationModal({ destination, onClose, onProgress }: Na
         </div>
 
         {/* ── Summary + steps ── */}
-        <aside className="order-2 lg:order-1 lg:w-[400px] shrink-0 bg-white border-t lg:border-t-0 lg:border-r border-slate-200 overflow-y-auto max-h-[46vh] lg:max-h-none">
+        <aside className="order-2 lg:order-1 lg:w-[400px] shrink-0 bg-white border-t lg:border-t-0 lg:border-r border-dd-line overflow-y-auto max-h-[46vh] lg:max-h-none">
           {busy && (
-            <div className="flex items-center gap-3 p-5 text-sm font-semibold text-slate-600">
-              <Loader2 className="w-5 h-5 animate-spin text-brand-teal" />
+            <div className="flex items-center gap-3 p-5 text-sm font-semibold text-dd-text">
+              <Loader2 className="w-5 h-5 animate-spin text-dd-teal" />
               {t(busyKey)}
             </div>
           )}
 
           {phase === "error" && (
             <div className="p-5 space-y-4">
-              <div className="flex items-start gap-3 rounded-2xl bg-amber-50 border border-amber-200 p-4">
-                <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                <p className="text-sm text-amber-900 leading-relaxed">{errorKey ? t(errorKey) : t("nav.errorRoute")}</p>
+              <div className="flex items-start gap-3 rounded-xl bg-[#fdf0ec] p-4">
+                <AlertTriangle className="w-5 h-5 text-[#7a2413] shrink-0 mt-0.5" />
+                <p className="text-sm text-[#7a2413] leading-relaxed">{errorKey ? t(errorKey) : t("nav.errorRoute")}</p>
               </div>
               <div className="flex flex-col gap-3">
                 <button
                   type="button"
                   onClick={retry}
-                  className="h-11 rounded-xl bg-brand-teal text-white text-sm font-bold shadow-sm hover:bg-brand-teal/90 transition"
+                  className="h-11 rounded-xl bg-dd-teal text-white text-sm font-bold hover:bg-dd-deep transition"
                 >
                   {t("nav.retry")}
                 </button>
@@ -576,18 +576,18 @@ export default function NavigationModal({ destination, onClose, onProgress }: Na
 
           {phase === "ready" && route && remaining && (
             <div className="p-4 sm:p-5 space-y-4">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <div className="rounded-xl border border-dd-line bg-dd-ground p-4">
                 <div className="flex items-baseline gap-2 flex-wrap">
-                  <span className="text-3xl font-extrabold text-brand-teal">{formatDuration(remaining.seconds)}</span>
-                  <span className="text-sm font-bold text-slate-600">
+                  <span className="text-3xl font-bold text-dd-teal">{formatDuration(remaining.seconds)}</span>
+                  <span className="text-sm font-bold text-dd-text">
                     {navigating ? t("nav.remaining", { distance: formatDistance(remaining.meters) }) : formatDistance(remaining.meters)}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 mt-1">{t("nav.arriveBy", { time: formatArrivalTime(remaining.seconds) })}</p>
+                <p className="text-xs text-dd-dim mt-1">{t("nav.arriveBy", { time: formatArrivalTime(remaining.seconds) })}</p>
               </div>
 
               {arrived && (
-                <div className="flex items-center gap-2 rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-sm font-bold text-emerald-800">
+                <div className="flex items-center gap-2 rounded-xl bg-dd-tint p-3 text-sm font-bold text-dd-deep">
                   <Flag className="w-4 h-4" />
                   {t("nav.arrived")}
                 </div>
@@ -598,7 +598,7 @@ export default function NavigationModal({ destination, onClose, onProgress }: Na
                   <button
                     type="button"
                     onClick={stopNavigation}
-                    className="flex-1 h-12 rounded-2xl bg-slate-900 text-white text-sm font-bold shadow-md hover:bg-slate-800 transition"
+                    className="flex-1 h-12 rounded-xl bg-dd-ink text-white text-sm font-bold hover:bg-dd-text transition"
                   >
                     {t("nav.stop")}
                   </button>
@@ -606,7 +606,7 @@ export default function NavigationModal({ destination, onClose, onProgress }: Na
                   <button
                     type="button"
                     onClick={startNavigation}
-                    className="flex-1 inline-flex items-center justify-center gap-2 h-12 rounded-2xl bg-brand-teal text-white text-sm font-bold shadow-md hover:bg-brand-teal/90 active:scale-[0.99] transition"
+                    className="flex-1 inline-flex items-center justify-center gap-2 h-12 rounded-xl bg-dd-teal text-white text-sm font-bold hover:bg-dd-deep active:scale-[0.99] transition"
                   >
                     <Navigation className="w-4 h-4" />
                     {t("nav.start")}
@@ -619,8 +619,8 @@ export default function NavigationModal({ destination, onClose, onProgress }: Na
                   title={voiceOn ? t("nav.voiceOn") : t("nav.voiceOff")}
                   aria-label={voiceOn ? t("nav.voiceOn") : t("nav.voiceOff")}
                   className={cn(
-                    "h-12 w-12 shrink-0 inline-flex items-center justify-center rounded-2xl border transition",
-                    voiceOn ? "bg-teal-50 border-brand-teal/40 text-brand-teal" : "bg-white border-slate-200 text-slate-400 hover:text-slate-600"
+                    "h-12 w-12 shrink-0 inline-flex items-center justify-center rounded-xl border transition",
+                    voiceOn ? "bg-dd-tint border-dd-teal text-dd-teal" : "bg-white border-dd-line text-dd-dim hover:text-dd-text"
                   )}
                 >
                   {voiceOn ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
@@ -628,7 +628,7 @@ export default function NavigationModal({ destination, onClose, onProgress }: Na
               </div>
 
               <div>
-                <h3 className="text-[11px] font-bold uppercase tracking-wide text-slate-400 mb-2">{t("nav.steps")}</h3>
+                <h3 className="text-xs font-bold text-dd-dim mb-2">{t("nav.steps")}</h3>
                 <ol className="space-y-1.5">
                   {route.steps.map((step, i) => (
                     <li
@@ -649,17 +649,17 @@ export default function NavigationModal({ destination, onClose, onProgress }: Na
                         className={cn(
                           "w-full flex items-start gap-3 rounded-xl px-3 py-2.5 text-left transition",
                           navigating && i === stepIdx + 1
-                            ? "bg-teal-50 border border-brand-teal/40"
-                            : "border border-transparent hover:bg-slate-50"
+                            ? "bg-dd-tint border border-dd-teal"
+                            : "border border-transparent hover:bg-dd-ground"
                         )}
                       >
-                        <span className="mt-0.5 h-7 w-7 shrink-0 inline-flex items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                        <span className="mt-0.5 h-7 w-7 shrink-0 inline-flex items-center justify-center rounded-lg bg-dd-ground text-dd-text">
                           <ManeuverIcon type={step.type} modifier={step.modifier} className="w-4 h-4" />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block text-[13px] font-semibold text-slate-800 leading-snug">{step.instruction}</span>
+                          <span className="block text-[13px] font-semibold text-dd-ink leading-snug">{step.instruction}</span>
                           {step.distanceM > 0 && (
-                            <span className="block text-[11px] text-slate-400 mt-0.5">{formatDistance(step.distanceM)}</span>
+                            <span className="block text-xs text-dd-dim mt-0.5">{formatDistance(step.distanceM)}</span>
                           )}
                         </span>
                       </button>
