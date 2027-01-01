@@ -303,3 +303,23 @@ describe("readership", () => {
     expect(s.writerStats(id, 12).days).toBe(30);
   });
 });
+
+describe("Hindi version", () => {
+  it("is drafted, published by its author, shown to readers, and marked out of date when the English changes", () => {
+    const id = s.contributorForSession(s.verifyOtp("9891122002", "123456", {}).sessionId);
+    const slug = "silent-heart-attack";
+    expect(s.hindiVersion(id, slug)).toMatchObject({ status: "NONE", hindi: null, canEdit: true });
+    const drafted = s.draftHindi(id, slug, false);
+    expect(drafted).toMatchObject({ status: "DRAFT", machineDrafted: true, live: false, canSubmit: true });
+    expect(() => s.draftHindi(id, slug, false)).toThrowError(expect.objectContaining({ status: 409 }));
+    expect(s.publishedForPublic().find((a) => a.id === slug)?.hindi).toBeNull();
+
+    expect(s.submitHindi(id, slug)).toMatchObject({ status: "PUBLISHED", live: true, outOfDate: false });
+    expect(s.publishedForPublic().find((a) => a.id === slug)?.hindi).toMatchObject({ outOfDate: false });
+
+    s.saveHindi(id, slug, { title: "नया शीर्षक", content: "नया पाठ।" });
+    expect(s.publishedForPublic().find((a) => a.id === slug)?.hindi?.title).toContain("हिन्दी:");
+    expect(() => s.saveHindi(id, slug, { title: " ", content: "x" })).toThrowError(expect.objectContaining({ status: 400 }));
+    expect(() => s.hindiVersion(id, "no-such-article")).toThrow();
+  });
+});

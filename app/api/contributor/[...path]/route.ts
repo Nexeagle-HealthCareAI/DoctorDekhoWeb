@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 // A doctor publishing (or a reviewer approving) changes what /health lists: drop the cached list now instead of after five minutes.
 const changesPublishedList = (method: string, a?: string, c?: string) =>
-  (method === "POST" && a === "articles" && (c === "submit" || c === "review" || c === "schedule" || c === "reader-comments")) || (method === "PATCH" && a === "me")
+  (method === "POST" && a === "articles" && (c === "submit" || c === "review" || c === "schedule" || c === "reader-comments" || c === "hindi")) || (method === "PATCH" && a === "me")
   // A co-author accepting, or being taken off, changes the names on a live article.
   || (method === "POST" && a === "coauthor-invites") || (method === "DELETE" && a === "articles" && c === "coauthors");
 
@@ -103,6 +103,13 @@ async function handle(req: NextRequest, segments: string[]): Promise<NextRespons
   }
 
   // co-authors
+  if (method === "GET" && a === "hindi-reviews") return json([]);
+  if (a === "articles" && b && c === "hindi") {
+    if (method === "GET" && !d) return json(store.hindiVersion(who(), b));
+    if (method === "POST" && !d) return json(store.saveHindi(who(), b, await body<{ title?: string; description?: string | null; content?: string }>()));
+    if (method === "POST" && d === "draft") return json(store.draftHindi(who(), b, !!(await body<{ replace?: boolean }>()).replace));
+    if (method === "POST" && d === "submit") { const r = store.submitHindi(who(), b); revalidateTag("health-articles"); return json(r); }
+  }
   if (a === "reader-comments") {
     try {
       if (method === "GET" && !b) return json(preview.readerCommentsFor(store.moderatedArticles(who())));

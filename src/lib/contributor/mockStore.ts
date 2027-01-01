@@ -8,6 +8,8 @@ import { readerCommentsOff } from "../health-wiki/readerCommentsPreview";
 import {
   OPEN_TOPIC_LIMIT,
   STATS_PERIODS,
+  type HindiText,
+  type HindiVersion,
   type WriterStats,
   canSelfPublish,
   isDoctorRole,
@@ -343,6 +345,64 @@ export function authorOf(id: string, slug: string): void {
   if (findArticle(id, slug).myRole !== "AUTHOR") throw new MockError(404, "Article not found.");
 }
 
+// ---------------------------------------------------------------------------------------------- Hindi versions
+
+// In the example backend the signed-in writer's own check publishes the Hindi version; the reviewing doctor's part is the real API's.
+interface HindiRow { working: HindiText; status: HindiVersion["status"]; live: (HindiText & { source: string }) | null; machine: boolean; updatedAt: string }
+const hindiRows = (): Record<string, HindiRow> => ((state as unknown as { hindi?: Record<string, HindiRow> }).hindi ??= {});
+const sourceOf = (a: MyArticle) => `${a.title}\u001f${a.description}\u001f${a.content}`;
+const hasDevanagari = (s: string) => /[\u0900-\u097F]/.test(s);
+
+function liveArticle(id: string, slug: string): MyArticle {
+  const a = findArticle(id, slug);
+  if (a.status !== "PUBLISHED" || a.awaitingVerification) throw new MockError(404, "Article not found. A Hindi version can be written once the article is published.");
+  return a;
+}
+
+function hindiView(a: MyArticle): HindiVersion {
+  const row = hindiRows()[a.slug];
+  const writer = a.myRole === "AUTHOR" || a.myRole === "COAUTHOR";
+  return {
+    slug: a.slug, articleType: a.type, english: { title: a.title, description: a.description, content: a.content },
+    hindi: row ? { ...row.working } : null, status: row?.status ?? "NONE", live: !!row?.live, outOfDate: !!row?.live && row.live.source !== sourceOf(a),
+    machineDrafted: !!row?.machine, reviewerNote: null, updatedAt: row?.updatedAt ?? null, canEdit: writer, publishesDirectly: true,
+    canSubmit: a.myRole === "AUTHOR" && row?.status === "DRAFT", canReview: false, reviewerName: null,
+  };
+}
+
+export const hindiVersion = (id: string, slug: string): HindiVersion => hindiView(liveArticle(id, slug));
+
+export function saveHindi(id: string, slug: string, text: { title?: string; description?: string | null; content?: string }): HindiVersion {
+  const a = liveArticle(id, slug);
+  const title = (text.title ?? "").trim();
+  if (!title || title.length > 300) throw new MockError(400, "Give the Hindi version a title (up to 300 characters).");
+  const prev = hindiRows()[slug];
+  hindiRows()[slug] = { working: { title, description: text.description?.trim() || null, content: text.content ?? "" }, status: "DRAFT", live: prev?.live ?? null, machine: prev?.machine ?? false, updatedAt: new Date().toISOString() };
+  return hindiView(a);
+}
+
+/** Stands in for the machine translation: marks each paragraph, so the flow can be tried without a translation service. */
+export function draftHindi(id: string, slug: string, replace: boolean): HindiVersion {
+  const a = liveArticle(id, slug);
+  const prev = hindiRows()[slug];
+  if (prev?.working.content.trim() && !replace) throw new MockError(409, "There is already Hindi text. A new draft would replace it.");
+  const content = a.content.split("\n\n").map((block) => (block.startsWith("#") ? block.replace(/^(#+\s*)/, "$1हिन्दी: ") : `(हिन्दी मसौदा) ${block}`)).join("\n\n");
+  hindiRows()[slug] = { working: { title: `हिन्दी: ${a.title}`, description: a.description ? `(हिन्दी मसौदा) ${a.description}` : null, content }, status: "DRAFT", live: prev?.live ?? null, machine: true, updatedAt: new Date().toISOString() };
+  return hindiView(a);
+}
+
+export function submitHindi(id: string, slug: string): HindiVersion {
+  const a = liveArticle(id, slug);
+  const row = hindiRows()[slug];
+  if (a.myRole !== "AUTHOR") throw new MockError(403, "Only the article's author can publish the Hindi version.");
+  if (!row || row.status !== "DRAFT") throw new MockError(409, row ? "There is nothing new to publish." : "Write the Hindi version first.");
+  if (!row.working.content.trim()) throw new MockError(400, "The Hindi version has no text yet.");
+  if (!hasDevanagari(row.working.content)) throw new MockError(400, "The text has no Hindi in it yet.");
+  row.live = { ...row.working, source: sourceOf(a) };
+  row.status = "PUBLISHED";
+  return hindiView(a);
+}
+
 // ---------------------------------------------------------------------------------------------- readership
 
 /** Example readership: each live article's recent share of its total, spread over the days in a fixed, uneven pattern. */
@@ -508,6 +568,7 @@ export function publishedForPublic(): HealthArticleDto[] {
           return co ? [{ id: co.id, fullName: co.fullName, type: co.role, speciality: co.speciality, qualification: co.qualification, roleTitle: co.roleTitle, organisation: co.organisation, photoUrl: co.photoUrl, isVerified: co.status === "VERIFIED" }] : [];
         }),
         reviewer: null, publishedAt: a.publishedAt ?? a.updatedAt, updatedAt: a.updatedAt,
+        hindi: ((row) => (row?.live ? { title: row.live.title, description: row.live.description, content: row.live.content, outOfDate: row.live.source !== sourceOf(a) } : null))(hindiRows()[a.slug]),
       });
     }
   }

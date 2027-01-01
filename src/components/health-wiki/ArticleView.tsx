@@ -13,6 +13,7 @@ import PersonAvatar from "@/components/health-wiki/PersonAvatar";
 import PatientTopBar from "@/components/patient/PatientTopBar";
 import PatientFooter from "@/components/patient/PatientFooter";
 import ArticleBody from "@/components/health-wiki/ArticleBody";
+import { ArticleLanguages, InLanguage } from "@/components/health-wiki/ArticleLanguage";
 import BackToEasyHms from "@/components/health-wiki/BackToEasyHms";
 import ArticleByline from "@/components/health-wiki/ArticleByline";
 import ArticleCover from "@/components/health-wiki/ArticleCover";
@@ -84,6 +85,7 @@ export default async function ArticleView({ article }: { article: HealthArticle 
   // The "find a doctor" card belongs beside a medical guide. Writing about the health sector is read by people who build and run
   // healthcare, so it gets the invitation to write instead.
   const medical = article.type === "MEDICAL";
+  const hindi = article.hindi ?? null;
   const authorPath = writerPath(article.author);
   const section = medical ? { name: "Health Wiki", path: "/health" } : { name: "Insights", path: INSIGHTS_PATH };
 
@@ -116,8 +118,23 @@ export default async function ArticleView({ article }: { article: HealthArticle 
         <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_22rem] gap-8 lg:gap-12">
           <article className="min-w-0 bg-white rounded-3xl p-5 sm:p-10 border border-slate-200/80 shadow-sm">
             <div className="mb-4"><TypeBadge type={article.type} kind={article.kind} /></div>
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight mb-5 break-words">{article.title}</h1>
-            {article.description && <p className="text-lg text-slate-600 mb-8 leading-relaxed max-w-3xl">{article.description}</p>}
+            <ArticleLanguages hindi={!!hindi}>
+              <InLanguage lang="en">
+                <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight mb-5 break-words">{article.title}</h1>
+                {article.description && <p className="text-lg text-slate-600 mb-8 leading-relaxed max-w-3xl">{article.description}</p>}
+              </InLanguage>
+              {hindi && (
+                <InLanguage lang="hi">
+                  <p className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 leading-snug mb-5 break-words" role="heading" aria-level={1}>{hindi.title}</p>
+                  {hindi.description && <p className="text-lg text-slate-600 mb-6 leading-relaxed max-w-3xl">{hindi.description}</p>}
+                  {hindi.outOfDate && (
+                    <p className="mb-6 max-w-3xl rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                      अंग्रेज़ी लेख में इसके बाद बदलाव किए गए हैं। हिन्दी संस्करण अभी पुराना है; ताज़ा जानकारी के लिए अंग्रेज़ी संस्करण देखें।
+                      <span lang="en-IN" className="block text-xs text-amber-800 mt-1">The English article has changed since this Hindi version was checked.</span>
+                    </p>
+                  )}
+                </InLanguage>
+              )}
 
             {article.coverImageUrl && (
               <ArticleCover src={article.coverImageUrl} alt={article.coverImageAlt || article.title} priority className="rounded-2xl border border-slate-100 mb-8" />
@@ -131,12 +148,14 @@ export default async function ArticleView({ article }: { article: HealthArticle 
               {article.type === "SECTOR_UPDATE" && <SectorNotice kind={article.kind} />}
               {article.disclosure && <Disclosure text={article.disclosure} />}
 
-              <ArticleBody markdown={article.content} referenceCount={article.references.length} />
+              <InLanguage lang="en"><ArticleBody markdown={article.content} referenceCount={article.references.length} /></InLanguage>
+              {hindi && <InLanguage lang="hi"><ArticleBody markdown={hindi.content} referenceCount={article.references.length} /></InLanguage>}
               <ReferencesList items={article.references} />
               {(article.topics?.length ?? 0) > 0 && <div className="mt-8"><TopicChips slugs={article.topics} /></div>}
               <ArticleReactions slug={article.slug} />
               <ReaderComments slug={article.slug} medical={article.type === "MEDICAL"} />
             </div>
+            </ArticleLanguages>
           </article>
 
           <aside className="space-y-6 min-w-0">

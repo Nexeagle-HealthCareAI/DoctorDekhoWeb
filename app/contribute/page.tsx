@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, Heart, Lightbulb, PenLine } from "lucide-react";
+import { Eye, Heart, Lightbulb, PenLine, Languages } from "lucide-react";
 import { contributorApi } from "@/lib/contributor/client";
 import { useContributor, useLoad } from "@/lib/contributor/hooks";
 import { canSelfPublish, isDoctorRole, type ArticleListResponse, type ArticleListTab, type MyArticle } from "@/lib/contributor/types";
@@ -11,6 +11,7 @@ import { formatDate } from "@/lib/health-wiki/format";
 import { articlePath } from "@/lib/health-wiki/seo";
 import { ArticleStatusChip, Banner, Chip, ErrorBox, Loading, PageTitle, VerificationBanner, WaitingChip, card, primaryBtn, secondaryBtn } from "@/components/contributor/ui";
 import { cn } from "@/lib/utils";
+import HindiReviews from "@/components/contributor/HindiReviews";
 import CoAuthorInvites from "@/components/contributor/CoAuthorInvites";
 
 function Thumb({ a }: { a: MyArticle }) {
@@ -50,6 +51,11 @@ function Row({ a, tab, canEditLive }: { a: MyArticle; tab: ArticleListTab; canEd
         )}
         {tab === "pending" && <span className="hidden sm:inline-flex px-4 py-2 rounded-xl bg-brand-teal text-white text-sm font-bold">Review</span>}
       </Link>
+      {tab === "published" && !a.awaitingVerification && !a.waitingForDate && (
+        <Link href={`/contribute/hindi/${a.slug}`} className="mt-1 ml-1 inline-flex items-center gap-1.5 min-h-[36px] text-xs font-bold text-brand-teal-ink hover:underline">
+          <Languages className="w-3.5 h-3.5" aria-hidden="true" /> Hindi version<span className="sr-only"> of {a.title}</span>
+        </Link>
+      )}
     </li>
   );
 }
@@ -99,6 +105,7 @@ export default function ContributorHome() {
       />
       <VerificationBanner me={me} />
       <CoAuthorInvites />
+      <HindiReviews />
 
       <div role="tablist" aria-label="Your articles" className={cn("grid gap-3 lg:hidden", tabs.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
         {tabs.map((t) => (
