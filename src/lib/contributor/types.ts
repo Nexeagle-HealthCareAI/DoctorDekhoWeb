@@ -95,6 +95,8 @@ export interface MyArticle {
   waitingForDate?: boolean;
   /** The author may still set or change the date. */
   canSchedule?: boolean;
+  /** The author switched readers' comments off for this article. */
+  commentsOff?: boolean;
   /** Topic slugs (see health-wiki/topics.ts). */
   tags?: string[];
   /** The author may still choose the web address: the article has never been live. */
@@ -292,3 +294,31 @@ export interface WriterStatsArticle {
 }
 
 export const STATS_PERIODS = [7, 30, 90] as const;
+
+export interface HindiText { title: string; description: string | null; content: string }
+
+/** The Hindi version of a live article, as its writers and its reviewing doctor see it. */
+export interface HindiVersion {
+  slug: string;
+  articleType: ArticleType;
+  /** The English it is made from, to read side by side. */
+  english: HindiText;
+  /** The working copy, or null when nobody has started. */
+  hindi: HindiText | null;
+  status: "NONE" | "DRAFT" | "IN_REVIEW" | "PUBLISHED";
+  /** Readers see a Hindi version now (it may be older than the working copy). */
+  live: boolean;
+  /** The English changed after the live Hindi version was checked against it. */
+  outOfDate: boolean;
+  machineDrafted: boolean;
+  reviewerNote: string | null;
+  updatedAt: string | null;
+  canEdit: boolean;
+  /** The author's own check puts it live; otherwise the reviewing doctor approves it. */
+  publishesDirectly: boolean;
+  canSubmit: boolean;
+  canReview: boolean;
+  reviewerName: string | null;
+}
+
+export interface HindiReviewItem { slug: string; title: string; hindiTitle: string; submittedAt: string | null }

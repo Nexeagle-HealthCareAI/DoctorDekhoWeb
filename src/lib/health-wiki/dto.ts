@@ -50,6 +50,8 @@ export interface HealthArticleDto {
   reviewer?: ArticlePersonDto | null;
   publishedAt?: string | null;
   updatedAt?: string | null;
+  /** The approved Hindi version, when there is one. */
+  hindi?: { title?: string; description?: string | null; content?: string; outOfDate?: boolean } | null;
 }
 
 export interface HealthArticlesResponseDto {

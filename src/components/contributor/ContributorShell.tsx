@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { BadgeCheck, BarChart3, BookOpen, Contact as IdCard, CheckCircle2, Clock, FileText, Lightbulb, PenLine, Plus, User } from "lucide-react";
+import { BadgeCheck, BarChart3, BookOpen, Contact as IdCard, CheckCircle2, Clock, FileText, Lightbulb, MessageSquare, PenLine, Plus, User } from "lucide-react";
 import { contributorApi } from "@/lib/contributor/client";
 import { initialsOf } from "@/hooks/usePatientIdentity";
 import { ENROL_ROLE_LABEL, isDoctorRole, type ArticleListResponse, type ContributorMe } from "@/lib/contributor/types";
@@ -49,6 +49,7 @@ function Menu() {
     ...(doctor ? [{ key: "pending", label: "Pending at you", icon: <Clock className="w-5 h-5" />, href: "/contribute?tab=pending", count: lists?.pending.length, active: (home && (tab === "pending" || (!tab && doctor))) || pathname.startsWith("/contribute/review") }] : []),
     { key: "drafts", label: "My drafts", icon: <FileText className="w-5 h-5" />, href: "/contribute?tab=drafts", count: lists?.drafts.length, active: (home && tab === "drafts") || (pathname.startsWith("/contribute/write/") && pathname !== "/contribute/write") },
     { key: "published", label: "Published", icon: <CheckCircle2 className="w-5 h-5" />, href: "/contribute?tab=published", count: lists?.published.length, active: home && (tab === "published" || (!tab && !doctor)) },
+    { key: "readers", label: "Reader comments", icon: <MessageSquare className="w-5 h-5" />, href: "/contribute/readers", active: pathname === "/contribute/readers" },
     { key: "stats", label: "Readership", icon: <BarChart3 className="w-5 h-5" />, href: "/contribute/stats", active: pathname === "/contribute/stats" },
     { key: "topics", label: "Topic requests", icon: <Lightbulb className="w-5 h-5" />, href: "/contribute/topics", active: pathname === "/contribute/topics" },
     { key: "suggest", label: "Suggest a topic", icon: <Plus className="w-5 h-5" />, href: "/contribute/topics/new", active: pathname === "/contribute/topics/new" },

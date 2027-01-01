@@ -61,6 +61,8 @@ export interface HealthArticle {
   coAuthors?: ArticlePerson[];
   /** The kind of sector update (see kinds.ts): ANALYSIS, RESEARCH, CASE_STUDY, ENGINEERING or OPINION. Null when not chosen, and for a medical article. */
   kind?: string | null;
+  /** The approved Hindi version, when there is one. Its content is Markdown too. */
+  hindi?: { title: string; description: string; content: string; outOfDate: boolean } | null;
   /** Topic slugs from the fixed list in topics.ts, at most three. */
   topics?: string[];
   disclosure: string | null;

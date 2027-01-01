@@ -44,6 +44,13 @@ export const sampleArticles: HealthArticle[] = [
     coverImageUrl: "/health-wiki-sample/sector-cover.svg", coverImageAlt: "Abstract teal and navy gradient",
     relatedConditionSlug: null, kind: "ANALYSIS", topics: ["abdm", "digital-health"], disclosure: null, references: [],
     author: rohan, reviewer: null, publishedAt: "2026-10-03T08:00:00Z", updatedAt: "2026-10-03T08:00:00Z",
+    // An example Hindi version, marked out of date, so the language switch and its note can be seen in local review.
+    hindi: {
+      title: "एबीडीएम अस्पतालों के रिकॉर्ड को कैसे बदल रहा है",
+      description: "आयुष्मान भारत डिजिटल मिशन (ABDM) से अस्पतालों में मरीज़ों के रिकॉर्ड रखने और साझा करने का तरीका कैसे बदल रहा है।",
+      content: "## क्या बदल रहा है\n\nअस्पताल मरीज़ों के रिकॉर्ड को एक राष्ट्रीय हेल्थ आईडी से जोड़ रहे हैं, ताकि रिकॉर्ड मरीज़ के साथ एक अस्पताल से दूसरे अस्पताल तक जा सकें।\n\n## अस्पतालों के लिए इसका मतलब\n\n- कागज़ की फ़ाइलों की जगह डिजिटल रिकॉर्ड\n- मरीज़ की सहमति से अस्पतालों के बीच जानकारी साझा करना\n- लैब रिपोर्ट और डिस्चार्ज समरी का एक जैसा प्रारूप",
+      outOfDate: true,
+    },
   },
   {
     slug: "thyroid-basics", type: "MEDICAL", title: "Thyroid Basics",

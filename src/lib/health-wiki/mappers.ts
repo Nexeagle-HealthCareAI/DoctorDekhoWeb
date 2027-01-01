@@ -113,6 +113,9 @@ export function mapArticle(dto: HealthArticleDto): HealthArticle | null {
     relatedConditionSlug: type === "MEDICAL" ? text(dto.relatedConditionSlug) : null,
     topics: knownTopics(dto.tags),
     kind: type === "SECTOR_UPDATE" ? kindInfo(dto.kind)?.value ?? null : null,
+    hindi: dto.hindi?.title?.trim() && dto.hindi.content?.trim()
+      ? { title: dto.hindi.title.trim(), description: dto.hindi.description?.trim() ?? "", content: dto.hindi.content, outOfDate: !!dto.hindi.outOfDate }
+      : null,
     disclosure: text(dto.disclosure),
     references: (typeof dto.references === "string" ? dto.references : "")
       .split("\n")

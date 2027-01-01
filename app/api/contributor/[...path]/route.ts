@@ -6,6 +6,7 @@ import {
   isContributorMock,
 } from "@/lib/contributor/session";
 import * as store from "@/lib/contributor/mockStore";
+import * as preview from "@/lib/health-wiki/readerCommentsPreview";
 import { ALLOWED_SEGMENTS, callUpstream, isUpstreamConfigured } from "@/lib/contributor/upstream";
 import { PATIENT_SESSION_COOKIE } from "@/lib/api/patientSession";
 import type { ArticleDraftInput, EnrolRole, RegisterInput, ReviewDecision, TopicInput, ProfileInput } from "@/lib/contributor/types";
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 // A doctor publishing (or a reviewer approving) changes what /health lists: drop the cached list now instead of after five minutes.
 const changesPublishedList = (method: string, a?: string, c?: string) =>
-  (method === "POST" && a === "articles" && (c === "submit" || c === "review" || c === "schedule")) || (method === "PATCH" && a === "me")
+  (method === "POST" && a === "articles" && (c === "submit" || c === "review" || c === "schedule" || c === "reader-comments" || c === "hindi")) || (method === "PATCH" && a === "me")
   // A co-author accepting, or being taken off, changes the names on a live article.
   || (method === "POST" && a === "coauthor-invites") || (method === "DELETE" && a === "articles" && c === "coauthors");
 
@@ -83,6 +84,7 @@ async function handle(req: NextRequest, segments: string[]): Promise<NextRespons
     if (method === "GET" && !b) return json(store.listArticles(who()));
     if (method === "GET" && b && !c) return json(store.getArticle(who(), b));
     if (method === "GET" && b && c === "history") return json(store.getHistory(who(), b));
+    if (method === "POST" && b && c === "reader-comments") { store.authorOf(who(), b); return json(preview.switchReaderComments(b, !!(await body<{ off?: boolean }>()).off)); }
     if (method === "POST" && b && c === "schedule") { const r = store.scheduleArticle(who(), b, (await body<{ scheduledFor?: string | null }>()).scheduledFor ?? null); revalidateTag("health-articles"); return json(r); }
     if (b && c === "comments") {
       if (method === "GET") return json(store.listComments(who(), b));
@@ -101,6 +103,22 @@ async function handle(req: NextRequest, segments: string[]): Promise<NextRespons
   }
 
   // co-authors
+  if (method === "GET" && a === "hindi-reviews") return json([]);
+  if (a === "articles" && b && c === "hindi") {
+    if (method === "GET" && !d) return json(store.hindiVersion(who(), b));
+    if (method === "POST" && !d) return json(store.saveHindi(who(), b, await body<{ title?: string; description?: string | null; content?: string }>()));
+    if (method === "POST" && d === "draft") return json(store.draftHindi(who(), b, !!(await body<{ replace?: boolean }>()).replace));
+    if (method === "POST" && d === "submit") { const r = store.submitHindi(who(), b); revalidateTag("health-articles"); return json(r); }
+  }
+  if (a === "reader-comments") {
+    try {
+      if (method === "GET" && !b) return json(preview.readerCommentsFor(store.moderatedArticles(who())));
+      if (method === "POST" && b && c) return json(preview.actOnReaderComment(store.moderatedArticles(who()), b, c, store.replyIdentity(who()), (await body<{ body?: string }>()).body));
+    } catch (e) {
+      if (e instanceof preview.PreviewError) return json({ message: e.message }, e.status);
+      throw e;
+    }
+  }
   if (method === "GET" && a === "stats" && !b) return json(store.writerStats(who(), Number.parseInt(new URL(req.url).searchParams.get("days") ?? "", 10)));
   if (method === "GET" && a === "people") return json(store.findPeople(who(), new URL(req.url).searchParams.get("q") ?? ""));
   if (a === "coauthor-invites") {

@@ -1,7 +1,11 @@
+import type { ReaderComment, ReaderCommentsData } from "../health-wiki/readerComments";
 // Browser-side calls to the contributor backend-for-frontend (app/api/contributor). The session is an
 // HttpOnly cookie, so nothing here handles a token.
 
 import type {
+  HindiReviewItem,
+  HindiText,
+  HindiVersion,
   WriterStats,
   ArticleComment,
   CoAuthorInvite,
@@ -76,6 +80,22 @@ export const contributorApi = {
   coAuthors: (slug: string) => call<CoAuthorPerson[]>(`articles/${encodeURIComponent(slug)}/coauthors`),
   inviteCoAuthor: (slug: string, contributorId: string) => call<CoAuthorPerson[]>(`articles/${encodeURIComponent(slug)}/coauthors`, send("POST", { contributorId })),
   removeCoAuthor: (slug: string, contributorId: string) => call<CoAuthorPerson[]>(`articles/${encodeURIComponent(slug)}/coauthors/${encodeURIComponent(contributorId)}`, send("DELETE")),
+  /** The Hindi version of a live article: the English beside the working copy, and what this person may do. */
+  hindi: (slug: string) => call<HindiVersion>(`articles/${encodeURIComponent(slug)}/hindi`),
+  saveHindi: (slug: string, text: HindiText) => call<HindiVersion>(`articles/${encodeURIComponent(slug)}/hindi`, send("POST", text)),
+  /** A machine translation fills the working copy. replace: write over text that is already there. */
+  draftHindi: (slug: string, replace: boolean) => call<HindiVersion>(`articles/${encodeURIComponent(slug)}/hindi/draft`, send("POST", { replace })),
+  /** Publish it, or send it to the reviewing doctor. */
+  submitHindi: (slug: string) => call<HindiVersion>(`articles/${encodeURIComponent(slug)}/hindi/submit`, send("POST", {})),
+  reviewHindi: (slug: string, approve: boolean, note?: string) => call<HindiVersion>(`articles/${encodeURIComponent(slug)}/hindi/review`, send("POST", { approve, note })),
+  /** Hindi versions waiting for this reviewing doctor. */
+  hindiReviews: () => call<HindiReviewItem[]>("hindi-reviews"),
+  /** Readers' comments on the articles this person wrote, co-wrote or reviewed: held and reported ones first. */
+  readerComments: () => call<ReaderCommentsData>("reader-comments"),
+  /** allow: show a held comment. seen: its reports have been looked at. reply: answer it in public. */
+  readerCommentAction: (id: string, what: "allow" | "seen" | "reply", body?: string) => call<ReaderComment>(`reader-comments/${encodeURIComponent(id)}/${what}`, send("POST", what === "reply" ? { body } : {})),
+  /** The author switches readers' comments off (or back on) for one article. */
+  switchReaderComments: (slug: string, off: boolean) => call<ReaderCommentsData>(`articles/${encodeURIComponent(slug)}/reader-comments`, send("POST", { off })),
   /** How the writer's live articles are being read over the last 7, 30 or 90 days. */
   stats: (days: number) => call<WriterStats>(`stats?days=${days}`),
   /** Sets, moves or (null) removes the date an article goes live. */
