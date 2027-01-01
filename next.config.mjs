@@ -63,7 +63,7 @@ const securityHeaders = [
   // frame-src: a Health Wiki article may show a YouTube video, played from youtube-nocookie.com (see ArticleBody.tsx). Nothing else is framed.
   // media-src: Vita's spoken replies are played from blob: URLs (the audio /api/voice/speak returns), and a data: silence
   // unlocks playback on the tap that starts a voice conversation.
-  { key: 'Content-Security-Policy', value: `default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'${googleScriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://nexeagle-dev.in-south1-objectstore.e2enetworks.net https://api.mapbox.com${healthWikiImageOrigins ? ` ${healthWikiImageOrigins}` : ''}${googleImgSrc}; worker-src 'self' blob:; frame-src 'self' https://www.youtube-nocookie.com; media-src 'self' blob: data:; connect-src 'self' https://api.bigdatacloud.net https://api-bdc.io https://api.mapbox.com https://events.mapbox.com${healthWikiImageOrigins ? ` ${healthWikiImageOrigins}` : ''}${googleConnectSrc};` }
+  { key: 'Content-Security-Policy', value: `default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'${googleScriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://nexeagle-dev.in-south1-objectstore.e2enetworks.net https://nexeagle-prod.in-south1-objectstore.e2enetworks.net https://api.mapbox.com${healthWikiImageOrigins ? ` ${healthWikiImageOrigins}` : ''}${googleImgSrc}; worker-src 'self' blob:; frame-src 'self' https://www.youtube-nocookie.com; media-src 'self' blob: data:; connect-src 'self' https://api.bigdatacloud.net https://api-bdc.io https://api.mapbox.com https://events.mapbox.com${healthWikiImageOrigins ? ` ${healthWikiImageOrigins}` : ''}${googleConnectSrc};` }
 ];
 
 /** @type {import('next').NextConfig} */
@@ -98,6 +98,11 @@ const nextConfig = {
       {
         protocol: "https",
         hostname: "nexeagle-dev.in-south1-objectstore.e2enetworks.net",
+      },
+      // Doctors' photos on Prod. Without it every photo there falls back to the doctor's initials.
+      {
+        protocol: "https",
+        hostname: "nexeagle-prod.in-south1-objectstore.e2enetworks.net",
       },
     ],
   },

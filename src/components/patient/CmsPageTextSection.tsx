@@ -8,7 +8,7 @@ import { SITE_URL } from "@/lib/site";
  * for the questions and the page's topics and other names (about, alternateName) for search engines and AI assistants.
  * Plain text only: nothing from the CMS is rendered as HTML, and links go only to pages of this site.
  */
-export default function CmsPageTextSection({ text }: { text: CmsPageText | null }) {
+export default function CmsPageTextSection({ text, wide = false }: { text: CmsPageText | null; /** Lines up with a page of the full width, such as a doctor's own page. */ wide?: boolean }) {
   if (!text) return null;
   const { sections, links, introHi, about, alternateNames } = pageSlots(text);
   const faq = text.faq ?? [];
@@ -32,7 +32,7 @@ export default function CmsPageTextSection({ text }: { text: CmsPageText | null 
 
   return (
     <section className={shows ? "border-t border-dd-line bg-white py-10" : "hidden"} data-testid="cms-page-text">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-dd-text">
+      <div className={`mx-auto text-dd-text ${wide ? "w-full max-w-[1160px] px-4 md:px-10 [&>*]:max-w-[46em]" : "max-w-4xl px-4 sm:px-6 lg:px-8"}`}>
         {text.intro && paras(text.intro).map((para, i) => <p key={i} className="mt-3 leading-relaxed first:mt-0">{para}</p>)}
         {sections.map((s) => (
           <div key={s.heading} className="mt-6 first:mt-0">
@@ -61,8 +61,8 @@ export default function CmsPageTextSection({ text }: { text: CmsPageText | null 
         {links.length > 0 && (
           <nav aria-label="Related pages" className="mt-6">
             <h2 className="text-base font-semibold text-dd-ink">Related pages</h2>
-            <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
-              {links.map((l) => <li key={l.path}><Link href={l.path} className="text-blue-700 hover:underline">{l.text}</Link></li>)}
+            <ul className="mt-2 flex flex-wrap gap-x-5">
+              {links.map((l) => <li key={l.path}><Link href={l.path} className="inline-flex min-h-[44px] items-center text-dd-teal underline underline-offset-[3px]">{l.text}</Link></li>)}
             </ul>
           </nav>
         )}

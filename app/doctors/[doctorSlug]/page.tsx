@@ -334,11 +334,12 @@ export default async function DoctorDetailPage({ params }: PageProps) {
       />
       <DoctorOwnPage
         doctor={doctor}
-        faqs={faqs}
+        // The questions written in the CMS take the place of the automatic ones, which ask the same things.
+        faqs={pageText?.faq?.length ? [] : faqs}
         articles={articles}
         canonicalSlug={canonicalSlug}
         reviews={liveReviews?.initial}
-        cmsText={<CmsPageTextSection text={pageText} />}
+        cmsText={<CmsPageTextSection text={pageText} wide />}
       />
     </>
   );

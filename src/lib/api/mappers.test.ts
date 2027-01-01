@@ -34,3 +34,12 @@ describe("mapDoctor city", () => {
     expect(doctorSlug(tidy, tidy.city)).toBe(doctorSlug({ name: "Dr A", specialty: tidy.specialty }, "kishanganj "));
   });
 });
+
+describe("mapDoctor registration", () => {
+  it("says checked only when 1HMS has both the tick and a number", () => {
+    const checked = (registrationNumber: string | null, isRegistrationVerified = true) => mapDoctor(dto({ registrationNumber, isRegistrationVerified })).verified;
+    expect(["BCMR58182", "43181(BCMR)", "REG NO 43157", "35488"].map((n) => checked(n))).toEqual([true, true, true, true]);
+    expect(["Pending", "REGNO", "abc123", "", null].map((n) => checked(n))).toEqual([false, false, false, false, false]);
+    expect(checked("44011", false)).toBe(false);
+  });
+});

@@ -91,7 +91,12 @@ export async function easyhmsFetch<T = unknown>(
         cache: "no-store",
       });
       break;
-    } catch {
+    } catch (err) {
+      // Next.js itself refusing a no-store read while it builds a page ahead of time. Asking again gives the same answer, and the
+      // waits below cost 3 seconds for every doctor: with Dev's 1,100 test doctors the deploy ran past its 20 minutes.
+      if ((err as { digest?: string })?.digest === "DYNAMIC_SERVER_USAGE") {
+        return { ok: false, status: 0, notConfigured: false, data: null };
+      }
       // Network-level failure (DNS, connection timeout/refused, TLS) -- as opposed to a
       // non-2xx HTTP response, which is handled below via res.ok. Retried a couple times
       // with a short backoff first: this fetch is what backs generateStaticParams (via

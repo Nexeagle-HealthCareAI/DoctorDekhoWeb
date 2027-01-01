@@ -147,6 +147,11 @@ export function tidyPlace(value: string | null | undefined): string {
   return v === v.toLowerCase() ? v.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : v;
 }
 
+/** True when a council's registration number was typed in: at least four digits in a row ("BCMR58182", "REG NO 43157"). */
+export function hasRegistrationNumber(value?: string | null): boolean {
+  return /\d{4}/.test(value ?? "");
+}
+
 export function mapDoctor(dto: DoctorDto): Doctor {
   const id = String(dto.doctorId);
   const name = dto.fullName?.trim() || "Doctor";
@@ -166,7 +171,9 @@ export function mapDoctor(dto: DoctorDto): Doctor {
     focusAreas: dto.specializations ?? [],
     // Was hardcoded true for every doctor — now reflects the CMS admin's actual manual NMC
     // registration confirmation (see Doctor.IsRegistrationVerified).
-    verified: dto.isRegistrationVerified ?? false,
+    // A tick beside a placeholder ("Pending", "REGNO", "abc123") is a mistake in the record: the page says
+    // "Registration checked", so it needs a number that can be checked.
+    verified: (dto.isRegistrationVerified ?? false) && hasRegistrationNumber(dto.registrationNumber),
     promoted: dto.isFeatured ?? false,
 
     // The real public API doesn't return per-doctor patient counts or sub-locality (area) —

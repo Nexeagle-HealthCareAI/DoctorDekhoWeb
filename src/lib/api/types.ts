@@ -58,6 +58,8 @@ export interface DoctorDto {
   // Set by a CMS admin only after manually confirming this doctor's registration against the
   // NMC's Indian Medical Register — drives the "Verified profile" badge (see mapDoctor below).
   isRegistrationVerified?: boolean;
+  // Typed by hand in 1HMS, so it can hold a placeholder such as "Pending" (see mapDoctor).
+  registrationNumber?: string | null;
   // TimeOff > Override > Template precedence resolved for today's date, batched per page —
   // drives the directory card's "Available today" / "Not available today" badge.
   isAvailableToday?: boolean;
