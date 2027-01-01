@@ -1,23 +1,23 @@
-import DoctorArticles from "@/components/health-wiki/DoctorArticles";
 import { placeLabel } from "@/lib/seo/placeAliases";
 import { placeSpellings } from "@/lib/seo/keywords";
 import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getPageText, withPageText } from "@/lib/cms/site";
-import DoctorDetailClient from "@/components/patient/DoctorDetailClient";
+import DoctorOwnPage from "@/components/patient/DoctorOwnPage";
 import CmsPageTextSection from "@/components/patient/CmsPageTextSection";
 import UnclaimedDoctorView from "@/components/patient/unclaimed/UnclaimedDoctorView";
 import { getPartnerAlternatives, getUnclaimedDoctor, type UnclaimedDoctor } from "@/lib/api/unclaimed";
 import Link from "next/link";
 import { getDoctorById, easyhmsFetch } from "@/lib/api/server";
 import { canonicalSlugFor, lookupDoctorSlug } from "@/lib/api/doctorSlugs";
+import { getDoctorArticles, getLiveReviews } from "@/lib/api/doctorPage";
 import { mapDoctors } from "@/lib/api/mappers";
 import { buildDoctorFaq, doctorFaqSchema, doctorWebPageSchema } from "@/lib/seo/doctorFaq";
+import { doctorCardUrl } from "@/lib/seo/doctorLinks";
 import { jsonLdString } from "@/lib/health-wiki/seo";
 import { hospitalEntityFields, hospitalMapUrl, physicianEntityFields } from "@/lib/seo/doctorEntity";
-import type { DoctorsResponseDto, ReviewsResponseDto } from "@/lib/api/types";
-import type { ReviewsResult } from "@/lib/api/hooks";
+import type { DoctorsResponseDto } from "@/lib/api/types";
 import { doctorDescription } from "@/lib/seo/titles";
 import {
   doctors as mockDoctors,
@@ -28,53 +28,8 @@ import {
   type Doctor,
 } from "@/data/patient";
 
-// The card/directory grid shows an aggregate doctor.rating/reviewCount field (see
-// mappers.ts), but that aggregate can drift from the real submitted reviews returned by
-// /public/doctors/{id}/reviews — the same endpoint ReviewsSection queries client-side for
-// the visible "Reviews (N)" header. Fetching it here too, server-side, lets the page's own
-// AggregateRating JSON-LD match what a visitor (and a search-result rich snippet) actually
-// sees on this page, instead of a possibly-stale aggregate number — see NEX-10's original
-// review-count gate, which this replaces the source for.
-async function getLiveReviews(doctorId: string): Promise<{ rating: number; reviewCount: number; initial: ReviewsResult } | null> {
-  try {
-    const r = await easyhmsFetch<ReviewsResponseDto>(`/public/doctors/${encodeURIComponent(doctorId)}/reviews`);
-    if (r.notConfigured || !r.data) return null;
-    // reviews.length (not the DTO's own reviewCount field) — matches exactly what
-    // ReviewsSection.tsx renders as "(N)" via the same endpoint, so JSON-LD and visible
-    // content can never disagree.
-    const reviews = r.data.reviews ?? [];
-    // The same answer, in the shape ReviewsSection's own query returns, so the server HTML can show it too.
-    return {
-      rating: r.data.averageRating ?? 0,
-      reviewCount: reviews.length,
-      initial: { reviews, averageRating: r.data.averageRating ?? 0, reviewCount: r.data.reviewCount ?? 0, notConfigured: false },
-    };
-  } catch {
-    return null;
-  }
-}
-
 interface PageProps {
   params: { doctorSlug: string };
-}
-
-async function getSimilarDoctors(doctor: Doctor): Promise<Doctor[]> {
-  try {
-    // pageSize=2000 — /public/doctors now defaults to 24 (paginated browsing UI); this needs
-    // the whole directory to genuinely find same-specialty/same-city matches, not just
-    // whichever 24 the API's default order happens to return. See server.ts's getAllDoctors.
-    const result = await easyhmsFetch<DoctorsResponseDto>("/public/doctors?pageSize=2000");
-    let allDoctors = mockDoctors;
-    if (!result.notConfigured && result.data) {
-      allDoctors = mapDoctors(result.data.doctors);
-    }
-    
-    return allDoctors
-      .filter((d) => d.id !== doctor.id && d.specialtyId === doctor.specialtyId && d.city === doctor.city)
-      .slice(0, 3); // Get top 3
-  } catch {
-    return [];
-  }
 }
 
 export async function generateStaticParams() {
@@ -131,12 +86,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     city: doctor.city,
   });
   const canonicalSlug = found.canonical;
-  // Omit &rating entirely when there's no rating yet, rather than appending an empty value
-  // (`&rating=`) — a dangling empty query param served no purpose and just left every unrated
-  // doctor's OG image URL looking malformed.
-  const ogImageParams = new URLSearchParams({ title: doctor.name, subtitle: doctor.specialty });
-  if (doctor.rating) ogImageParams.set("rating", doctor.rating.toString());
-  const ogImageUrl = `${SITE_URL}/api/og?${ogImageParams.toString()}`;
+  // The card WhatsApp and Facebook show when the page is shared (app/api/og/doctor).
+  const ogImageUrl = doctorCardUrl(canonicalSlug);
 
   const meta: Metadata = {
     title: { absolute: title },
@@ -251,8 +202,7 @@ export default async function DoctorDetailPage({ params }: PageProps) {
   // An old "words--id" address, or any other spelling of this doctor's address, moves for good to the clean slug.
   if (params.doctorSlug !== canonicalSlug) permanentRedirect(`/doctors/${canonicalSlug}`);
 
-  const similarDoctors = await getSimilarDoctors(doctor);
-  const liveReviews = await getLiveReviews(doctor.id);
+  const [liveReviews, articles] = await Promise.all([getLiveReviews(doctor.id), getDoctorArticles(doctor.id)]);
   // Text applied for this page in the CMS (Marketing → Manage Website → Pages): intro, questions, Hindi intro, related links.
   const pageText = await getPageText(`/doctors/${canonicalSlug}`);
 
@@ -382,13 +332,13 @@ export default async function DoctorDetailPage({ params }: PageProps) {
           ),
         }}
       />
-      <DoctorDetailClient
+      <DoctorOwnPage
         doctor={doctor}
         faqs={faqs}
-        similarDoctors={similarDoctors}
+        articles={articles}
         canonicalSlug={canonicalSlug}
-        initialReviews={liveReviews?.initial}
-        cmsText={<><DoctorArticles doctorId={doctor.id} doctorName={doctor.name} /><CmsPageTextSection text={pageText} /></>}
+        reviews={liveReviews?.initial}
+        cmsText={<CmsPageTextSection text={pageText} />}
       />
     </>
   );

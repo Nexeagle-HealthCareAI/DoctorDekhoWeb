@@ -17,7 +17,8 @@ export function buildDoctorFaq(d: Doctor): FaqItem[] {
   const name = d.name;
 
   const about = [
-    `${name} specialises in ${d.specialty}`,
+    // "General Physician" is what the doctor is; "Urology" is what the doctor specialises in.
+    focusAreaInfo(d.specialty).isRole ? `${name} is ${/^[aeiou]/i.test(d.specialty) ? "an" : "a"} ${d.specialty}` : `${name} specialises in ${d.specialty}`,
     d.qualifications ? ` (${d.qualifications})` : "",
     d.experienceYears ? ` with ${d.experienceYears}+ years of experience` : "",
     d.hospitalName ? `, and consults at ${d.hospitalName}${d.city ? `, ${d.city}` : ""}` : d.city ? `, based in ${d.city}` : "",

@@ -8,6 +8,8 @@ const config: Config = {
 	],
 	theme: {
 		extend: {
+			// The two fonts of the design (loaded in app/layout.tsx). Without these, font-display does nothing and font-sans is the device's own font.
+			fontFamily: { sans: ['var(--font-sans)'], display: ['var(--font-display)'] },
 			colors: {
 				border: 'hsl(var(--border))',
 				background: 'hsl(var(--background))',

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { EAGLE_PNG, EAGLE_RATIO } from "@/lib/seo/eagle";
 import { validSlug } from "@/lib/seo/doctorLinks";
 
 // The "Find me on Doctor Dekho" badge a doctor puts on their clinic's website (see /doctors/{slug}/share). A small
@@ -16,12 +17,11 @@ const TEXT = {
 function svg(lang: "en" | "hi"): string {
   const t = TEXT[lang];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="64" viewBox="0 0 220 64" role="img" aria-label="${t.top} Doctor Dekho">
-<rect x="0.5" y="0.5" width="219" height="63" rx="14" fill="#ffffff" stroke="#1ea99b"/>
-<circle cx="32" cy="32" r="18" fill="#1ea99b"/>
-<path d="M24 32h16M32 24v16" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
-<text x="60" y="22" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#475467">${t.top}</text>
-<text x="60" y="40" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Doctor <tspan fill="#1ea99b">Dekho</tspan></text>
-<text x="60" y="55" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#475467">${t.bottom}</text>
+<rect x="0.5" y="0.5" width="219" height="63" rx="14" fill="#ffffff" stroke="#15796f"/>
+<image href="${EAGLE_PNG}" x="11" y="${32 - 21 / EAGLE_RATIO}" width="42" height="${42 / EAGLE_RATIO}"/>
+<text x="60" y="22" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4d5a70">${t.top}</text>
+<text x="60" y="40" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#0e2144">Doctor <tspan fill="#15796f">Dekho</tspan></text>
+<text x="60" y="55" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#4d5a70">${t.bottom}</text>
 </svg>`;
 }
 

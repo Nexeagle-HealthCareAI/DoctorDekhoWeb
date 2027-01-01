@@ -24,9 +24,11 @@ interface ShareButtonProps {
   text: string;
   url: string;
   className?: string;
+  /** Words on the button; "Share" when left out. */
+  label?: string;
 }
 
-export default function ShareButton({ title, text, url, className = "" }: ShareButtonProps) {
+export default function ShareButton({ title, text, url, className = "", label }: ShareButtonProps) {
   const { t } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const [showQr, setShowQr] = useState(false);
@@ -106,8 +108,8 @@ export default function ShareButton({ title, text, url, className = "" }: ShareB
         className={`inline-flex items-center gap-1.5 h-12 px-4 rounded-xl border border-dd-edge bg-white text-[15px] font-semibold text-dd-ink ${className}`}
         title={t("shareButton.share") || "Share"}
       >
-        <Share2 className="w-3.5 h-3.5" />
-        {t("shareButton.share") || "Share"}
+        {!label && <Share2 className="w-3.5 h-3.5" />}
+        {label || t("shareButton.share")}
       </button>
     );
   }
@@ -121,8 +123,8 @@ export default function ShareButton({ title, text, url, className = "" }: ShareB
             className={`inline-flex items-center gap-1.5 h-12 px-4 rounded-xl border border-dd-edge bg-white text-[15px] font-semibold text-dd-ink ${className}`}
             title={t("shareButton.share") || "Share"}
           >
-            <Share2 className="w-3.5 h-3.5" />
-            {t("shareButton.share") || "Share"}
+            {!label && <Share2 className="w-3.5 h-3.5" />}
+            {label || t("shareButton.share")}
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48 z-[100]">

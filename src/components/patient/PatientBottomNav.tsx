@@ -5,11 +5,11 @@ import { usePathname } from "next/navigation";
 import { useTranslation } from "@/lib/i18n/I18nContext";
 import { cn } from "@/lib/utils";
 
-/** Home, My visits and Family along the bottom of a phone. A doctor's page puts the booking times there instead. */
+/** Home, My visits and Family along the bottom of a phone. The quick profile puts the booking times there instead, and a doctor's own page has no menu. */
 export default function PatientBottomNav() {
   const pathname = usePathname() ?? "";
   const { t } = useTranslation();
-  if (/^(\/hi)?\/doctors\/[^/]+$/.test(pathname)) return null;
+  if (/^(\/hi)?\/doctors\/[^/]+(\/(book|poster))?$/.test(pathname)) return null;
 
   const tabs = [
     { label: t("nav.home"), href: "/", on: pathname === "/" || pathname === "/hi" },

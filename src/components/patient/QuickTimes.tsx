@@ -10,6 +10,21 @@ import { useBooking } from "./booking/BookingContext";
 
 const SHOWN = 3;
 
+/** The next times this doctor really sits, today and tomorrow. Empty until the answer is in, or when there is none. */
+export function useNextTimes(doctor: Doctor, ask = true) {
+  const { t } = useTranslation();
+  const day0 = ask ? indiaDate(0) : undefined;
+  const day1 = ask ? indiaDate(1) : undefined;
+  const today = useDoctorAvailability(doctor.id, doctor.isAvailableToday === false ? undefined : day0);
+  const tomorrow = useDoctorAvailability(doctor.id, day1);
+
+  return useMemo(() => {
+    const of = (q: typeof today, date: string | undefined, label: string) =>
+      date && q.data && !q.data.notConfigured && q.data.isAvailable ? windowsFor(date, q.data.windows).map((w) => ({ date, id: w.id, day: label, time: w.time })) : [];
+    return [...of(today, day0, t("booking.today")), ...of(tomorrow, day1, t("booking.tomorrow"))].slice(0, SHOWN);
+  }, [today, tomorrow, day0, day1, t]);
+}
+
 /**
  * The next three times this doctor really sits, today and tomorrow; a press opens the booking with that time chosen.
  * Asked for only when it comes on screen, so a long list does not send a request per doctor. Until the answer is in,
@@ -29,16 +44,7 @@ export default function QuickTimes({ doctor, solid = false, tall = false }: { do
     return () => io.disconnect();
   }, [seen]);
 
-  const day0 = seen ? indiaDate(0) : undefined;
-  const day1 = seen ? indiaDate(1) : undefined;
-  const today = useDoctorAvailability(doctor.id, doctor.isAvailableToday === false ? undefined : day0);
-  const tomorrow = useDoctorAvailability(doctor.id, day1);
-
-  const times = useMemo(() => {
-    const of = (q: typeof today, date: string | undefined, label: string) =>
-      date && q.data && !q.data.notConfigured && q.data.isAvailable ? windowsFor(date, q.data.windows).map((w) => ({ date, id: w.id, day: label, time: w.time })) : [];
-    return [...of(today, day0, t("booking.today")), ...of(tomorrow, day1, t("booking.tomorrow"))].slice(0, SHOWN);
-  }, [today, tomorrow, day0, day1, t]);
+  const times = useNextTimes(doctor, seen);
 
   const button = (on: boolean) =>
     cn("rounded-[10px] border-[1.5px] border-dd-teal text-center font-semibold leading-[1.2]", tall ? "h-[52px] text-sm md:h-12" : "h-[46px] text-[13px] md:h-11 md:text-sm", on || solid ? "bg-dd-teal text-white" : "bg-white text-dd-deep");

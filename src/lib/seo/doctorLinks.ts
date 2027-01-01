@@ -10,11 +10,16 @@ import { SITE_URL } from "@/lib/site";
 export const GOOGLE_LISTING_TAGS = "utm_source=google&utm_medium=business_profile&utm_campaign=doctor-listing";
 export const BADGE_TAGS = "utm_source=doctor-site&utm_medium=badge&utm_campaign=doctor-badge";
 
+export const POSTER_TAGS = "utm_source=clinic-poster&utm_medium=qr&utm_campaign=doctor-poster";
+
 export const profileUrl = (slug: string) => `${SITE_URL}/doctors/${slug}`;
 export const googleListingUrl = (slug: string) => `${profileUrl(slug)}?${GOOGLE_LISTING_TAGS}`;
 export const badgeLinkUrl = (slug: string) => `${profileUrl(slug)}?${BADGE_TAGS}`;
 export const badgeImageUrl = (slug: string, lang: "en" | "hi" = "en") =>
   `${SITE_URL}/api/badge?d=${encodeURIComponent(slug)}${lang === "hi" ? "&lang=hi" : ""}`;
+export const posterLinkUrl = (slug: string) => `${profileUrl(slug)}?${POSTER_TAGS}`;
+/** The picture WhatsApp and Facebook show with the doctor's page. */
+export const doctorCardUrl = (slug: string) => `${SITE_URL}/api/og/doctor?d=${encodeURIComponent(slug)}`;
 export const shareKitPath = (slug: string) => `/doctors/${slug}/share`;
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

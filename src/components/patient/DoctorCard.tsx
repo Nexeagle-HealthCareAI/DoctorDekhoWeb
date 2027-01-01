@@ -22,6 +22,7 @@ export default function DoctorCard({ doctor }: { doctor: Doctor }) {
   const network = useNetworkStatus();
   const kind = useKindOfDoctor();
 
+  const page = `/doctors/${doctorSlug(doctor, doctor.city)}`;
   const hospital = doctor.hospitalName ?? doctor.clinic;
   const fee = doctor.discountedFee ?? doctor.fee;
   const km = kmText(doctor.distanceKm);
@@ -37,7 +38,7 @@ export default function DoctorCard({ doctor }: { doctor: Doctor }) {
           fallbackClassName={`${size} flex items-center justify-center bg-dd-tint font-display text-xl font-bold text-dd-ink`} />
         <div className="min-w-0 flex-1 text-[13px] text-dd-dim md:text-sm">
           <h3 className="font-sans text-base font-bold leading-snug tracking-normal text-dd-ink md:text-[17px]">
-            <Link href={`/doctors/${doctorSlug(doctor, doctor.city)}`} className="text-dd-ink hover:text-dd-ink after:absolute after:inset-0 after:rounded-[14px] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-dd-teal">{doctor.name}</Link>
+            <Link href={page} className="relative z-10 text-dd-ink hover:underline">{doctor.name}</Link>
           </h3>
           <p className="text-sm font-medium text-dd-teal md:text-[15px]">{kind(doctor)}</p>
           <p>{[doctor.qualifications, doctor.experienceYears > 0 && t("card.years", { n: doctor.experienceYears })].filter(Boolean).join(" · ")}</p>
@@ -66,6 +67,8 @@ export default function DoctorCard({ doctor }: { doctor: Doctor }) {
         <button type="button" onClick={() => choose(doctor)} className={otherDays}>{t("card.otherDays")}</button>
         <span className="font-semibold text-dd-teal underline underline-offset-[3px]" aria-hidden="true">{t("card.fullProfile")}</span>
       </div>
+      {/* A press anywhere else on the card opens the quick profile; the name opens the doctor's own page. */}
+      <Link href={`${page}/book`} rel="nofollow" aria-label={`${t("card.fullProfile")}: ${doctor.name}`} className="absolute inset-0 rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dd-teal" />
       {doctor.promoted && <p className="text-xs text-dd-dim">{t("doctorCard.featured")}</p>}
     </article>
   );

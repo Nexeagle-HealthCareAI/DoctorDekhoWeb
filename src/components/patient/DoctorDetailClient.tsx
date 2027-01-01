@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
@@ -14,43 +14,38 @@ import PatientFooter from "@/components/patient/PatientFooter";
 import PatientHero from "@/components/patient/PatientHero";
 import type { ReviewsResult } from "@/lib/api/hooks";
 import DoctorCard, { kmText } from "@/components/patient/DoctorCard";
-import DoctorFaqSection from "@/components/patient/DoctorFaqSection";
-import type { FaqItem } from "@/lib/seo/doctorFaq";
 import DoctorLocationMap from "@/components/patient/DoctorLocationMap";
 import LocationButton from "@/components/patient/LocationSheet";
 import QuickTimes from "@/components/patient/QuickTimes";
 import ShareButton from "@/components/patient/ShareButton";
 import { BookingAside, BookingProvider, useBooking } from "@/components/patient/booking/BookingContext";
 import { useKindOfDoctor } from "@/components/patient/kindOfDoctor";
-import { getDirectionsUrl, cityId, CITIES, specialties, doctorSlug, type Doctor } from "@/data/patient";
+import { getDirectionsUrl, cityId, CITIES, specialties, type Doctor } from "@/data/patient";
 import { useTranslation } from "@/lib/i18n/I18nContext";
 import { useNavigation } from "@/components/navigation/NavigationProvider";
 import { haversineDistance } from "@/lib/geo";
 import { usePatientPoint } from "@/lib/location/usePatientPoint";
 import { joinAddress } from "@/lib/navigation";
 import { toDialablePhone } from "@/lib/phone";
-import { trackEvent, recordLead } from "@/lib/analytics";
+import { useDoctorViewed } from "@/components/patient/useDoctorViewed";
 
 interface DoctorDetailClientProps {
   doctor: Doctor;
   similarDoctors: Doctor[];
-  /** Questions and answers about this doctor, shown in full below the profile (the same list is the page's FAQPage markup). */
-  faqs?: FaqItem[];
   canonicalSlug: string;
   /** The reviews the server already fetched for this doctor, so the page's own HTML shows them (and agrees with its AggregateRating markup). */
   initialReviews?: ReviewsResult;
-  /** Text applied for this page in the CMS (intro, questions, Hindi intro, related links), rendered on the server and shown above the footer. */
-  cmsText?: ReactNode;
 }
 
 const H2 = "mb-[3px] font-sans text-base font-bold leading-snug tracking-normal text-dd-ink";
+const MORE = "flex h-12 items-center justify-center rounded-xl border-[1.5px] border-dd-teal bg-white px-2 text-center font-semibold text-dd-deep";
 const SHOWN_REVIEWS = 5;
 
 export default function DoctorDetailClient(props: DoctorDetailClientProps) {
   return <BookingProvider><DoctorPage {...props} /></BookingProvider>;
 }
 
-function DoctorPage({ doctor, faqs = [], similarDoctors, canonicalSlug, initialReviews, cmsText }: DoctorDetailClientProps) {
+function DoctorPage({ doctor, similarDoctors, canonicalSlug, initialReviews }: DoctorDetailClientProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const { choose } = useBooking();
@@ -59,19 +54,7 @@ function DoctorPage({ doctor, faqs = [], similarDoctors, canonicalSlug, initialR
   const { point } = usePatientPoint();
   const [query, setQuery] = useState("");
 
-  // "Search-to-View Rate" + "Specialty Demand" for the CMS Insights tab — this is the one place
-  // that knows both doctorId and specialtyId together for a profile view (a plain WebsiteVisit
-  // page-view row only has the URL path, not the specialty).
-  useEffect(() => {
-    trackEvent("doctor_profile_viewed", { doctorId: doctor.id, specialtyId: doctor.specialtyId });
-    // Lead Generation (easyHMSWeb) -- a profile view is a "broader signal" lead per this
-    // requirement's scope, attributed to the doctor's hospital. Guarded on hospitalId being
-    // present (real API only, see the Doctor type's own comment).
-    if (doctor.hospitalId) {
-      recordLead({ hospitalId: doctor.hospitalId, doctorId: doctor.id, leadType: "DoctorProfileView" });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doctor.id]);
+  useDoctorViewed(doctor);
 
   // "View all {specialty} in {city}" must resolve to a real /specialties/{specialty}/{city}
   // page or it 404s. That route validates specialty against the curated `specialties` list and
@@ -89,6 +72,7 @@ function DoctorPage({ doctor, faqs = [], similarDoctors, canonicalSlug, initialR
   const fee = doctor.discountedFee ?? doctor.fee;
   const phone = toDialablePhone(doctor.hospitalPhone);
   const hospital = doctor.hospitalName || doctor.clinic;
+  const hospitalHref = doctor.hospitalName ? `/hospitals/${doctor.hospitalName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}` : null;
   const address = joinAddress(doctor.address, doctor.city, doctor.state, doctor.pincode);
   const reviews = initialReviews?.reviews ?? [];
   const written = reviews.filter((r) => r.comment?.trim()).slice(0, SHOWN_REVIEWS);
@@ -143,6 +127,11 @@ function DoctorPage({ doctor, faqs = [], similarDoctors, canonicalSlug, initialR
               </dl>
             )}
 
+            <div className="grid auto-cols-fr grid-flow-col gap-2.5">
+              <Link href={`/doctors/${canonicalSlug}`} className={MORE}>{t("profile.ownPage")}</Link>
+              {hospitalHref && <Link href={hospitalHref} className={MORE}>{t("profile.hospitalPage")}</Link>}
+            </div>
+
             <div id="book" className="hidden md:block">
               <div className="mb-2 flex items-center justify-between gap-3">
                 <h2 className="font-sans text-base font-bold tracking-normal">{t("profile.pickTime")}</h2>
@@ -156,7 +145,7 @@ function DoctorPage({ doctor, faqs = [], similarDoctors, canonicalSlug, initialR
                 <div className="mb-2.5 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <h2 className={H2}>
-                      {doctor.hospitalName ? <Link href={`/hospitals/${doctor.hospitalName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}`} className="hover:underline">{hospital}</Link> : hospital}
+                      {hospitalHref ? <Link href={hospitalHref!} className="hover:underline">{hospital}</Link> : hospital}
                     </h2>
                     <p className="text-dd-text">{address}</p>
                     {km && <p className="mt-0.5 font-semibold">{t("card.kmFromYou", { km })}</p>}
@@ -200,8 +189,6 @@ function DoctorPage({ doctor, faqs = [], similarDoctors, canonicalSlug, initialR
             </div>
           </article>
 
-          <DoctorFaqSection doctorName={doctor.name} faqs={faqs} />
-
           {similarDoctors.length > 0 && (
             <section className="px-4 py-5 md:px-0">
               <h2 className="mb-3 font-display text-xl font-semibold leading-tight tracking-normal">
@@ -215,15 +202,10 @@ function DoctorPage({ doctor, faqs = [], similarDoctors, canonicalSlug, initialR
               )}
             </section>
           )}
-          <p className="px-4 pb-8 text-sm text-dd-dim md:px-0">
-            Are you {doctor.name} or their clinic?{" "}
-            <Link href={`/doctors/${doctorSlug(doctor, doctor.city)}/share`} rel="nofollow" className="font-semibold text-dd-teal underline underline-offset-[3px]">Add this page to your Google listing and website</Link>
-          </p>
         </div>
         <BookingAside />
       </main>
 
-      {cmsText}
       <PatientFooter />
 
       {/* On a phone the times stay in reach at the bottom, where the menu is on other pages. */}
