@@ -24,9 +24,11 @@ interface ShareButtonProps {
   text: string;
   url: string;
   className?: string;
+  /** Words on the button; "Share" when left out. */
+  label?: string;
 }
 
-export default function ShareButton({ title, text, url, className = "" }: ShareButtonProps) {
+export default function ShareButton({ title, text, url, className = "", label }: ShareButtonProps) {
   const { t } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const [showQr, setShowQr] = useState(false);
@@ -103,11 +105,11 @@ export default function ShareButton({ title, text, url, className = "" }: ShareB
     return (
       <button
         onClick={handleShare}
-        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition-colors text-xs font-bold ${className}`}
+        className={`inline-flex items-center gap-1.5 h-12 px-4 rounded-xl border border-dd-edge bg-white text-[15px] font-semibold text-dd-ink ${className}`}
         title={t("shareButton.share") || "Share"}
       >
-        <Share2 className="w-3.5 h-3.5" />
-        {t("shareButton.share") || "Share"}
+        {!label && <Share2 className="w-3.5 h-3.5" />}
+        {label || t("shareButton.share")}
       </button>
     );
   }
@@ -118,11 +120,11 @@ export default function ShareButton({ title, text, url, className = "" }: ShareB
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition-colors text-xs font-bold ${className}`}
+            className={`inline-flex items-center gap-1.5 h-12 px-4 rounded-xl border border-dd-edge bg-white text-[15px] font-semibold text-dd-ink ${className}`}
             title={t("shareButton.share") || "Share"}
           >
-            <Share2 className="w-3.5 h-3.5" />
-            {t("shareButton.share") || "Share"}
+            {!label && <Share2 className="w-3.5 h-3.5" />}
+            {label || t("shareButton.share")}
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48 z-[100]">
@@ -148,12 +150,12 @@ export default function ShareButton({ title, text, url, className = "" }: ShareB
           </DialogHeader>
           <div className="flex flex-col items-center justify-center p-6 bg-white rounded-xl">
             <QRCode id="qr-code-svg" value={url} size={256} className="h-auto max-w-full" />
-            <p className="mt-4 text-sm text-center text-slate-500 mb-4">
+            <p className="mt-4 text-sm text-center text-dd-dim mb-4">
               {t("shareButton.scanToView") || "Scan this code with a mobile device to view this profile."}
             </p>
             <button
               onClick={handleDownloadQr}
-              className="flex items-center gap-2 px-4 py-2 bg-brand-teal text-white rounded-lg text-sm font-semibold hover:bg-brand-teal/90 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-dd-teal text-white rounded-lg text-sm font-semibold hover:bg-dd-teal/90 transition-colors"
             >
               <Download className="w-4 h-4" />
               Download QR Code

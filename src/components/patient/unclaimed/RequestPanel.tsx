@@ -92,44 +92,44 @@ export default function RequestPanel({ doctorId, doctorName, chambers }: { docto
   };
 
   if (sent?.byPhone) return (
-    <div role="status" aria-label={`Request ${sent.reference}`} className="rounded-3xl border border-slate-200/80 bg-white shadow-sm p-5 space-y-2">
-      <span className="block text-[10px] font-bold text-brand-teal-ink uppercase tracking-widest">Request sent</span>
-      <h3 className="text-base font-extrabold text-slate-900">Reference {sent.reference}</h3>
-      <p className="text-sm text-slate-600 leading-relaxed">
+    <div role="status" aria-label={`Request ${sent.reference}`} className="rounded-[14px] border border-dd-line bg-white p-5 space-y-2">
+      <span className="block text-xs font-bold text-dd-teal">Request sent</span>
+      <h3 className="text-base font-bold text-dd-ink">Reference {sent.reference}</h3>
+      <p className="text-sm text-dd-text leading-relaxed">
         The Doctor Dekho team will call you on <b>{sent.byPhone.replace(/(\d{5})(\d{5})/, "$1 $2")}</b> {sent.promise} to confirm your visit to {doctorName}.
         Please keep your phone close.
       </p>
-      <p className="text-xs text-slate-500">Wrong number? Send the request again with the right one.</p>
+      <p className="text-[13px] text-dd-dim">Wrong number? Send the request again with the right one.</p>
     </div>
   );
   if (sent) return <RequestTracker reference={sent.reference} doctorName={doctorName} promise={sent.promise} />;
 
   return (
-    <div className="rounded-3xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
-      <div className="p-5 border-b border-slate-100 bg-gradient-to-r from-teal-50/60 to-white">
-        <span className="block text-[10px] font-bold text-brand-teal-ink uppercase tracking-widest">Appointment request</span>
-        <h3 className="text-base font-extrabold text-slate-900">Reserve your visit</h3>
-        <p className="text-xs text-slate-500 mt-0.5">We confirm with the clinic within 2 hours, 9 am–7 pm. Requests after 6 pm are confirmed by 10 am.</p>
+    <div className="rounded-[14px] border border-dd-line bg-white overflow-hidden">
+      <div className="p-5 border-b border-dd-line bg-gradient-to-r from-dd-tint/60 to-white">
+        <span className="block text-xs font-bold text-dd-teal">Appointment request</span>
+        <h3 className="text-base font-bold text-dd-ink">Reserve your visit</h3>
+        <p className="text-[13px] text-dd-dim mt-0.5">We confirm with the clinic within 2 hours, 9 am–7 pm. Requests after 6 pm are confirmed by 10 am.</p>
       </div>
       <div className="p-5 space-y-5">
         {chambers.length > 1 && (
           <label className="block">
-            <span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-2">Where</span>
-            <select className="w-full h-12 rounded-2xl border border-slate-200 px-3 text-sm" value={chamberId} onChange={(e) => { setChamberId(e.target.value); setPicked({}); }}>
+            <span className="block text-sm font-bold text-dd-dim mb-2">Where</span>
+            <select className="w-full h-12 rounded-[14px] border border-dd-line px-3 text-sm" value={chamberId} onChange={(e) => { setChamberId(e.target.value); setPicked({}); }}>
               {chambers.map((c) => <option key={c.chamberId} value={c.chamberId}>{c.clinic.name}, {c.clinic.city}</option>)}
             </select>
           </label>
         )}
         <fieldset>
-          <legend className="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-2">Day (OPD days only)</legend>
-          {dates.length === 0 ? <p className="text-sm text-slate-500">The OPD days aren’t known. Please call the clinic.</p> : (
+          <legend className="block text-sm font-bold text-dd-dim mb-2">Day (OPD days only)</legend>
+          {dates.length === 0 ? <p className="text-sm text-dd-dim">The OPD days aren’t known. Please call the clinic.</p> : (
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {dates.map((d) => {
                 const iso = d.toISOString().slice(0, 10);
                 const on = date === iso;
                 return (
                   <button key={iso} type="button" aria-pressed={on} onClick={() => setPicked({ ...picked, date: iso })}
-                    className={cn("rounded-2xl border px-2 py-2 text-center", on ? "border-brand-teal bg-teal-50 text-teal-800" : "border-slate-200 text-slate-700")}>
+                    className={cn("rounded-[14px] border px-2 py-2 text-center", on ? "border-dd-teal bg-dd-tint text-dd-deep" : "border-dd-line text-dd-text")}>
                     <span className="block text-[11px] font-bold">{d.toLocaleDateString("en-IN", { weekday: "short", timeZone: "UTC" })}</span>
                     <span className="block text-[11px]">{d.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" })}</span>
                   </button>
@@ -138,50 +138,50 @@ export default function RequestPanel({ doctorId, doctorName, chambers }: { docto
             </div>
           )}
           {chamber && chamber.days.length > 0 && date && (
-            <p className="text-xs text-slate-500 mt-2">OPD {chamber.days.filter((x) => x.day === new Date(date).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })).map((x) => `${clock(x.from)} – ${clock(x.to)}`).join(", ")}</p>
+            <p className="text-[13px] text-dd-dim mt-2">OPD {chamber.days.filter((x) => x.day === new Date(date).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })).map((x) => `${clock(x.from)} – ${clock(x.to)}`).join(", ")}</p>
           )}
         </fieldset>
         <fieldset>
-          <legend className="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-2">Time of day</legend>
+          <legend className="block text-sm font-bold text-dd-dim mb-2">Time of day</legend>
           <div className={cn("grid gap-2", offered.length === 1 ? "grid-cols-1" : offered.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
             {SLOTS.filter((s) => offered.includes(s.id)).map((s) => (
               <button key={s.id} type="button" aria-pressed={slot === s.id} onClick={() => setPicked({ ...picked, slot: s.id })}
-                className={cn("h-11 rounded-2xl border text-sm font-semibold flex items-center justify-center gap-1.5", slot === s.id ? "border-brand-teal bg-teal-50 text-teal-800" : "border-slate-200 text-slate-700")}>
+                className={cn("h-11 rounded-[14px] border text-sm font-semibold flex items-center justify-center gap-1.5", slot === s.id ? "border-dd-teal bg-dd-tint text-dd-deep" : "border-dd-line text-dd-text")}>
                 <s.icon className="w-4 h-4" /> {s.label}
               </button>
             ))}
           </div>
         </fieldset>
 
-        {isLoading ? <div className="flex justify-center py-4"><Loader2 className="w-5 h-5 animate-spin text-brand-teal-ink" /></div>
+        {isLoading ? <div className="flex justify-center py-4"><Loader2 className="w-5 h-5 animate-spin text-dd-teal" /></div>
           : !isLoggedIn && useWhatsApp ? (
             <div className="space-y-2">
-              <p className="text-sm text-slate-600">Verify your WhatsApp number so we can send you the confirmation there.</p>
+              <p className="text-sm text-dd-text">Verify your WhatsApp number so we can send you the confirmation there.</p>
               <PhoneVerification onVerified={() => { void refetch(); }} />
-              <button type="button" className="text-xs font-semibold text-brand-teal-ink underline" onClick={() => setUseWhatsApp(false)}>Send without WhatsApp</button>
+              <button type="button" className="text-[13px] font-semibold text-dd-teal underline" onClick={() => setUseWhatsApp(false)}>Send without WhatsApp</button>
             </div>
           ) : (
             <div className="space-y-3">
               <div className="grid grid-cols-3 gap-2">
-                <label className="col-span-2 block"><span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">Patient’s name</span>
-                  <input className="w-full h-12 rounded-2xl border border-slate-200 px-3 text-sm" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
-                <label className="block"><span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">Age</span>
-                  <input className="w-full h-12 rounded-2xl border border-slate-200 px-3 text-sm" inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, "").slice(0, 3))} /></label>
+                <label className="col-span-2 block"><span className="block text-sm font-bold text-dd-dim mb-1">Patient’s name</span>
+                  <input className="w-full h-12 rounded-[14px] border border-dd-line px-3 text-sm" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
+                <label className="block"><span className="block text-sm font-bold text-dd-dim mb-1">Age</span>
+                  <input className="w-full h-12 rounded-[14px] border border-dd-line px-3 text-sm" inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, "").slice(0, 3))} /></label>
               </div>
               {!isLoggedIn && (
-                <label className="block"><span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">Mobile number</span>
-                  <input className="w-full h-12 rounded-2xl border border-slate-200 px-3 text-sm" type="tel" inputMode="tel" autoComplete="tel" placeholder="10-digit mobile"
+                <label className="block"><span className="block text-sm font-bold text-dd-dim mb-1">Mobile number</span>
+                  <input className="w-full h-12 rounded-[14px] border border-dd-line px-3 text-sm" type="tel" inputMode="tel" autoComplete="tel" placeholder="10-digit mobile"
                     value={mobile} onChange={(e) => setMobile(e.target.value.replace(/[^\d+ ]/g, "").slice(0, 16))} required />
-                  <span className="block text-xs text-slate-500 mt-1">The Doctor Dekho team calls this number to confirm.</span></label>
+                  <span className="block text-[13px] text-dd-dim mt-1">The Doctor Dekho team calls this number to confirm.</span></label>
               )}
-              <p className="text-[13px] text-slate-600 leading-relaxed">{CONSENT_TEXT}</p>
+              <p className="text-[13px] text-dd-text leading-relaxed">{CONSENT_TEXT}</p>
               {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
               <button type="button" disabled={busy} onClick={send}
-                className="w-full h-[52px] rounded-2xl bg-slate-900 text-white font-bold text-[15px] disabled:opacity-60">
+                className="w-full h-[52px] rounded-[14px] bg-dd-teal text-white font-bold text-[15px] disabled:opacity-60">
                 {busy ? "Sending…" : "Agree and send request"}
               </button>
               {!isLoggedIn && (
-                <button type="button" className="block w-full text-center text-xs font-semibold text-brand-teal-ink underline" onClick={() => setUseWhatsApp(true)}>
+                <button type="button" className="block w-full text-center text-[13px] font-semibold text-dd-teal underline" onClick={() => setUseWhatsApp(true)}>
                   Prefer updates on WhatsApp? Verify your number instead
                 </button>
               )}

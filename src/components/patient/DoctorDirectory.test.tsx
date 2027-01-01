@@ -29,6 +29,7 @@ vi.mock("@/lib/api/hooks", () => ({
 }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn(), recordLead: vi.fn() }));
 vi.mock("@/lib/geo", () => ({ haversineDistance: () => 1, getDrivingDistances: () => Promise.resolve({}) }));
+vi.mock("./LocationSheet", () => ({ default: () => null }));
 vi.mock("./DoctorCard", () => ({ default: ({ doctor }: { doctor: Doctor }) => <div data-testid="doctor">{doctor.name}</div> }));
 vi.mock("@tanstack/react-query", () => ({ useIsRestoring: () => false }));
 
@@ -46,7 +47,7 @@ const intent = (extra: Record<string, unknown> = {}) => ({
 const show = (query: string) =>
   render(
     <I18nProvider>
-      <DoctorDirectory city={null} cities={[]} geoStatus={"idle"} coords={null} onCityChange={() => {}} query={query} specialtyId="" />
+      <DoctorDirectory city={null} coords={null} onNewPlace={() => {}} onAnywhere={() => {}} query={query} specialtyId="" />
     </I18nProvider>
   ) as unknown as { container: ReactNode };
 
@@ -175,6 +176,32 @@ describe("Doctor Dekho search page: a doctor's name", () => {
     expect(await screen.findByText("Dr. Avinash Kumar")).toBeInTheDocument();
     expect(screen.queryByText("Dr. Avinash Jha")).not.toBeInTheDocument();
     expect(byName.asked).toContain("avinash kumar");
+  });
+
+  it("shows a General Physician, and says why, when no such specialist is listed near the patient", async () => {
+    doctors.list = [doctor("1", "Dr. General", "general", "General Physician", []), doctor("2", "Dr. Bone", "orthopedics", "Orthopedics", [])];
+    parse.respond = () => intent({ decision: "answer", specialtyId: "gastroenterology", specialtyIds: ["gastroenterology"] });
+    show("pet me dard");
+    expect(await screen.findByText(/We have no specialist for this near you yet/)).toBeInTheDocument();
+    expect(screen.getByText("Dr. General")).toBeInTheDocument();
+    expect(screen.queryByText("Dr. Bone")).not.toBeInTheDocument();
+  });
+
+  it("does not send an eye problem to a General Physician", async () => {
+    doctors.list = [doctor("1", "Dr. General", "general", "General Physician", [])];
+    parse.respond = () => intent({ decision: "answer", specialtyId: "ophthalmology", specialtyIds: ["ophthalmology"] });
+    show("aankh me dard");
+    expect(await screen.findByText("No doctor found for this here")).toBeInTheDocument();
+    expect(screen.queryByText("Dr. General")).not.toBeInTheDocument();
+  });
+
+  it("lists doctors who sit today before the rest", () => {
+    doctors.list = [
+      { ...doctor("1", "Dr. Later", "general", "General Physician", []), isAvailableToday: false, experienceYears: 30 },
+      { ...doctor("2", "Dr. Today", "general", "General Physician", []), isAvailableToday: true, experienceYears: 2 },
+    ];
+    show("");
+    expect(screen.getAllByTestId("doctor").map((e) => e.textContent)).toEqual(["Dr. Today", "Dr. Later"]);
   });
 });
 

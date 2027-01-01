@@ -41,25 +41,25 @@ export default function ConsentBanner() {
       // Keeps the notice out of search result snippets now that crawlers see it in the HTML.
       data-nosnippet=""
       aria-label={t("footer.trackingChoices")}
-      className="fixed inset-x-3 bottom-20 z-[60] rounded-2xl border border-slate-200 bg-white p-4 text-[13px] leading-relaxed text-slate-700 shadow-lg sm:bottom-4 sm:left-4 sm:right-auto sm:max-w-md"
+      className="fixed inset-x-3 bottom-20 z-[60] rounded-[14px] border border-dd-line bg-white p-4 text-[13px] leading-relaxed text-dd-text shadow-lg sm:bottom-4 sm:left-4 sm:right-auto sm:max-w-md"
     >
       <p>{t("consent.text")}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => choose("accepted")}
-          className="rounded-full border border-slate-900 bg-slate-900 px-4 py-1.5 font-semibold text-white"
+          className="min-h-[44px] rounded-xl border border-dd-teal bg-dd-teal px-5 font-semibold text-white"
         >
           {t("consent.accept")}
         </button>
         <button
           type="button"
           onClick={() => choose("declined")}
-          className="rounded-full border border-slate-900 bg-white px-4 py-1.5 font-semibold text-slate-900"
+          className="min-h-[44px] rounded-xl border border-dd-teal bg-white px-5 font-semibold text-dd-teal"
         >
           {t("consent.decline")}
         </button>
-        <a href={`${BUSINESS_URL}/privacy#website-analytics`} className="ml-auto text-slate-500 underline">
+        <a href={`${BUSINESS_URL}/privacy#website-analytics`} className="ml-auto text-dd-dim underline">
           {t("consent.learnMore")}
         </a>
       </div>

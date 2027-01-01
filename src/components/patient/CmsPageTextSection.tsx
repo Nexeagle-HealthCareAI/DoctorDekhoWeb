@@ -31,22 +31,22 @@ export default function CmsPageTextSection({ text }: { text: CmsPageText | null 
   const shows = Boolean(text.intro) || sections.length > 0 || faq.length > 0 || Boolean(introHi) || links.length > 0;
 
   return (
-    <section className={shows ? "border-t border-slate-200 bg-white py-10" : "hidden"} data-testid="cms-page-text">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-slate-700">
+    <section className={shows ? "border-t border-dd-line bg-white py-10" : "hidden"} data-testid="cms-page-text">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-dd-text">
         {text.intro && paras(text.intro).map((para, i) => <p key={i} className="mt-3 leading-relaxed first:mt-0">{para}</p>)}
         {sections.map((s) => (
           <div key={s.heading} className="mt-6 first:mt-0">
-            <h2 className="text-base font-semibold text-slate-900">{s.heading}</h2>
+            <h2 className="text-base font-semibold text-dd-ink">{s.heading}</h2>
             {paras(s.body).map((para, i) => <p key={i} className="mt-2 leading-relaxed">{para}</p>)}
           </div>
         ))}
         {faq.length > 0 && (
           <>
-            <h2 className="mt-6 text-base font-semibold text-slate-900">Common questions</h2>
+            <h2 className="mt-6 text-base font-semibold text-dd-ink">Common questions</h2>
             <dl className="mt-2 space-y-3">
               {faq.map((f) => (
                 <div key={f.q}>
-                  <dt className="font-medium text-slate-900">{f.q}</dt>
+                  <dt className="font-medium text-dd-ink">{f.q}</dt>
                   <dd className="mt-1 leading-relaxed">{f.a}</dd>
                 </div>
               ))}
@@ -54,13 +54,13 @@ export default function CmsPageTextSection({ text }: { text: CmsPageText | null 
           </>
         )}
         {introHi && (
-          <div lang="hi" className="mt-6 rounded-lg bg-slate-50 p-4">
+          <div lang="hi" className="mt-6 rounded-lg bg-dd-ground p-4">
             {paras(introHi).map((para, i) => <p key={i} className="mt-2 leading-relaxed first:mt-0">{para}</p>)}
           </div>
         )}
         {links.length > 0 && (
           <nav aria-label="Related pages" className="mt-6">
-            <h2 className="text-base font-semibold text-slate-900">Related pages</h2>
+            <h2 className="text-base font-semibold text-dd-ink">Related pages</h2>
             <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
               {links.map((l) => <li key={l.path}><Link href={l.path} className="text-blue-700 hover:underline">{l.text}</Link></li>)}
             </ul>

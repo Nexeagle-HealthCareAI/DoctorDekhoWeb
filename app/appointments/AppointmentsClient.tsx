@@ -1,287 +1,134 @@
-﻿"use client";
+"use client";
 
 import { useMemo, useState } from "react";
-import Eagle from "@/components/patient/vita/Eagle";
-import { useQueries, useQuery } from "@tanstack/react-query";
-import PatientTopBar from "@/components/patient/PatientTopBar";
-import ProfileShell from "@/components/patient/ProfileShell";
-import { Calendar, Clock, MapPin, ChevronRight, ChevronDown, LogIn, Smartphone, FileText, Paperclip } from "lucide-react";
 import Link from "next/link";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import ProfileShell, { Loading, PageTitle } from "@/components/patient/ProfileShell";
+import VisitRating from "@/components/patient/VisitRating";
 import { useGuestAppointments } from "@/hooks/useGuestAppointments";
 import { usePatientAuth, type PatientAppointment } from "@/hooks/usePatientAuth";
-import { cn } from "@/lib/utils";
+import { useTranslation } from "@/lib/i18n/I18nContext";
+import { indiaDate } from "@/lib/visit/timeWindows";
+import type { PublicVisit } from "@/lib/visit/types";
 
-async function fetchGuestAppointment(id: string): Promise<PatientAppointment | null> {
-  const res = await fetch(`/api/public/appointments/${id}`);
-  const json = await res.json().catch(() => null);
-  return json?.appointment ?? null;
+interface AppointmentDocument { attachmentId: string; reportType: string | null; fileName: string | null; storageUrl: string | null }
+
+async function getJson(url: string) {
+  const res = await fetch(url);
+  return res.json().catch(() => null);
 }
 
-interface AppointmentDocument {
-  attachmentId: string;
-  reportType: string | null;
-  fileName: string | null;
-  storageUrl: string | null;
-  notes: string | null;
-  uploadedAt: string | null;
+type State = "cancelled" | "done" | "asked" | "confirmed" | "past";
+
+function stateOf(a: PatientAppointment): State {
+  if (/cancel/i.test(a.status)) return "cancelled";
+  if (/complet/i.test(a.status)) return "done";
+  if (a.apptDate.slice(0, 10) < indiaDate(0)) return "past";
+  return /pending/i.test(a.status) ? "asked" : "confirmed";
 }
 
-async function fetchAppointmentDocuments(id: string): Promise<AppointmentDocument[]> {
-  const res = await fetch(`/api/public/appointments/${id}/documents`);
-  const json = await res.json().catch(() => null);
-  return json?.documents ?? [];
-}
+const LINK = "inline-flex min-h-[44px] items-center font-semibold text-dd-teal underline underline-offset-[3px]";
+const RATE_LATEST = 3;
 
-// Documents are only reachable for a logged-in session (the backend checks the OTP-verified
-// mobile against PatientRegistration.Mobile) â€” guest-tracked cards never show this section since
-// there's no session cookie to authenticate the request.
-function DocumentsSection({ appointmentId }: { appointmentId: string }) {
-  const [expanded, setExpanded] = useState(false);
-  const { data: documents, isLoading } = useQuery({
-    queryKey: ["appointment-documents", appointmentId],
-    queryFn: () => fetchAppointmentDocuments(appointmentId),
-    enabled: expanded,
+// Papers can be read only by the signed-in owner of the number (the server checks it), so a booking kept on this device alone does not offer them.
+function Papers({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const { data, isLoading } = useQuery<AppointmentDocument[]>({
+    queryKey: ["appointment-documents", id],
+    queryFn: async () => (await getJson(`/api/public/appointments/${id}/documents`))?.documents ?? [],
+    enabled: open,
     staleTime: 30_000,
   });
-
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className={LINK}>{t("visits.papers")}</button>;
+  if (isLoading) return <p role="status" className="py-3 text-sm text-dd-dim">{t("account.loading")}</p>;
+  if (!data?.length) return <p role="status" className="py-3 text-sm text-dd-dim">{t("visits.noPapers")}</p>;
   return (
-    <div className="mt-3 pt-3 border-t border-slate-100">
-      <button
-        onClick={() => setExpanded((v) => !v)}
-        className="flex items-center gap-1.5 text-xs font-bold text-brand-teal hover:text-teal-700 transition-colors"
-      >
-        <Paperclip className="w-3.5 h-3.5" />
-        Documents
-        <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", expanded && "rotate-180")} />
-      </button>
-
-      {expanded && (
-        <div className="mt-3 space-y-2">
-          {isLoading ? (
-            <div className="flex justify-center py-3">
-              <div className="w-4 h-4 border-2 border-brand-teal/20 border-t-brand-teal rounded-full animate-spin" />
-            </div>
-          ) : documents && documents.length > 0 ? (
-            documents.map((doc) => (
-              <a
-                key={doc.attachmentId}
-                href={doc.storageUrl ?? undefined}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors"
-              >
-                <FileText className="w-4 h-4 text-slate-400 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-slate-800 truncate">{doc.fileName || doc.reportType || "Document"}</p>
-                  {doc.reportType && <p className="text-[10px] text-slate-400">{doc.reportType}</p>}
-                </div>
-              </a>
-            ))
-          ) : (
-            <p className="text-xs text-slate-400 py-1">No documents uploaded for this appointment yet.</p>
-          )}
-        </div>
-      )}
-    </div>
+    <ul className="w-full">
+      {data.map((d) => <li key={d.attachmentId}><a href={d.storageUrl ?? undefined} target="_blank" rel="noopener noreferrer" className={`${LINK} break-all`}>{d.fileName || d.reportType || t("visits.papers")}</a></li>)}
+    </ul>
   );
 }
 
-function AppointmentCard({ appt, canViewDocuments }: { appt: PatientAppointment; canViewDocuments: boolean }) {
-  const isCancelled = appt.status === "Cancelled";
-  const isPending = appt.status === "Pending Confirmation";
+// "How was the visit?", asked here only once the hospital has marked the visit done and the server says this visit may be rated.
+function Rate({ id }: { id: string }) {
+  const { data } = useQuery<PublicVisit | null>({ queryKey: ["public-visit", id], queryFn: async () => (await getJson(`/api/public/appointments/${id}/visit`))?.visit ?? null, staleTime: 60_000 });
+  if (!data || (!data.canRate && data.ratedStars == null)) return null;
+  return <div className="mt-2 border-t border-dd-line pt-3"><VisitRating plain appointmentId={data.appointmentId} doctorId={data.doctorId} doctorName={data.doctorName} ratedStars={data.ratedStars} canRate={data.canRate} /></div>;
+}
+
+function VisitCard({ a, papers, rate }: { a: PatientAppointment; papers: boolean; rate: boolean }) {
+  const { t, locale } = useTranslation();
+  const state = stateOf(a);
+  const lang = locale === "hi" ? "hi-IN" : locale === "bn" ? "bn-IN" : "en-IN";
+  const day = new Date(`${a.apptDate.slice(0, 10)}T00:00:00`).toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "long" });
+  // Until the hospital confirms, the time in the record is only a placeholder, so it is not shown as if it were agreed.
+  const time = state === "confirmed" && a.startAt ? new Date(a.startAt).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" }) : "";
+  const coming = state === "asked" || state === "confirmed";
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm active:scale-[0.98] transition-transform">
-      <div className="flex justify-between items-start mb-3">
-        <span
-          className={cn(
-            "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide uppercase",
-            isCancelled ? "bg-red-50 text-red-700" : isPending ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"
-          )}
-        >
-          {appt.status}
-        </span>
+    <li className="rounded-[14px] border border-dd-line bg-white px-4 py-3.5">
+      <h2 className="font-sans text-base font-bold leading-snug tracking-normal text-dd-ink">{a.doctorName}</h2>
+      <p className="text-sm text-dd-dim">{a.hospitalName}</p>
+      <p className="mt-0.5 font-semibold">{[day, time].filter(Boolean).join(", ")}</p>
+      <p className={`text-sm ${state === "cancelled" ? "text-[#a3301a]" : "text-dd-text"}`}>{t(`visits.${state}`)}</p>
+      <div className="-mb-2 mt-1 flex flex-wrap gap-x-6">
+        {coming && <Link href={`/appointments/visit/${a.appointmentId}`} className={LINK}>{t("visits.wayAndToken")}</Link>}
+        {!coming && <Link href={`/?q=${encodeURIComponent(a.doctorName)}`} className={LINK}>{t("visits.bookAgain")}</Link>}
+        {papers && <Papers id={a.appointmentId} />}
       </div>
-
-      <h3 className="font-display font-bold text-slate-900 text-base">{appt.doctorName}</h3>
-
-      <div className="space-y-2 mt-3">
-        <div className="flex items-center gap-2 text-xs text-slate-600">
-          <Calendar className="w-3.5 h-3.5 text-slate-400" />
-          <span>{new Date(appt.apptDate).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</span>
-        </div>
-        <div className="flex items-center gap-2 text-xs text-slate-600">
-          <Clock className="w-3.5 h-3.5 text-slate-400" />
-          <span>{new Date(appt.startAt).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}</span>
-        </div>
-        <div className="flex items-start gap-2 text-xs text-slate-600">
-          <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-          <span className="line-clamp-2">{appt.hospitalName}</span>
-        </div>
-      </div>
-
-      {canViewDocuments && <DocumentsSection appointmentId={appt.appointmentId} />}
-
-      <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
-        <span className="text-[11px] font-semibold text-slate-400">Ref: {appt.appointmentId.slice(0, 8).toUpperCase()}</span>
-        {!isCancelled ? (
-          <Link href={`/appointments/visit/${appt.appointmentId}`}
-            className="inline-flex items-center gap-1 text-xs font-bold text-brand-teal hover:text-teal-700">
-            Directions &amp; check-in <ChevronRight className="w-4 h-4" />
-          </Link>
-        ) : (
-          <ChevronRight className="w-4 h-4 text-slate-300" />
-        )}
-      </div>
-    </div>
+      {rate && <Rate id={a.appointmentId} />}
+    </li>
   );
 }
 
 export default function AppointmentsClient() {
-  const { entries: guestEntries, isLoaded } = useGuestAppointments();
-  const { isLoggedIn, mobile, appointments: myAppointments, isLoading: authLoading, logout } = usePatientAuth();
+  const { t } = useTranslation();
+  const { entries, isLoaded } = useGuestAppointments();
+  const { isLoggedIn, mobile, appointments: mine, isLoading: checking } = usePatientAuth();
 
-  // Once logged in, guest entries booked under the SAME verified number are already covered by
-  // the authenticated list â€” only fetch/show ones booked under a DIFFERENT number (e.g. this
-  // device was used to book for a family member with a different contact number), kept in their
-  // own clearly-labeled section rather than silently merged into "your appointments". This is
-  // also what keeps a shared/borrowed device safe: a stranger's guest booking sitting in this
-  // browser's storage never gets attributed to whoever happens to log in here.
-  const idsToFetch = useMemo(() => {
-    if (!isLoaded) return [];
-    if (!isLoggedIn) return guestEntries.map((e) => e.appointmentId);
-    return guestEntries.filter((e) => e.mobile !== mobile).map((e) => e.appointmentId);
-  }, [isLoaded, isLoggedIn, mobile, guestEntries]);
-
-  const guestQueries = useQueries({
-    queries: idsToFetch.map((id) => ({
+  // Signed in, bookings made on this device under the SAME number are already in the account's list. Those made under
+  // another number (for a relative, or by someone else who used this phone) are kept apart and never mixed into "yours".
+  const ids = useMemo(() => (isLoaded ? entries.filter((e) => !isLoggedIn || e.mobile !== mobile).map((e) => e.appointmentId) : []), [isLoaded, isLoggedIn, mobile, entries]);
+  const found = useQueries({
+    queries: ids.map((id) => ({
       queryKey: ["public-appointment", id],
-      queryFn: () => fetchGuestAppointment(id),
+      queryFn: async (): Promise<PatientAppointment | null> => (await getJson(`/api/public/appointments/${id}`))?.appointment ?? null,
       staleTime: 30_000,
     })),
   });
-  const guestAppointments = guestQueries.map((q) => q.data).filter((a): a is PatientAppointment => !!a);
-  const guestLoading = guestQueries.some((q) => q.isLoading);
 
-  if (!isLoaded || authLoading) {
-    return (
-      <main className="min-h-screen bg-slate-50 flex flex-col pb-24 md:pb-0">
-        <PatientTopBar showBackButton={true} wide />
-        <div className="flex-1 w-full max-w-3xl mx-auto px-4 py-10 flex items-center justify-center">
-          <div className="w-8 h-8 border-4 border-brand-teal/20 border-t-brand-teal rounded-full animate-spin" />
-        </div>
-      </main>
-    );
-  }
+  if (!isLoaded || checking) return <ProfileShell><PageTitle>{t("nav.myVisits")}</PageTitle><Loading /></ProfileShell>;
 
-  const hasAnyAppointments = myAppointments.length > 0 || guestAppointments.length > 0;
-
-  // The content of the page: a signed-in person sees it inside the account layout (their card and the menu of sections beside it, Sign out
-  // in the top bar menu only); a guest sees it on its own.
-  const content = (
-    <>
-        <div className="flex items-center justify-between gap-3 mb-6">
-          <h1 className="text-2xl font-display font-extrabold text-slate-900 tracking-tight">My Appointments</h1>
-          {!isLoggedIn && (
-            <Link href="/login" className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-teal hover:text-teal-700 transition-colors">
-              <LogIn className="w-3.5 h-3.5" /> Log in
-            </Link>
-          )}
-        </div>
-
-        {hasAnyAppointments ? (
-          <div className="space-y-6">
-            {isLoggedIn && myAppointments.length > 0 && (
-              <div className="space-y-4">
-                {myAppointments.map((a) => (
-                  <AppointmentCard key={a.appointmentId} appt={a} canViewDocuments />
-                ))}
-              </div>
-            )}
-
-            {guestAppointments.length > 0 && (
-              <div className="space-y-3">
-                {isLoggedIn && (
-                  <p className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wide">
-                    <Smartphone className="w-3.5 h-3.5" /> Booked as guest on this device
-                  </p>
-                )}
-                <div className="space-y-4">
-                  {guestAppointments.map((a) => (
-                    <AppointmentCard key={a.appointmentId} appt={a} canViewDocuments={false} />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {guestLoading && (
-              <div className="flex justify-center py-4">
-                <div className="w-5 h-5 border-2 border-brand-teal/20 border-t-brand-teal rounded-full animate-spin" />
-              </div>
-            )}
-
-            {!isLoggedIn && (
-              <div className="text-center py-4 px-6 bg-teal-50/60 border border-teal-100 rounded-2xl">
-                <p className="text-xs text-slate-600">
-                  Log in with WhatsApp to see these appointments from any device.
-                </p>
-                <Link
-                  href="/login"
-                  className="mt-2 inline-block text-xs font-bold text-brand-teal hover:text-teal-700"
-                >
-                  Log In With WhatsApp â†’
-                </Link>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center text-center py-16 bg-white rounded-[2rem] border border-dashed border-slate-200 shadow-sm px-6">
-            <span className="vita-peek mb-2">
-              <span className="vita-peek-eagle block">
-                <Eagle mood="wave" size={112} />
-              </span>
-            </span>
-            <h3 className="font-display font-bold text-lg text-slate-900 mb-2">No upcoming appointments</h3>
-            <p className="text-sm text-slate-500 mb-6 max-w-sm">
-              {isLoggedIn
-                ? "You don't have any appointments yet."
-                : "You haven't booked any appointments on this device yet."}
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-              <Link
-                href="/"
-                className="px-6 py-3 rounded-xl bg-slate-900 text-white font-bold text-sm shadow-[0_4px_14px_0_rgba(15,23,42,0.18)] hover:bg-slate-800 transition-colors w-full sm:w-auto"
-              >
-                Find a Doctor
-              </Link>
-              {!isLoggedIn && (
-                <Link
-                  href="/login"
-                  className="px-6 py-3 rounded-xl bg-white text-slate-700 font-bold text-sm border border-slate-200 shadow-sm hover:bg-slate-50 transition-colors w-full sm:w-auto text-center flex items-center justify-center"
-                >
-                  Log In With WhatsApp
-                </Link>
-              )}
-            </div>
-
-            {!isLoggedIn && (
-              <p className="text-xs text-slate-400 mt-6 max-w-[250px]">
-                Booked from another device? Log in with WhatsApp to see it here.
-              </p>
-            )}
-          </div>
-        )}
-    </>
+  const onDevice = found.map((q) => q.data).filter((a): a is PatientAppointment => !!a);
+  const loading = found.some((q) => q.isLoading);
+  // What is coming, soonest first; then what is over, latest first.
+  const order = (list: PatientAppointment[]) => {
+    const coming = (a: PatientAppointment) => ["asked", "confirmed"].includes(stateOf(a));
+    return [...list].sort((a, b) => Number(coming(b)) - Number(coming(a)) || (coming(a) ? 1 : -1) * a.apptDate.localeCompare(b.apptDate));
+  };
+  const ask = new Set([...mine, ...onDevice].filter((a) => stateOf(a) === "done").sort((a, b) => b.apptDate.localeCompare(a.apptDate)).slice(0, RATE_LATEST).map((a) => a.appointmentId));
+  const list = (items: PatientAppointment[], papers: boolean) => (
+    <ul className="flex flex-col gap-2.5">{order(items).map((a) => <VisitCard key={a.appointmentId} a={a} papers={papers} rate={ask.has(a.appointmentId)} />)}</ul>
   );
-
-  if (isLoggedIn) return <ProfileShell>{content}</ProfileShell>;
+  const none = mine.length === 0 && onDevice.length === 0;
 
   return (
-    <main className="min-h-screen bg-slate-50 flex flex-col pb-24 md:pb-0">
-      <PatientTopBar showBackButton={true} wide />
-      <div className="flex-1 w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10">
-        <div className="max-w-3xl">{content}</div>
+    <ProfileShell>
+      <PageTitle sub={none && !loading ? t(isLoggedIn ? "visits.noneAccount" : "visits.noneDevice") : undefined}>{t("nav.myVisits")}</PageTitle>
+      <div className="flex flex-col gap-4">
+        {isLoggedIn && mine.length > 0 && list(mine, true)}
+        {onDevice.length > 0 && (
+          <section aria-label={t("visits.onDevice")}>
+            {isLoggedIn && <h2 className="mb-2 font-sans text-sm font-semibold tracking-normal text-dd-ink">{t("visits.onDevice")}</h2>}
+            {list(onDevice, false)}
+          </section>
+        )}
+        {loading && <Loading />}
+        <Link href="/" className="flex h-[52px] items-center justify-center rounded-xl bg-dd-teal font-semibold text-white">{t("visits.findDoctor")}</Link>
+        {!isLoggedIn && (
+          <p className="text-sm text-dd-text">{t("visits.otherPhone")} <Link href="/login?next=/appointments" className={LINK}>{t("account.logIn")}</Link></p>
+        )}
       </div>
-    </main>
+    </ProfileShell>
   );
 }

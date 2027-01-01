@@ -43,25 +43,25 @@ export default function EmergencyBanner({ reasons, doctorsBelow = true }: {
   return (
     <div
       role="alert"
-      className="mb-8 rounded-2xl border-2 border-red-600 bg-red-50 p-5 sm:p-6 text-slate-900"
+      className="rounded-[14px] border-2 border-red-600 bg-red-50 p-5 sm:p-6 text-dd-ink"
     >
       <div className="flex items-start gap-3">
         <AlertTriangle className="w-7 h-7 shrink-0 text-red-600" aria-hidden="true" />
         <div className="min-w-0 flex-1 space-y-3">
-          <h3 className="font-display text-lg sm:text-xl font-extrabold text-red-700">
+          <h3 className="font-display text-lg sm:text-xl font-bold text-red-700">
             {t("directory.emergencyTitle")}
           </h3>
           <p className="text-base font-medium">{t("directory.emergencyBody")}</p>
 
           {reasons.length > 0 && (
-            <p className="text-sm text-slate-700">
+            <p className="text-sm text-dd-text">
               <span className="font-semibold">{t("directory.emergencySigns")}</span> {reasons.join(", ")}
             </p>
           )}
 
           <a
             href={`tel:${AMBULANCE}`}
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-red-600 px-5 text-base font-bold text-white shadow-sm hover:bg-red-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-red-300"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-red-600 px-5 text-base font-bold text-white hover:bg-red-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-red-300"
           >
             <Phone className="w-5 h-5" aria-hidden="true" />
             {t("directory.emergencyCall")}
@@ -93,7 +93,7 @@ export default function EmergencyBanner({ reasons, doctorsBelow = true }: {
             </div>
           )}
 
-          {doctorsBelow && <p className="text-sm text-slate-600">{t("directory.emergencyDoctorsBelow")}</p>}
+          {doctorsBelow && <p className="text-sm text-dd-text">{t("directory.emergencyDoctorsBelow")}</p>}
         </div>
       </div>
     </div>

@@ -59,47 +59,47 @@ export default function HelpCallForm({ town, fromPage }: { town?: string; fromPa
   };
 
   return (
-    <section className="rounded-[28px] border border-slate-100 bg-white shadow-sm p-5 space-y-4" aria-label="Call me back">
+    <section className="rounded-[28px] border border-dd-line bg-white p-5 space-y-4" aria-label="Call me back">
       <div>
-        <span className="block text-[11px] font-bold tracking-widest text-brand-teal">CALL ME BACK</span>
-        <h3 className="font-display text-lg font-bold text-slate-900">A helper will call you</h3>
-        <p className="text-[13px] text-slate-500">Free. They help you choose a doctor and book. They don’t give medical advice.</p>
+        <span className="block text-sm font-bold text-dd-teal">CALL ME BACK</span>
+        <h3 className="font-display text-lg font-bold text-dd-ink">A helper will call you</h3>
+        <p className="text-[13px] text-dd-dim">Free. They help you choose a doctor and book. They don’t give medical advice.</p>
       </div>
-      <div role="note" className="flex gap-2.5 items-center rounded-2xl bg-rose-50 px-3 py-2.5 text-[13px] text-rose-900">
+      <div role="note" className="flex gap-2.5 items-center rounded-[14px] bg-rose-50 px-3 py-2.5 text-[13px] text-rose-900">
         <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0" />
         <span>Chest pain, breathing trouble or heavy bleeding? Call <a className="font-bold underline" href="tel:108">108</a> now.</span>
       </div>
       {done ? (
-        <p role="status" className="text-sm text-slate-700">Thank you. A helper will call {mobile ?? "you"} {done.callBy}. Your reference is <b>{done.reference}</b>.</p>
+        <p role="status" className="text-sm text-dd-text">Thank you. A helper will call {mobile ?? "you"} {done.callBy}. Your reference is <b>{done.reference}</b>.</p>
       ) : isLoading ? null : !isLoggedIn ? (
         <div className="space-y-2">
-          <p className="text-sm text-slate-600">First, verify the number we should call.</p>
+          <p className="text-sm text-dd-text">First, verify the number we should call.</p>
           <PhoneVerification onVerified={() => { void refetch(); }} />
         </div>
       ) : (
         <>
           <label className="block">
-            <span className="block text-[12.5px] text-slate-500 mb-1">What it’s about (you can leave this empty)</span>
-            <input className="w-full h-12 rounded-2xl border border-slate-200 px-3 text-[15px]" maxLength={300} value={words} onChange={(e) => setWords(e.target.value)} />
+            <span className="block text-[12.5px] text-dd-dim mb-1">What it’s about (you can leave this empty)</span>
+            <input className="w-full h-12 rounded-[14px] border border-dd-line px-3 text-[15px]" maxLength={300} value={words} onChange={(e) => setWords(e.target.value)} />
           </label>
           <fieldset>
-            <legend className="text-[11px] font-bold tracking-widest text-slate-400 mb-2">WHEN SHOULD WE CALL?</legend>
+            <legend className="text-sm font-bold text-dd-dim mb-2">WHEN SHOULD WE CALL?</legend>
             <div className="grid grid-cols-3 gap-2">
               {CALL_BY.map((c) => (
                 <button key={c.id} type="button" aria-pressed={callBy === c.id} onClick={() => setCallBy(c.id)}
-                  className={cn("h-10 rounded-2xl border text-[13px] font-semibold", callBy === c.id ? "border-teal-500 bg-teal-50 text-teal-800" : "border-slate-200 text-slate-700")}>{c.label}</button>
+                  className={cn("h-10 rounded-[14px] border text-[13px] font-semibold", callBy === c.id ? "border-dd-teal bg-dd-tint text-dd-deep" : "border-dd-line text-dd-text")}>{c.label}</button>
               ))}
             </div>
           </fieldset>
-          <label className="flex gap-2.5 items-start text-[13px] text-slate-600 leading-relaxed">
-            <input type="checkbox" className="mt-0.5 w-5 h-5 accent-slate-900 shrink-0" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+          <label className="flex gap-2.5 items-start text-[13px] text-dd-text leading-relaxed">
+            <input type="checkbox" className="mt-0.5 w-5 h-5 accent-dd-ink shrink-0" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
             {HELP_CONSENT}
           </label>
           {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
-          <button type="button" disabled={busy} onClick={send} className="w-full h-[52px] rounded-2xl bg-slate-900 text-white font-bold text-[15px] flex items-center justify-center gap-2 disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={send} className="w-full h-[52px] rounded-[14px] bg-dd-teal text-white font-bold text-[15px] flex items-center justify-center gap-2 disabled:opacity-60">
             <PhoneCall className="w-4 h-4" /> {busy ? "Sending…" : "Call me back"}
           </button>
-          <p className="text-center text-xs text-slate-500">9 am–7 pm. After 7 pm we call next morning.</p>
+          <p className="text-center text-[13px] text-dd-dim">9 am–7 pm. After 7 pm we call next morning.</p>
         </>
       )}
     </section>

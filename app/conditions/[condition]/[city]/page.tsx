@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import { hasHindi, hiCondition, hinglishNames, languageAlternates } from "@/lib/seo/hindi";
+import { hasHindi, hiCondition, hiPath, hinglishNames, languageAlternates } from "@/lib/seo/hindi";
 import { findCity, getCmsConditionNames, getPageText, withPageText } from "@/lib/cms/site";
 import CmsPageTextSection from "@/components/patient/CmsPageTextSection";
 import { notFound } from "next/navigation";
 import { CITIES, specialties } from "@/data/patient";
-import HomeClient from "@/app/home-client";
+import ListingPage from "@/components/patient/ListingPage";
+import { Boxed, Questions } from "@/components/patient/ListingBox";
+import { areaLinks, midSentence, nearestDoctors, summaryEn } from "@/lib/seo/listing";
+import { relatedLinks } from "@/lib/seo/specialtyListing";
 import { getAllDoctors } from "@/lib/api/server";
 import { filterDoctorsByCondition, filterDoctorsByLocation } from "@/lib/filters/doctorLocation";
 import { SITE_URL } from "@/lib/site";
 import { placeLabel } from "@/lib/seo/placeAliases";
 import { robotsWhenEmpty } from "@/lib/seo/indexing";
-import { descriptions, titles } from "@/lib/seo/titles";
-import PageBreadcrumb from "@/components/patient/PageBreadcrumb";
-import ConditionFaqSection from "@/components/patient/ConditionFaqSection";
 import { buildFocusAreaFaq, focusAreaDescription, focusAreaHeading, focusAreaTitleCity, resolveFocusArea } from "@/lib/seo/focusArea";
 import { doctorFaqSchema } from "@/lib/seo/doctorFaq";
 import { getPublishedArticles } from "@/lib/health-wiki/server";
@@ -80,9 +80,6 @@ export default async function ConditionCityPage({ params }: PageProps) {
   if (!city) notFound();
   const cityLabel = placeLabel(city.name);
 
-  // The text search below keeps the address's own spelling (that is what the doctors' records say); every other
-  // word on the page uses the corrected name.
-  const searchText = unslugify(params.condition);
 
   // Server-fetched + pre-filtered so this page ships real doctor content in the
   // raw HTML — see src/lib/api/server.ts's getAllDoctors.
@@ -113,6 +110,7 @@ export default async function ConditionCityPage({ params }: PageProps) {
   // No /conditions/{condition} index route exists (only .../{city} and .../{city}/{area} are
   // real pages) — so unlike the specialty breadcrumb, the condition segment here isn't a link,
   // just a label, to avoid creating another 404'd breadcrumb entry.
+  const related = relatedLinks({ doctors: initialDoctors, cityId: city.id });
   const hinglish = hinglishNames(params.condition, names);
 
   const breadcrumbItems = [
@@ -138,22 +136,23 @@ export default async function ConditionCityPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <HomeClient
-        initialQuery={searchText}
-        initialCityId={city.id}
-        pageHeading={focusAreaHeading(focus, `${cityLabel}, ${city.state}`)}
-        initialDoctors={initialDoctors}
-        breadcrumb={<PageBreadcrumb items={breadcrumbItems} />}
-        guide={
-          <>
-            {pageText && <CmsPageTextSection text={pageText} />}
-            {hinglish.length > 0 && (
-              <p className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 text-sm text-slate-600">People also search for it as {hinglish.join(", ")}.</p>
-            )}
-            {!pageText?.faq.length && <ConditionFaqSection title={`Questions about ${conditionName.toLowerCase()} in ${cityLabel}`} faqs={faqs} article={article} />}
-          </>
-        }
-      />
+      <ListingPage
+        crumbs={breadcrumbItems}
+        heading={focusAreaHeading(focus, cityLabel)}
+        summary={summaryEn({ one: focus.isRole ? midSentence(focus.label) : `doctor for ${midSentence(focus.label)}`, many: focus.isRole ? midSentence(focus.plural) : `doctors for ${midSentence(focus.label)}`, where: cityLabel, doctors: initialDoctors })}
+        doctors={initialDoctors}
+        nearest={{ heading: "Nearest doctors for this", doctors: nearestDoctors(conditionMatched, city) }}
+        groups={[
+          { title: "By area", links: await areaLinks({ doctors: initialDoctors, city, base: `/conditions/${params.condition}/${city.id}` }) },
+          { title: `Also in ${city.name}`, links: related.conditions.filter((l) => l.href !== `/conditions/${params.condition}/${city.id}`) },
+          { title: "Hospitals", links: related.hospitals },
+        ]}
+        language={hasHindi(city.state) && hiCondition(params.condition, names) ? { label: "हिन्दी में पढ़ें", href: hiPath(`/conditions/${params.condition}/${params.city}`), lang: "hi" } : undefined}
+      >
+        {pageText && <Boxed><CmsPageTextSection text={pageText} /></Boxed>}
+        {!pageText?.faq.length && <Questions faqs={faqs} article={article} />}
+        {hinglish.length > 0 && <p className="text-sm text-dd-dim">People also search for it as {hinglish.join(", ")}.</p>}
+      </ListingPage>
     </>
   );
 }

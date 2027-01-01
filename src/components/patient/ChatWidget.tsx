@@ -166,6 +166,7 @@ export default function ChatWidget() {
   const launcher = launcherMood(lastReply);
   const greeting = getChatGreeting(isLoggedIn);
 
+  // A page with its own "Ask Vita" link hides the floating eagle, which sat on top of the doctors' fees and booking times.
   return (
     <>
       <AnimatePresence>
@@ -174,7 +175,7 @@ export default function ChatWidget() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed z-50 bottom-[calc(4rem+5.75rem)] right-4 md:bottom-[6.5rem] md:right-6 flex flex-col items-end gap-1"
+            className="[body:has([data-vita-peek=home])_&]:hidden fixed z-50 bottom-[calc(4rem+5.75rem)] right-4 md:bottom-[6.5rem] md:right-6 flex flex-col items-end gap-1"
           >
             <Image src={POSE.flying} alt="" width={160} height={86} aria-hidden="true" className="vita-fly-in mr-2 h-[86px] w-[160px] object-contain" />
             <div role="status" className="flex max-w-[240px] items-start gap-2 rounded-2xl rounded-br-sm bg-[#0B4F4A] px-3.5 py-2.5 text-sm font-semibold leading-snug text-white shadow-lg">
@@ -190,7 +191,7 @@ export default function ChatWidget() {
 
       {!isOpen && !nudge && (
         <button type="button" onClick={() => open(true)} tabIndex={-1} aria-hidden="true"
-          className="fixed z-50 bottom-[calc(4rem+1.75rem)] right-[5.25rem] md:bottom-[2.25rem] md:right-[6.25rem] rounded-full bg-[#0B4F4A] px-3.5 py-1.5 text-sm font-bold text-white shadow-[0_4px_12px_rgba(11,79,74,0.3)]">
+          className="[body:has([data-vita-peek=home])_&]:hidden fixed z-50 bottom-[calc(4rem+1.75rem)] right-[5.25rem] md:bottom-[2.25rem] md:right-[6.25rem] rounded-full bg-[#0B4F4A] px-3.5 py-1.5 text-sm font-bold text-white shadow-[0_4px_12px_rgba(11,79,74,0.3)]">
           {t("vita.ask")}
         </button>
       )}
@@ -202,7 +203,7 @@ export default function ChatWidget() {
         whileTap={{ scale: 0.94 }}
         aria-label={isOpen ? t("vita.close") : wake.status === "listening" ? `${t("vita.ask")}. ${t("vita.wakeListening")}` : t("vita.ask")}
         aria-expanded={isOpen}
-        className={`fixed z-50 bottom-[calc(4rem+1rem)] right-4 md:bottom-6 md:right-6 h-16 w-16 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-[#0B4F4A] shadow-[0_6px_18px_rgba(11,79,74,0.35)] active:scale-95 transition-transform ${isOpen ? "hidden md:flex" : "flex"}`}
+        className={`[body:has([data-vita-peek=home])_&]:hidden fixed z-50 bottom-[calc(4rem+1rem)] right-4 md:bottom-6 md:right-6 h-16 w-16 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-[#0B4F4A] shadow-[0_6px_18px_rgba(11,79,74,0.35)] active:scale-95 transition-transform ${isOpen ? "hidden md:flex" : "flex"}`}
       >
         <AnimatePresence mode="wait" initial={false}>
           {isOpen ? (
@@ -240,7 +241,7 @@ export default function ChatWidget() {
             role="dialog"
             aria-label={t("vita.title")}
             aria-modal="true"
-            className={`fixed z-[70] inset-0 h-[100dvh] w-full bg-white overflow-hidden flex flex-col md:inset-auto md:rounded-3xl md:border md:border-slate-200/70 md:shadow-[0_16px_48px_rgba(0,0,0,0.18)] ${
+            className={`fixed z-[70] inset-0 h-[100dvh] w-full bg-white overflow-hidden flex flex-col md:inset-auto md:rounded-3xl md:border md:border-dd-line/70 md:shadow-[0_16px_48px_rgba(0,0,0,0.18)] ${
               expanded
                 ? "md:top-4 md:bottom-4 md:right-4 md:h-auto md:w-[min(760px,calc(100vw-2rem))]"
                 : "md:bottom-[6.5rem] md:right-6 md:w-[400px] md:h-[min(700px,80svh)]"

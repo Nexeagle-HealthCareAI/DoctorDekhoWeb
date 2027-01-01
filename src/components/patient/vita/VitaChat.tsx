@@ -322,7 +322,7 @@ export default function VitaChat({ chat, onClose, expanded = false, onToggleExpa
             {t("vita.bookSlot")}
           </Link>
           <button type="button" onClick={() => setPinHidden(true)} aria-label={t("vita.hide")}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100">
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-dd-dim hover:bg-dd-line">
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
@@ -334,7 +334,7 @@ export default function VitaChat({ chat, onClose, expanded = false, onToggleExpa
           {chat.entries.length === 0 ? (
             <Home onAsk={askKind} onRecent={(text) => send(text)} />
           ) : (
-            <div className="flex items-center gap-2 self-center rounded-full bg-white/70 px-3 py-1 text-xs text-slate-600">
+            <div className="flex items-center gap-2 self-center rounded-full bg-white/70 px-3 py-1 text-xs text-dd-text">
               <Eagle mood="welcome" size={22} />
               {chat.restoredAt ? t("vita.earlier", { when: ago(chat.restoredAt, t) }) : t("vita.homeTitle")}
             </div>
@@ -356,7 +356,7 @@ export default function VitaChat({ chat, onClose, expanded = false, onToggleExpa
             <div className="flex flex-wrap gap-2" role="group" aria-label={t("vita.chipSpecialty")}>
               {SPECIALTY_SHORTCUTS.map((s) => (
                 <button key={s.send} type="button" disabled={chat.busy} onClick={() => send(s.send, t(s.key))}
-                  className="min-h-[44px] rounded-full border border-[#9CC5BD] bg-white px-4 text-sm font-semibold text-[#0B5E57] hover:bg-emerald-50 disabled:opacity-50">
+                  className="min-h-[44px] rounded-full border border-[#9CC5BD] bg-white px-4 text-sm font-semibold text-[#0B5E57] hover:bg-dd-tint disabled:opacity-50">
                   {t(s.key)}
                 </button>
               ))}
@@ -415,7 +415,7 @@ export default function VitaChat({ chat, onClose, expanded = false, onToggleExpa
           inputMode={typed?.inputMode}
           autoComplete={typed?.autoComplete ?? "off"}
           maxLength={typed?.maxLength ?? 1000}
-          className="min-h-[48px] min-w-0 flex-1 rounded-full border border-[#C9DAD6] bg-[#F7FAF9] px-4 text-base text-slate-900 placeholder:text-slate-500 focus:border-[#0B5E57] focus:outline-none"
+          className="min-h-[48px] min-w-0 flex-1 rounded-full border border-[#C9DAD6] bg-[#F7FAF9] px-4 text-base text-dd-ink placeholder:text-dd-dim focus:border-[#0B5E57] focus:outline-none"
         />
         {live.available && !live.on && (
           <button type="button" onClick={() => { if (speech.listening) speech.stop(); voice.stop(); void live.start(); }} aria-label={t("vita.liveStart")}
@@ -526,7 +526,7 @@ function ChatMenu({ onClose, onNewChat, locale, setLocale, prefs, update, canSpe
           <RotateCcw className="h-4 w-4" aria-hidden="true" /> {t("vita.newChat")}
         </button>
         <div>
-          <p className="mb-1 text-xs font-bold uppercase tracking-wide text-slate-500">{t("vita.language")}</p>
+          <p className="mb-1 text-xs font-bold uppercase tracking-wide text-dd-dim">{t("vita.language")}</p>
           <div className="grid grid-cols-2 gap-1.5">
             {LOCALES.map((l) => (
               <button key={l.code} type="button" lang={l.code === "hinglish" ? "hi-Latn" : l.code} aria-pressed={locale === l.code}
@@ -537,7 +537,7 @@ function ChatMenu({ onClose, onNewChat, locale, setLocale, prefs, update, canSpe
           </div>
         </div>
         <div>
-          <p className="mb-1 text-xs font-bold uppercase tracking-wide text-slate-500">{t("vita.textSize")}</p>
+          <p className="mb-1 text-xs font-bold uppercase tracking-wide text-dd-dim">{t("vita.textSize")}</p>
           <div className="flex gap-1.5">
             {(["normal", "large", "larger"] as TextSize[]).map((size, i) => (
               <button key={size} type="button" aria-pressed={prefs.textSize === size} onClick={() => update({ textSize: size })}
@@ -556,11 +556,11 @@ function ChatMenu({ onClose, onNewChat, locale, setLocale, prefs, update, canSpe
         )}
         <a href={`https://wa.me/${WHATSAPP_BUSINESS_NUMBER}?text=${encodeURIComponent("Hi, I need help finding a doctor.")}`}
           target="_blank" rel="noopener noreferrer"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-sm font-semibold text-[#0B5E57] hover:bg-emerald-50">
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-sm font-semibold text-[#0B5E57] hover:bg-dd-tint">
           <MessageCircle className="h-4 w-4" aria-hidden="true" /> {t("vita.talkToPerson")}
         </a>
         <button type="button" disabled={recentCleared} onClick={() => { clearRecent(); setRecentCleared(true); }}
-          className="inline-flex min-h-[40px] items-center gap-2 rounded-xl px-3 text-left text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+          className="inline-flex min-h-[40px] items-center gap-2 rounded-xl px-3 text-left text-sm text-dd-text hover:bg-dd-ground disabled:opacity-50">
           <History className="h-4 w-4" aria-hidden="true" /> {t("vita.clearRecent")}
         </button>
         {wake !== null && (
@@ -570,12 +570,12 @@ function ChatMenu({ onClose, onNewChat, locale, setLocale, prefs, update, canSpe
               <input type="checkbox" role="switch" checked={prefs.wakeWord} className="h-5 w-5 accent-[#0B5E57]"
                 onChange={(e) => { if (e.target.checked) preloadWakeWord(); update({ wakeWord: e.target.checked }); }} />
             </label>
-            <p className="text-xs leading-snug text-slate-600">
+            <p className="text-xs leading-snug text-dd-text">
               {prefs.wakeWord && WAKE_STATUS[wake] ? t(WAKE_STATUS[wake]!) : t("vita.wakeHelp")}
             </p>
           </div>
         )}
-        <p className="border-t border-slate-100 pt-2 text-xs text-slate-500">{t("vita.disclaimer")}</p>
+        <p className="border-t border-dd-line pt-2 text-xs text-dd-dim">{t("vita.disclaimer")}</p>
       </div>
     </>
   );
@@ -619,7 +619,7 @@ function Home({ onAsk, onRecent }: { onAsk: (kind: string) => void; onRecent: (t
       </div>
       {recent.length > 0 && (
         <div className="w-full">
-          <p className="mb-1.5 flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-slate-500">
+          <p className="mb-1.5 flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-dd-dim">
             <History className="h-3.5 w-3.5" aria-hidden="true" /> {t("vita.recent")}
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -632,7 +632,7 @@ function Home({ onAsk, onRecent }: { onAsk: (kind: string) => void; onRecent: (t
           </div>
         </div>
       )}
-      <p className="text-center text-[11px] text-slate-500">{t("vita.disclaimer")}</p>
+      <p className="text-center text-[11px] text-dd-dim">{t("vita.disclaimer")}</p>
     </div>
   );
 }
@@ -680,7 +680,7 @@ function Entry({ entry, actions, active, busy, chosenId, speech, vote, onVote }:
   if (entry.role === "error") {
     const msg = entry.error === "invalid" ? "vita.errorInvalid" : entry.error === "too_many" ? "vita.errorTooMany" : "vita.errorUnavailable";
     return (
-      <div role="status" className="max-w-[92%] rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-slate-800">
+      <div role="status" className="max-w-[92%] rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-dd-ink">
         <p>{t(msg)}</p>
         {entry.error === "unavailable" && (
           <div className="mt-2 flex flex-wrap gap-2">
@@ -746,7 +746,7 @@ function LocationPrompt({ chat, answering, onDone }: {
 
   return (
     <div className="rounded-2xl border border-[#DCE7E4] bg-white p-3">
-      {denied && <p className="mb-2 text-sm text-slate-700">{t("vita.locationDenied")}</p>}
+      {denied && <p className="mb-2 text-sm text-dd-text">{t("vita.locationDenied")}</p>}
       {!typing ? (
         <div className="flex flex-col gap-2">
           <button type="button" disabled={working || chat.busy} onClick={share}
@@ -754,11 +754,11 @@ function LocationPrompt({ chat, answering, onDone }: {
             <LocateFixed className="h-4 w-4" aria-hidden="true" /> {t("vita.shareLocation")}
           </button>
           <button type="button" onClick={() => setTyping(true)}
-            className="min-h-[44px] rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-800 hover:bg-slate-50">
+            className="min-h-[44px] rounded-lg border border-dd-edge px-3 text-sm font-medium text-dd-ink hover:bg-dd-ground">
             {t("vita.typeArea")}
           </button>
           <button type="button" onClick={() => setTyping(true)}
-            className="min-h-[44px] rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-800 hover:bg-slate-50">
+            className="min-h-[44px] rounded-lg border border-dd-edge px-3 text-sm font-medium text-dd-ink hover:bg-dd-ground">
             {t("vita.useCity")}
           </button>
         </div>
@@ -766,7 +766,7 @@ function LocationPrompt({ chat, answering, onDone }: {
         <form onSubmit={useTyped} className="flex gap-2">
           <input value={value} onChange={(e) => setValue(e.target.value)} autoFocus
             placeholder={t("vita.cityPlaceholder")} aria-label={t("vita.cityPlaceholder")} maxLength={100}
-            className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-slate-300 px-3 text-sm text-slate-900 focus:border-[#0B5E57] focus:outline-none" />
+            className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-dd-edge px-3 text-sm text-dd-ink focus:border-[#0B5E57] focus:outline-none" />
           <button type="submit" disabled={working || chat.busy || !value.trim()}
             className="min-h-[44px] shrink-0 rounded-lg bg-[#0B5E57] px-3 text-sm font-semibold text-white disabled:opacity-50">
             {t("vita.useThis")}

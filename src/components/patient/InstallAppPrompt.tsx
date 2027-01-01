@@ -84,12 +84,12 @@ export default function InstallAppPrompt() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 px-4 pb-4 sm:inset-x-auto sm:left-4 sm:bottom-4 sm:w-96 sm:px-0 sm:pb-0 animate-in slide-in-from-bottom-4 duration-300">
-      <div className="relative rounded-3xl border border-slate-200/80 bg-white shadow-2xl p-5">
+      <div className="relative rounded-3xl border border-dd-line/80 bg-white shadow-2xl p-5">
         <button
           type="button"
           onClick={dismiss}
           aria-label="Dismiss"
-          className="absolute top-3 right-3 w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+          className="absolute top-3 right-3 w-7 h-7 rounded-full flex items-center justify-center text-dd-dim hover:bg-dd-line hover:text-dd-text"
         >
           <X className="w-4 h-4" />
         </button>
@@ -97,8 +97,8 @@ export default function InstallAppPrompt() {
         <div className="flex items-start gap-3 pr-6">
           <Image src="/icons/icon-192.png" alt="" width={48} height={48} className="rounded-xl shrink-0" />
           <div className="min-w-0">
-            <p className="font-bold text-sm text-slate-900">Install NexEagle</p>
-            <p className="text-xs text-slate-500 mt-0.5 leading-snug">
+            <p className="font-bold text-sm text-dd-ink">Install NexEagle</p>
+            <p className="text-xs text-dd-dim mt-0.5 leading-snug">
               Add Doctor Dekho to your home screen — book faster next time, no browser or typing the URL.
             </p>
           </div>
@@ -106,22 +106,22 @@ export default function InstallAppPrompt() {
 
         {iosMode ? (
           <div className="mt-4 space-y-2">
-            <div className="flex items-center gap-2.5 text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2.5">
-              <Share className="w-4 h-4 text-brand-teal shrink-0" />
+            <div className="flex items-center gap-2.5 text-xs text-dd-text bg-dd-ground rounded-xl px-3 py-2.5">
+              <Share className="w-4 h-4 text-dd-teal shrink-0" />
               <span>
-                Tap the <b className="text-slate-800">Share</b> icon in Safari&apos;s toolbar
+                Tap the <b className="text-dd-ink">Share</b> icon in Safari&apos;s toolbar
               </span>
             </div>
-            <div className="flex items-center gap-2.5 text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2.5">
-              <PlusSquare className="w-4 h-4 text-brand-teal shrink-0" />
+            <div className="flex items-center gap-2.5 text-xs text-dd-text bg-dd-ground rounded-xl px-3 py-2.5">
+              <PlusSquare className="w-4 h-4 text-dd-teal shrink-0" />
               <span>
-                Then tap <b className="text-slate-800">Add to Home Screen</b>
+                Then tap <b className="text-dd-ink">Add to Home Screen</b>
               </span>
             </div>
             <button
               type="button"
               onClick={dismiss}
-              className="w-full mt-1 rounded-xl bg-brand-teal text-white text-sm font-bold py-2.5 shadow-sm hover:bg-brand-teal/90 active:scale-[0.98] transition"
+              className="w-full mt-1 rounded-xl bg-dd-teal text-white text-sm font-bold py-2.5 shadow-sm hover:bg-dd-teal/90 active:scale-[0.98] transition"
             >
               Got it
             </button>
@@ -131,14 +131,14 @@ export default function InstallAppPrompt() {
             <button
               type="button"
               onClick={dismiss}
-              className="flex-1 rounded-xl border border-slate-200 text-slate-600 text-sm font-bold py-2.5 hover:bg-slate-50 active:scale-[0.98] transition"
+              className="flex-1 rounded-xl border border-dd-line text-dd-text text-sm font-bold py-2.5 hover:bg-dd-ground active:scale-[0.98] transition"
             >
               Not now
             </button>
             <button
               type="button"
               onClick={handleInstallClick}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-teal text-white text-sm font-bold py-2.5 shadow-sm hover:bg-brand-teal/90 active:scale-[0.98] transition"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-dd-teal text-white text-sm font-bold py-2.5 shadow-sm hover:bg-dd-teal/90 active:scale-[0.98] transition"
             >
               <Download className="w-4 h-4" />
               Install

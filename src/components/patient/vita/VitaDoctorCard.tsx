@@ -83,7 +83,7 @@ export default function VitaDoctorCard({
           photo={doctor.photoUrl}
           name={name}
           initials={initialsOf(name)}
-          gradient="from-emerald-500 to-teal-600"
+          gradient="from-emerald-500 to-dd-teal"
           size={56}
           imageClassName="h-14 w-14 shrink-0 rounded-full object-cover"
           fallbackClassName="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
@@ -95,14 +95,14 @@ export default function VitaDoctorCard({
               <BadgeCheck className="h-4 w-4 shrink-0 text-emerald-600" aria-label={t("vita.verified")} />
             )}
           </p>
-          {doctor.degrees && <p className="truncate text-xs text-slate-600">{doctor.degrees}</p>}
-          <p className="text-xs text-slate-600">
+          {doctor.degrees && <p className="truncate text-xs text-dd-text">{doctor.degrees}</p>}
+          <p className="text-xs text-dd-text">
             {[doctor.specialtyName, doctor.experienceYears != null ? t("vita.yearsExp", { n: doctor.experienceYears }) : null]
               .filter(Boolean)
               .join(" · ")}
           </p>
           {place && (
-            <p className="mt-0.5 flex items-start gap-1 text-xs text-slate-600">
+            <p className="mt-0.5 flex items-start gap-1 text-xs text-dd-text">
               <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="min-w-0">
                 {place}
@@ -120,7 +120,7 @@ export default function VitaDoctorCard({
           <span className="text-base font-extrabold text-[#10302D]">
             ₹{fee}
             {doctor.discountedFee != null && doctor.consultFee != null && doctor.consultFee !== fee && (
-              <s className="ml-1 text-xs font-normal text-slate-500">₹{doctor.consultFee}</s>
+              <s className="ml-1 text-xs font-normal text-dd-dim">₹{doctor.consultFee}</s>
             )}
           </span>
         )}
@@ -144,18 +144,18 @@ export default function VitaDoctorCard({
           )}
         </div>
       </div>
-      <div className="mt-2 flex items-center gap-1 border-t border-slate-100 pt-1.5 text-xs font-semibold text-[#0B5E57]">
+      <div className="mt-2 flex items-center gap-1 border-t border-dd-line pt-1.5 text-xs font-semibold text-[#0B5E57]">
         {tel && (
-          <a href={tel} className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 hover:bg-emerald-50">
+          <a href={tel} className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 hover:bg-dd-tint">
             <Phone className="h-3.5 w-3.5" aria-hidden="true" /> {t("vita.callHospital")}
           </a>
         )}
         {directions && (
-          <a href={directions} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 hover:bg-emerald-50">
+          <a href={directions} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 hover:bg-dd-tint">
             <Navigation className="h-3.5 w-3.5" aria-hidden="true" /> {t("vita.directions")}
           </a>
         )}
-        <button type="button" onClick={share} className="ml-auto inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 hover:bg-emerald-50">
+        <button type="button" onClick={share} className="ml-auto inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 hover:bg-dd-tint">
           <Share2 className="h-3.5 w-3.5" aria-hidden="true" /> {t("vita.share")}
         </button>
       </div>

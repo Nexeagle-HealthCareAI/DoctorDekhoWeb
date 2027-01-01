@@ -17,7 +17,8 @@ export function buildDoctorFaq(d: Doctor): FaqItem[] {
   const name = d.name;
 
   const about = [
-    `${name} specialises in ${d.specialty}`,
+    // "General Physician" is what the doctor is; "Urology" is what the doctor specialises in.
+    focusAreaInfo(d.specialty).isRole ? `${name} is ${/^[aeiou]/i.test(d.specialty) ? "an" : "a"} ${d.specialty}` : `${name} specialises in ${d.specialty}`,
     d.qualifications ? ` (${d.qualifications})` : "",
     d.experienceYears ? ` with ${d.experienceYears}+ years of experience` : "",
     d.hospitalName ? `, and consults at ${d.hospitalName}${d.city ? `, ${d.city}` : ""}` : d.city ? `, based in ${d.city}` : "",
@@ -45,7 +46,7 @@ export function buildDoctorFaq(d: Doctor): FaqItem[] {
 
   items.push({
     q: `How do I book an appointment with ${name}?`,
-    a: `You can book an appointment with ${name} on Doctor Dekho: choose a time slot, enter your details and verify your mobile number with an OTP. No app or login is needed.`,
+    a: `You can book an appointment with ${name} on Doctor Dekho: choose a day and time, enter the patient's details and send the request. The hospital confirms your time. No app or login is needed.`,
   });
 
   return items;

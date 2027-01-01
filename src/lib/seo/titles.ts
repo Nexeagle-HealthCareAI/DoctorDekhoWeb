@@ -169,7 +169,6 @@ export function doctorDescription(d: {
       tail,
     ].join("");
   return fitDescription([
-    lead(d.place, ". Verify by OTP. No login required."),
     lead(d.place, ". No login required."),
     lead(d.place, "."),
     ...(d.town && d.town !== d.place ? [lead(d.town, ". No login required."), lead(d.town, ".")] : []),

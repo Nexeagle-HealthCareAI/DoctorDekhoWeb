@@ -23,8 +23,8 @@ export default function SearchFollowUp({ intent, pending, onAnswerAge, onPickSpe
 
   if (intent.decision === "abstain") {
     return (
-      <div className="mb-6 flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-slate-700">
-        <Stethoscope className="w-5 h-5 shrink-0 text-brand-teal" aria-hidden="true" />
+      <div className="flex items-start gap-3 rounded-[14px] border border-dd-line bg-white p-4 text-dd-text">
+        <Stethoscope className="w-5 h-5 shrink-0 text-dd-teal" aria-hidden="true" />
         <p className="text-sm sm:text-base">{t("directory.gpSuggestion")}</p>
       </div>
     );
@@ -35,9 +35,9 @@ export default function SearchFollowUp({ intent, pending, onAnswerAge, onPickSpe
 
   const isAge = clarify.kind === "age";
   return (
-    <div className="mb-6 rounded-2xl border border-brand-teal/30 bg-white p-4 sm:p-5">
-      <p className="flex items-start gap-2 font-semibold text-slate-900" id="search-followup-question">
-        <HelpCircle className="w-5 h-5 shrink-0 text-brand-teal" aria-hidden="true" />
+    <div className="rounded-[14px] border border-dd-teal bg-white p-4 sm:p-5">
+      <p className="flex items-start gap-2 font-semibold text-dd-ink" id="search-followup-question">
+        <HelpCircle className="w-5 h-5 shrink-0 text-dd-teal" aria-hidden="true" />
         {isAge ? clarify.question : t("directory.pickClosest")}
       </p>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-labelledby="search-followup-question">
@@ -51,10 +51,10 @@ export default function SearchFollowUp({ intent, pending, onAnswerAge, onPickSpe
               aria-pressed={isAge ? undefined : selected}
               onClick={() => (isAge ? onAnswerAge(o.id as "child" | "adult") : onPickSpecialty(o.id))}
               className={
-                "min-h-[44px] rounded-full border px-4 text-sm font-semibold transition-colors disabled:opacity-50 " +
+                "min-h-[44px] rounded-[10px] border px-4 text-sm font-semibold disabled:opacity-50 " +
                 (selected
-                  ? "border-brand-teal bg-brand-teal text-white"
-                  : "border-slate-300 bg-white text-slate-700 hover:border-brand-teal hover:text-brand-teal")
+                  ? "border-dd-teal bg-dd-teal text-white"
+                  : "border-dd-edge bg-white text-dd-text hover:border-dd-teal hover:text-dd-teal")
               }
             >
               {o.label}

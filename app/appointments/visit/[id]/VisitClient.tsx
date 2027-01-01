@@ -2,9 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Building2, Calendar, CheckCircle2, Clock, LocateFixed, MapPin, Phone, Ticket } from "lucide-react";
 import VisitRating from "@/components/patient/VisitRating";
-import PatientTopBar from "@/components/patient/PatientTopBar";
+import ProfileShell from "@/components/patient/ProfileShell";
 import { useTranslation } from "@/lib/i18n/I18nContext";
 import { legacyDoctorSlug } from "@/data/patient";
 import { TOO_FAR, type PublicVisit, type VisitToken } from "@/lib/visit/types";
@@ -83,14 +82,14 @@ export default function VisitClient({ appointmentId }: { appointmentId: string }
   if (missing) {
     return (
       <Shell>
-        <p role="alert" className="rounded-2xl bg-white p-5 text-slate-700 shadow-sm">{t("visit.notFound")}</p>
+        <p role="alert" className="rounded-[14px] bg-white p-5 text-dd-text">{t("visit.notFound")}</p>
       </Shell>
     );
   }
   if (!visit) {
     return (
       <Shell>
-        <p className="p-5 text-sm text-slate-500">{t("visit.loading")}</p>
+        <p className="p-5 text-sm text-dd-dim">{t("visit.loading")}</p>
       </Shell>
     );
   }
@@ -109,33 +108,32 @@ export default function VisitClient({ appointmentId }: { appointmentId: string }
 
   return (
     <Shell>
-      <section className="rounded-3xl bg-white p-5 shadow-sm" aria-label={t("visit.title")}>
-        <p className="text-xs font-bold uppercase tracking-wider text-[#0B6B4F]">{t("visit.title")}</p>
-        <h1 className="mt-1 text-xl font-extrabold text-slate-900">{visit.doctorName}</h1>
-        <p className="mt-0.5 flex items-center gap-1.5 text-slate-700"><Building2 className="h-4 w-4" aria-hidden="true" /> {visit.hospitalName}</p>
-        <div className="mt-3 grid gap-1.5 text-sm text-slate-700">
-          <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4" aria-hidden="true" /> {when}</span>
-          {visit.time && <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" aria-hidden="true" /> {visit.time}</span>}
+      <section className="rounded-[14px] border border-dd-line bg-white p-4" aria-label={t("visit.title")}>
+        <h1 className="font-display text-[22px] font-bold leading-tight tracking-[-0.02em] text-dd-ink">{visit.doctorName}</h1>
+        <p className="mt-0.5 text-dd-text">{visit.hospitalName}</p>
+        <div className="mt-3 grid gap-1.5 text-sm text-dd-text">
+          <span className="">{when}</span>
+          {visit.time && <span className="">{visit.time}</span>}
           {(visit.address || visit.city) && (
-            <span className="flex items-start gap-1.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {[visit.address, visit.city].filter(Boolean).join(", ")}</span>
+            <span className="">{[visit.address, visit.city].filter(Boolean).join(", ")}</span>
           )}
         </div>
-        <p className="mt-3 inline-block rounded-full bg-[#E3F2EC] px-3 py-1 font-mono text-sm font-bold tracking-wider text-[#10302D]">
+        <p className="mt-2 text-sm text-dd-dim">
           {t("vita.bookingId")}: {visit.reference}
         </p>
-        <p className={`mt-2 text-sm font-semibold ${visit.cancelled ? "text-red-700" : visit.confirmed ? "text-emerald-700" : "text-amber-700"}`}>
+        <p className={`mt-2 text-sm font-semibold ${visit.cancelled ? "text-[#a3301a]" : visit.confirmed ? "text-dd-teal" : "text-dd-text"}`}>
           {visit.cancelled ? t("visit.cancelled") : visit.completed ? t("visit.completed") : visit.confirmed ? t("visit.confirmed") : t("visit.requested")}
         </p>
         {!visit.cancelled && !visit.completed && (
           <div className="mt-4 flex flex-wrap gap-2">
             <a href={visit.mapUrl} target="_blank" rel="noopener noreferrer"
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[#0B5E57] px-4 font-bold text-white hover:brightness-110">
-              <MapPin className="h-5 w-5" aria-hidden="true" /> {t("vita.directions")}
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-dd-teal px-4 font-bold text-white">
+              {t("vita.directions")}
             </a>
             {visit.contact && (
               <a href={`tel:${visit.contact}`}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 font-semibold text-slate-800 hover:bg-slate-50">
-                <Phone className="h-4 w-4" aria-hidden="true" /> {t("vita.callHospital")}
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-dd-edge bg-white px-4 font-semibold text-dd-ink">
+                {t("vita.callHospital")}
               </a>
             )}
           </div>
@@ -145,51 +143,49 @@ export default function VisitClient({ appointmentId }: { appointmentId: string }
       {visit.token?.tokenNo ? <TokenCard token={visit.token} /> : null}
 
       {visit.isToday && !visit.cancelled && !visit.completed && !visit.token?.tokenNo && (
-        <section className="rounded-3xl border-2 border-[#0B5E57] bg-white p-5 shadow-sm" aria-label={t("visit.arrivedTitle")}>
-          <h2 className="text-lg font-extrabold text-slate-900">{t("visit.arrivedTitle")}</h2>
-          <p className="mt-1 text-sm text-slate-700">{visit.canCheckIn ? t("visit.arrivedSteps") : t("visit.arrivedNoCheckIn")}</p>
+        <section className="rounded-2xl border-2 border-dd-teal bg-white p-4" aria-label={t("visit.arrivedTitle")}>
+          <h2 className="font-sans text-base font-bold tracking-normal text-dd-ink">{t("visit.arrivedTitle")}</h2>
+          <p className="mt-1 text-sm text-dd-text">{visit.canCheckIn ? t("visit.arrivedSteps") : t("visit.arrivedNoCheckIn")}</p>
           {visit.canCheckIn && (
             <button type="button" onClick={doCheckIn} disabled={checkIn === "locating" || checkIn === "sending"}
-              className="mt-3 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0B5E57] px-4 text-base font-extrabold text-white disabled:opacity-60">
-              <LocateFixed className="h-5 w-5" aria-hidden="true" />
-              {checkIn === "locating" || checkIn === "sending" ? t("visit.checkingIn") : t("visit.checkIn")}
+              className="mt-3 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-dd-teal px-4 text-base font-bold text-white disabled:opacity-60">
+                            {checkIn === "locating" || checkIn === "sending" ? t("visit.checkingIn") : t("visit.checkIn")}
             </button>
           )}
-          {checkIn === "too_far" && <p role="alert" className="mt-2 text-sm font-semibold text-amber-800">{t("visit.tooFar")}</p>}
-          {checkIn === "no_location" && <p role="alert" className="mt-2 text-sm font-semibold text-amber-800">{t("visit.locationNeeded")}</p>}
-          {checkIn === "failed" && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{t("visit.checkInFailed")}</p>}
+          {checkIn === "too_far" && <p role="alert" className="mt-2 text-sm font-semibold text-[#a3301a]">{t("visit.tooFar")}</p>}
+          {checkIn === "no_location" && <p role="alert" className="mt-2 text-sm font-semibold text-[#a3301a]">{t("visit.locationNeeded")}</p>}
+          {checkIn === "failed" && <p role="alert" className="mt-2 text-sm font-semibold text-[#a3301a]">{t("visit.checkInFailed")}</p>}
         </section>
       )}
 
       {!visit.cancelled && !visit.completed && (
-        <section className="rounded-3xl bg-white p-5 text-sm shadow-sm" aria-label={t("visit.findWay")}>
-          <h2 className="text-base font-extrabold text-slate-900">{t("visit.findWay")}</h2>
+        <section className="rounded-[14px] border border-dd-line bg-white p-4" aria-label={t("visit.findWay")}>
+          <h2 className="font-sans text-base font-bold tracking-normal text-dd-ink">{t("visit.findWay")}</h2>
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
             {guideRows.filter(([, v]) => v).map(([k, v]) => (
               <div key={k} className="contents">
-                <dt className="text-slate-500">{k}</dt>
-                <dd className="font-medium text-slate-900">{v}</dd>
+                <dt className="text-dd-dim">{k}</dt>
+                <dd className="font-medium text-dd-ink">{v}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-3 text-slate-700">{visit.fee != null ? t("visit.payAtCounter", { fee: String(visit.fee) }) : t("visit.payAtCounterNoFee")}</p>
-          <p className="text-slate-700">{t("visit.bring")}</p>
-          {g.extraNote && <p className="mt-2 text-slate-700">{g.extraNote}</p>}
+          <p className="mt-3 text-dd-text">{visit.fee != null ? t("visit.payAtCounter", { fee: String(visit.fee) }) : t("visit.payAtCounterNoFee")}</p>
+          <p className="text-dd-text">{t("visit.bring")}</p>
+          {g.extraNote && <p className="mt-2 text-dd-text">{g.extraNote}</p>}
         </section>
       )}
 
-      {visit.completed && (
-        <section className="rounded-3xl bg-white p-5 text-sm shadow-sm" aria-label={t("visit.completed")}>
-          <p className="flex items-center gap-2 font-bold text-emerald-700"><CheckCircle2 className="h-5 w-5" aria-hidden="true" /> {t("visit.completed")}</p>
+      {visit.completed && visit.followUpDate && (
+        <section className="rounded-[14px] border border-dd-line bg-white p-4" aria-label={t("visit.completed")}>
           {visit.followUpDate && (
-            <p className="mt-2 text-slate-700">
+            <p className="font-semibold text-dd-text">
               {t("visit.followUp", { date: new Date(`${visit.followUpDate}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long" }) })}
             </p>
           )}
           {visit.followUpDate && (
             <div className="mt-3 flex flex-wrap gap-2">
-              <Link href={`${doctorHref}#book`} className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[#0B5E57] px-4 font-bold text-white">
-                <Calendar className="h-5 w-5" aria-hidden="true" /> {t("visit.bookFollowUp")}
+              <Link href={`${doctorHref}#book`} className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-dd-teal px-4 font-bold text-white">
+                {t("visit.bookFollowUp")}
               </Link>
             </div>
           )}
@@ -206,22 +202,15 @@ export default function VisitClient({ appointmentId }: { appointmentId: string }
 function TokenCard({ token }: { token: VisitToken }) {
   const { t } = useTranslation();
   return (
-    <section className="rounded-3xl bg-[#0B4F4A] p-5 text-white shadow-sm" aria-label={t("visit.token")}>
-      <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-white/80"><Ticket className="h-4 w-4" aria-hidden="true" /> {t("visit.token")}</p>
-      <p className="mt-1 text-5xl font-extrabold" aria-live="polite">{token.tokenNo}</p>
-      <div className="mt-2 grid gap-0.5 text-sm text-white/90">
-        {token.currentServingTokenNo ? <span>{t("visit.nowServing", { n: String(token.currentServingTokenNo) })}</span> : null}
-        {token.estimatedWaitMinutes ? <span>{t("visit.wait", { m: String(token.estimatedWaitMinutes) })}</span> : null}
-      </div>
+    <section className="rounded-2xl bg-dd-teal px-5 py-[22px] text-center text-white" aria-label={t("visit.token")}>
+      <p className="text-[15px] text-inherit">{t("visit.token")}</p>
+      <p className="font-display text-[76px] font-bold leading-[1.1] text-inherit" aria-live="polite">{token.tokenNo}</p>
+      {token.currentServingTokenNo ? <p className="text-[17px] font-semibold text-inherit">{t("visit.nowServing", { n: String(token.currentServingTokenNo) })}</p> : null}
+      {token.estimatedWaitMinutes ? <p className="text-inherit">{t("visit.wait", { m: String(token.estimatedWaitMinutes) })}</p> : null}
     </section>
   );
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <main className="flex min-h-screen flex-col bg-slate-50 pb-24 md:pb-0">
-      <PatientTopBar showBackButton={true} wide />
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-6">{children}</div>
-    </main>
-  );
+  return <ProfileShell><div className="flex flex-col gap-3">{children}</div></ProfileShell>;
 }

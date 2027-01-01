@@ -58,6 +58,6 @@ describe("buildSpecialtyAreaFaq", () => {
       "What is the consultation fee for a Urologist in Line Bazaar, Purnea?",
       "How do I book a Urologist in Line Bazaar, Purnea?",
     ]);
-    expect(faqs[0].a).toContain("1 doctor for Urologist in Line Bazaar, Purnea: Dr A (Urologist, Glisan)");
+    expect(faqs[0].a).toContain("1 Urologist in Line Bazaar, Purnea: Dr A (Urologist, Glisan)");
   });
 });

@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { forgetPersonal } from "@/lib/api/personalCache";
+import { setBookFor } from "@/lib/bookFor";
 
 export interface PatientAppointment {
   appointmentId: string;
@@ -90,7 +92,9 @@ export function usePatientAuth() {
     // callers that close the login UI right after awaiting verifyOtp (see PhoneVerification's
     // onVerified) don't render a "not logged in" flash before the fresh session data lands.
     onSuccess: async (data) => {
-      if (data.success) await queryClient.invalidateQueries({ queryKey: MINE_QUERY_KEY });
+      if (!data.success) return;
+      forgetPersonal(queryClient);
+      await queryClient.invalidateQueries({ queryKey: MINE_QUERY_KEY });
     },
   });
 
@@ -100,6 +104,8 @@ export function usePatientAuth() {
       return res.json();
     },
     onSuccess: async () => {
+      forgetPersonal(queryClient);
+      setBookFor(null);
       await queryClient.invalidateQueries({ queryKey: MINE_QUERY_KEY });
     },
   });

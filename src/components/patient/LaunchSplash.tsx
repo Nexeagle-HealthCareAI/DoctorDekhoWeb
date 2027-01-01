@@ -139,7 +139,7 @@ export default function LaunchSplash() {
                   initial={{ opacity: 0, rotateX: -90, y: 10 }}
                   animate={{ opacity: 1, rotateX: 0, y: 0 }}
                   transition={{ delay: i * 0.035, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                  className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-brand-teal to-sky-500 inline-block"
+                  className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-dd-teal to-sky-500 inline-block"
                   style={{ transformOrigin: "50% 100%" }}
                 >
                   {char === " " ? " " : char}
@@ -156,7 +156,7 @@ export default function LaunchSplash() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.5, ease: "easeOut" }}
-              className="mt-3 text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-slate-400"
+              className="mt-3 text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-dd-dim"
             >
               Powered by NexEagle
             </motion.div>
@@ -168,7 +168,7 @@ export default function LaunchSplash() {
           {[0, 1, 2].map(i => (
             <motion.span
               key={i}
-              className="w-1.5 h-1.5 rounded-full bg-brand-teal"
+              className="w-1.5 h-1.5 rounded-full bg-dd-teal"
               animate={{ opacity: [0.25, 1, 0.25], scale: [0.8, 1.15, 0.8] }}
               transition={{ duration: 1.1, repeat: Infinity, delay: i * 0.15, ease: "easeInOut" }}
             />
@@ -176,7 +176,7 @@ export default function LaunchSplash() {
         </div>
 
         <motion.div
-          className="absolute bottom-8 text-[10px] font-medium tracking-wide text-slate-300"
+          className="absolute bottom-8 text-[10px] font-medium tracking-wide text-dd-edge"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.4, duration: 0.6 }}

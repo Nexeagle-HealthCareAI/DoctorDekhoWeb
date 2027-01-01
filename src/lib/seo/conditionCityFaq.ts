@@ -25,6 +25,8 @@ interface Wording {
   where: string;
   /** What the doctors are listed for, e.g. "Kidney Stones" or "Urologist". */
   subject: string;
+  /** "2 General Physicians"; "2 doctors for Kidney Stones" when left out. */
+  count?: (n: number) => string;
 }
 
 function buildListingFaq(w: Wording, doctors: Doctor[]): FaqItem[] {
@@ -35,7 +37,7 @@ function buildListingFaq(w: Wording, doctors: Doctor[]): FaqItem[] {
   const more = doctors.length > shown.length ? ` and ${doctors.length - shown.length} more` : "";
   items.push({
     q: w.doctorsQ,
-    a: `Doctor Dekho lists ${plural(doctors.length, "doctor", "doctors")} for ${w.subject} in ${w.where}: ${shown.join("; ")}${more}.`,
+    a: `Doctor Dekho lists ${w.count?.(doctors.length) ?? `${plural(doctors.length, "doctor", "doctors")} for ${w.subject}`} in ${w.where}: ${shown.join("; ")}${more}.`,
   });
 
   const hospitals = unique(doctors.map((d) => d.hospitalName));
@@ -63,7 +65,7 @@ function buildListingFaq(w: Wording, doctors: Doctor[]): FaqItem[] {
 
   items.push({
     q: w.bookQ,
-    a: `Open a doctor's profile on Doctor Dekho, choose a day and time, and send an appointment request. You verify with an OTP, and no login is needed.`,
+    a: `Open a doctor's profile on Doctor Dekho, choose a day and time, and send an appointment request. The hospital confirms your time, and no login is needed.`,
   });
   return items;
 }
@@ -90,6 +92,7 @@ export function buildSpecialtyAreaFaq(input: { specialty: string; plural: string
   return buildListingFaq(
     {
       subject: specialty,
+      count: (n) => `${n} ${n === 1 ? specialty : plural}`,
       where,
       doctorsQ: `Which ${plural} are listed in ${where}?`,
       hospitalsQ: `Where can I consult ${article(specialty)} ${specialty} in ${where}?`,

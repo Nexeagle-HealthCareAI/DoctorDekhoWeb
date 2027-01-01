@@ -229,6 +229,8 @@ export function useDoctorAvailability(doctorId: string | undefined, date: string
       if (json?.notConfigured) return { isAvailable: false, windows: [], notConfigured: true };
       return { ...mapAvailability(json), notConfigured: false };
     },
+    // The card and the booking form ask about the same day; one answer serves both.
+    staleTime: 60 * 1000,
   });
 }
 
@@ -239,6 +241,7 @@ export interface CreateAppointmentResult {
 }
 
 export function useCreateAppointment() {
+  const queryClient = useQueryClient();
   return useMutation<CreateAppointmentResult, Error, CreateAppointmentRequest>({
     mutationFn: async (body) => {
       const res = await fetch("/api/public/appointments", {
@@ -251,6 +254,8 @@ export function useCreateAppointment() {
       if (json?.notConfigured) return { reference: null, notConfigured: true };
       return { reference: mapBookingReference(json), notConfigured: false };
     },
+    // A signed-in patient's own list ("My visits") includes the new booking at once.
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["patient-auth", "mine"] }),
   });
 }
 

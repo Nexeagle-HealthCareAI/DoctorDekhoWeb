@@ -95,25 +95,7 @@ export function useGeolocatedCity(candidates: CityOption[]): {
   return { status, city, coords, retry };
 }
 
-/**
- * Calculates the exact distance in kilometers between two lat/lon coordinates
- * using the Haversine formula.
- */
-export function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const toRad = (value: number) => (value * Math.PI) / 180;
-  const R = 6371; // Earth's radius in km
-  
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-    Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
-}
+export { haversineDistance } from "./distance";
 
 // Mapbox Directions Matrix API (driving profile) caps a single request at 25 total
 // coordinates -- 1 source (the visitor) + up to 24 destinations -- so batches larger than

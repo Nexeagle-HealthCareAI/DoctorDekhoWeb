@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import type { Doctor } from "@/data/patient";
+import { areaIsWorthAPage } from "@/lib/filters/doctorLocation";
 
 /**
  * A directory page with no doctor on it ("No doctors match your criteria") gives a searcher nothing, and
@@ -8,4 +10,9 @@ import type { Metadata } from "next";
  */
 export function robotsWhenEmpty(doctorCount: number): Pick<Metadata, "robots"> {
   return doctorCount === 0 ? { robots: { index: false, follow: true } } : {};
+}
+
+/** The same for a part of a town, which must also list something different from the town's own page (see areaIsWorthAPage). */
+export function robotsForArea(inThisArea: Doctor[], inTheTown: Doctor[]): Pick<Metadata, "robots"> {
+  return areaIsWorthAPage(inThisArea, inTheTown) ? {} : robotsWhenEmpty(0);
 }

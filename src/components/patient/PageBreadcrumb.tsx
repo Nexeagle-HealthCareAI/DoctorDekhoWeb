@@ -19,20 +19,20 @@ export interface BreadcrumbEntry {
 // `items` in the page itself (see e.g. app/specialties/[specialty]/[city]/[area]/page.tsx).
 export default function PageBreadcrumb({ items }: { items: BreadcrumbEntry[] }) {
   return (
-    <div className="bg-white border-b border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+    <div className="bg-white border-b border-dd-line">
+      <div className="max-w-[1360px] mx-auto px-4 md:px-6 min-[1200px]:px-8 py-3">
         <Breadcrumb>
-          <BreadcrumbList className="text-xs">
+          <BreadcrumbList className="text-[13px]">
             {items.map((item, i) => (
               <div key={i} className="flex items-center gap-1.5 sm:gap-2.5">
                 {i > 0 && <BreadcrumbSeparator />}
                 <BreadcrumbItem>
                   {item.href ? (
                     <BreadcrumbLink asChild>
-                      <Link href={item.href} className="hover:text-brand-teal font-medium">{item.label}</Link>
+                      <Link href={item.href} className="hover:text-dd-teal font-medium">{item.label}</Link>
                     </BreadcrumbLink>
                   ) : (
-                    <BreadcrumbPage className="text-slate-800 font-semibold truncate max-w-[200px]">{item.label}</BreadcrumbPage>
+                    <BreadcrumbPage className="text-dd-ink font-semibold truncate max-w-[200px]">{item.label}</BreadcrumbPage>
                   )}
                 </BreadcrumbItem>
               </div>

@@ -51,7 +51,7 @@ export default function StarRating({
           >
             {/* Background star (empty) */}
             <Star
-              className={cn(sizeMap[size], "text-slate-200 fill-slate-200")}
+              className={cn(sizeMap[size], "text-dd-line fill-dd-line")}
               strokeWidth={0}
             />
             {/* Foreground star (filled), clipped by fill ratio */}
@@ -90,11 +90,11 @@ export function RatingBadge({
   return (
     <div className="flex items-center gap-1">
       <StarRating value={rating} size={size} />
-      <span className={cn("font-bold text-slate-800", size === "sm" ? "text-xs" : "text-sm")}>
+      <span className={cn("font-bold text-dd-ink", size === "sm" ? "text-xs" : "text-sm")}>
         {rating.toFixed(1)}
       </span>
       {reviewCount !== undefined && (
-        <span className={cn("text-slate-400", size === "sm" ? "text-xs" : "text-sm")}>
+        <span className={cn("text-dd-dim", size === "sm" ? "text-xs" : "text-sm")}>
           ({reviewCount})
         </span>
       )}

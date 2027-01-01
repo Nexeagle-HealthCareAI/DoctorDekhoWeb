@@ -20,8 +20,8 @@ export default function ConnectionStatusBanner() {
   const isSlow = type === "2g" || type === "slow-2g";
 
   let bannerColor = "bg-amber-500";
-  if (isOffline) bannerColor = "bg-slate-700";
-  if (saveData) bannerColor = "bg-brand-teal"; // Less urgent, just informative
+  if (isOffline) bannerColor = "bg-dd-text";
+  if (saveData) bannerColor = "bg-dd-teal"; // Less urgent, just informative
 
   return (
     <div

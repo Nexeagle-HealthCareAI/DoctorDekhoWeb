@@ -1,22 +1,23 @@
 "use client";
 
-import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { MessageCircle } from "lucide-react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import PatientTopBar from "@/components/patient/PatientTopBar";
 import PatientHero from "@/components/patient/PatientHero";
-import TrustStrip from "@/components/patient/TrustStrip";
 import DoctorDirectory from "@/components/patient/DoctorDirectory";
 import PatientFooter from "@/components/patient/PatientFooter";
-import { CITIES, cityId as makeCityId, type CityOption, type Doctor } from "@/data/patient";
+import { BookingAside, BookingProvider, WhatsAppInstead } from "@/components/patient/booking/BookingContext";
+import { CITIES, resolveCity, specialties, type CityOption, type Doctor } from "@/data/patient";
 import { useDoctors } from "@/lib/api/hooks";
-import { detectAgain, setLocation, useSharedLocation } from "@/lib/location/store";
+import { useSharedLocation } from "@/lib/location/store";
+import { usePatientPoint } from "@/lib/location/usePatientPoint";
+import { getBookFor, setBookFor, type BookFor } from "@/lib/bookFor";
 import { useTranslation } from "@/lib/i18n/I18nContext";
+import { cn } from "@/lib/utils";
 
 interface HomeClientProps {
   initialSpecialtyId?: string;
   initialCityId?: string;
-  initialArea?: string;
   initialQuery?: string;
   /** Server-fetched doctors for this route (see src/lib/api/server.ts's getAllDoctors).
    * Passed to BOTH useDoctors() call sites below (this component's own, and
@@ -24,21 +25,6 @@ interface HomeClientProps {
    * whichever of the two mounts/observes first is the one that actually seeds it,
    * so both need the same seed to avoid depending on render order. */
   initialDoctors?: Doctor[];
-  /** Server-fetched generic "chat with us" QR (see src/lib/api/server.ts's
-   * getWhatsAppEntryQrCodeDataUrl) -- null when the backend endpoint is
-   * unreachable/unconfigured, in which case the CTA section is simply omitted. */
-  whatsAppQrCodeDataUrl?: string | null;
-  /** Visible breadcrumb trail (see PageBreadcrumb) for pSEO hub pages that reuse this
-   * component — e.g. /specialties/{specialty}/{city}/{area}. Previously those pages had no
-   * on-site navigation trail into their own hierarchical URL structure, only the XML sitemap.
-   * Omitted on the plain homepage. */
-  breadcrumb?: ReactNode;
-  /** This page's heading (the H1's readable text), e.g. "General Physicians in Kishanganj, Bihar". Omitted on the plain homepage. */
-  pageHeading?: string;
-  /** Written guide shown under the doctor list (see LocalGuideSection). Omitted where none is written. */
-  guide?: ReactNode;
-  /** Unclaimed doctors ("More doctors nearby · appointment by request"), shown after the partner doctors. */
-  moreDoctors?: ReactNode;
   /** The newest Health Wiki articles (see LatestArticles). Only the plain homepage passes it. */
   articles?: ReactNode;
 }
@@ -46,152 +32,102 @@ interface HomeClientProps {
 export default function HomeClient({
   initialSpecialtyId = "",
   initialCityId = "",
-  initialArea = "",
   initialQuery = "",
   initialDoctors,
-  whatsAppQrCodeDataUrl,
-  breadcrumb,
-  pageHeading,
-  guide,
-  moreDoctors,
   articles,
 }: HomeClientProps = {}) {
-  const { t } = useTranslation();
-  const { data: doctorsData } = useDoctors(
-    initialDoctors ? { doctors: initialDoctors, notConfigured: false } : undefined
-  );
+  // Seeds the shared doctors cache for the parts of the site that read it (see useDoctors).
+  useDoctors(initialDoctors ? { doctors: initialDoctors, notConfigured: false } : undefined);
 
-  // Build city list from live API data; fall back to static list
-  const dynamicCities = useMemo<CityOption[]>(() => {
-    if (!doctorsData || doctorsData.notConfigured || doctorsData.doctors.length === 0) {
-      return CITIES;
-    }
-    const map = new Map<string, CityOption>();
-    for (const d of doctorsData.doctors) {
-      if (!d.city || !d.state) continue;
-      const id = makeCityId(d.city, d.state);
-      if (!map.has(id)) map.set(id, { id, name: d.city, state: d.state });
-    }
-    return map.size > 0 ? Array.from(map.values()) : CITIES;
-  }, [doctorsData]);
-
-  // The location is shared with the whole site (see src/lib/location/store.ts): detected by default
-  // in the layout, and a city picked here shows in the Vita chat, and the other way round. A page made
-  // for one city (/specialties/{specialty}/{city}) shows that city until the patient changes it.
-  const shared = useSharedLocation();
+  // A page made for one city (/specialties/{specialty}/{city}) lists that city until the patient changes their place.
+  // Anywhere else doctors are listed by distance from the patient: their phone's position, or the town they chose.
   const [pageCity, setPageCity] = useState<CityOption | null>(() =>
-    initialCityId ? dynamicCities.find((c) => c.id === initialCityId) ?? null : null
+    initialCityId ? CITIES.find((c) => c.id === initialCityId) ?? resolveCity(initialCityId, initialDoctors ?? []) : null
   );
-  const sharedCity = useMemo(
-    () => (shared.city ? dynamicCities.find((c) => c.id === shared.city?.id) ?? shared.city : null),
-    [shared.city, dynamicCities]
-  );
-  const city = pageCity ?? sharedCity;
-  const userPicked = pageCity !== null || shared.source === "picked";
-  const geo = {
-    status: shared.status,
-    coords: shared.coords ? { lat: shared.coords.lat, lon: shared.coords.lng } : null,
-  };
+  const [anywhere, setAnywhere] = useState(false);
+  const { point } = usePatientPoint();
+  const { city: sharedCity } = useSharedLocation();
+  const { t } = useTranslation();
+  const [bookFor, setFor] = useState<BookFor | null>(null);
+  useEffect(() => setFor(getBookFor()), []);
+  const newPlace = () => { setPageCity(null); setAnywhere(false); };
 
-  function handleCityChange(next: CityOption | null) {
-    setPageCity(null);
-    setLocation({ city: next }, "picked");
-  }
-
-  // "Allow Location": detect again, and let the result replace a picked city.
-  const handleRequestLocation = useCallback(() => {
-    setPageCity(null);
-    void detectAgain();
-  }, []);
-
-  // Search + specialty state (shared between Hero and Directory)
   const [query, setQuery] = useState(initialQuery);
   const [specialtyId, setSpecialtyId] = useState(initialSpecialtyId);
+  // On a phone the doctors take the whole screen once a problem is chosen; the phone's own back button returns.
+  const [results, setResults] = useState(false);
 
-  function handleSpecialtySelect(id: string) {
+  const showResults = useCallback(() => {
+    setResults((was) => {
+      if (!was) window.history.pushState({ ...(window.history.state ?? {}), ddResults: true }, "");
+      return true;
+    });
+    window.scrollTo({ top: 0 });
+  }, []);
+  const leaveResults = useCallback(() => {
+    setResults(false);
+    setQuery("");
+    setSpecialtyId("");
+  }, []);
+  useEffect(() => {
+    if (!results) return;
+    window.addEventListener("popstate", leaveResults);
+    return () => window.removeEventListener("popstate", leaveResults);
+  }, [results, leaveResults]);
+
+  // ?q= and ?specialty= : the search box Google shows for the site, and the problems on a doctor's page, both land here.
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const q = p.get("q")?.trim();
+    const s = p.get("specialty");
+    if (q) setQuery(q.slice(0, 200));
+    if (s && specialties.some((x) => x.id === s)) setSpecialtyId(s);
+    if (q || s) setResults(true);
+  }, []);
+
+  function handleSpecialty(id: string) {
     setSpecialtyId(id);
-    if (id) {
-      setTimeout(
-        () =>
-          document
-            .getElementById("doctors")
-            ?.scrollIntoView({ behavior: "smooth" }),
-        50
-      );
-    }
+    setQuery("");
+    if (id) showResults();
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col font-sans text-slate-800">
+    <BookingProvider>
+    <div className="flex min-h-screen flex-col bg-dd-ground font-sans text-[15px] leading-[1.4] text-dd-ink">
       <AnalyticsTracker title="Doctor Dekho — Find a Doctor Near Me | NexEagle" />
+      <div className={cn("contents", results && "max-md:hidden")}>
+        <PatientTopBar location onLocationChange={newPlace} />
+      </div>
+      {bookFor && (
+        <p className="w-full max-w-none border-b border-dd-line bg-dd-tint px-4 text-center text-sm">
+          {t("family.bookingFor", { name: bookFor.name })}{" "}
+          <button type="button" onClick={() => { setBookFor(null); setFor(null); }} className="min-h-[44px] font-semibold text-dd-teal underline underline-offset-[3px]">{t("family.bookingForStop")}</button>
+        </p>
+      )}
 
-      {/* Topbar: Doctor Dekho brand */}
-      <PatientTopBar />
-
-      {breadcrumb}
-
-      <main className="flex-1">
-        {/* Compact search section (replaces old hero) — location picker now lives inside its
-            search pill, see PatientHero, rather than as a separate topbar pill. */}
-        <PatientHero
-          query={query}
-          onQueryChange={setQuery}
-          specialtyId={specialtyId}
-          onSpecialtyChange={handleSpecialtySelect}
-          geoStatus={geo.status}
-          city={city}
-          cities={dynamicCities}
-          onCityChange={handleCityChange}
-          onRequestLocation={handleRequestLocation}
-          pageHeading={pageHeading}
-        />
-
-        <TrustStrip />
-
-        {/* Doctor grid with location banner integrated inside */}
+      <main className="w-full flex-1 min-[1200px]:mx-auto min-[1200px]:grid min-[1200px]:max-w-[1360px] min-[1200px]:grid-cols-[290px_minmax(0,1fr)_340px] min-[1200px]:gap-7 min-[1200px]:px-8 min-[1200px]:pb-8 min-[1200px]:pt-6">
+        <div className={cn(results && "max-md:hidden")}>
+          <PatientHero query={query} onQueryChange={setQuery} onSearch={(q) => { if (q.trim()) showResults(); }} specialtyId={specialtyId} onSpecialtyChange={handleSpecialty} />
+        </div>
         <DoctorDirectory
-          city={city}
-          cities={dynamicCities}
-          area={initialArea}
-          geoStatus={geo.status}
-          // Once the user manually picks a city, stop filtering by raw GPS distance —
-          // otherwise the picked city only changed the display label while DoctorDirectory's
-          // coords-first filtering silently kept showing doctors near the real device location.
-          coords={userPicked ? null : geo.coords}
-          onCityChange={handleCityChange}
+          city={pageCity ?? (point || anywhere ? null : sharedCity)}
+          coords={pageCity || anywhere ? null : point}
+          onNewPlace={newPlace}
+          onAnywhere={() => { setPageCity(null); setAnywhere(true); }}
           query={query}
           specialtyId={specialtyId}
           initialDoctors={initialDoctors}
+          onBack={results ? () => (window.history.state?.ddResults ? window.history.back() : leaveResults()) : undefined}
         />
+        <BookingAside />
       </main>
 
-      {moreDoctors}
-
-      {guide}
+      <div className="px-4 pb-6 md:px-6 min-[1200px]:hidden"><WhatsAppInstead /></div>
 
       {articles}
 
-      {whatsAppQrCodeDataUrl && (
-        <section className="border-t border-slate-200 bg-slate-50 py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center gap-4 text-center">
-            <div className="flex items-center gap-2 text-brand-teal">
-              <MessageCircle className="w-5 h-5" />
-              <p className="text-sm font-bold uppercase tracking-wide">{t("home.whatsappQrTitle")}</p>
-            </div>
-            <p className="max-w-md text-sm text-slate-500">{t("home.whatsappQrSubtitle")}</p>
-            {/* Data URL, not a Next <Image> -- see the same note on DoctorDetailClient's QR. */}
-            <img
-              src={whatsAppQrCodeDataUrl}
-              alt={t("home.whatsappQrTitle")}
-              className="mt-2 h-40 w-40 rounded-xl border border-slate-200 bg-white p-2"
-              width={160}
-              height={160}
-            />
-          </div>
-        </section>
-      )}
-
       <PatientFooter />
     </div>
+    </BookingProvider>
   );
 }

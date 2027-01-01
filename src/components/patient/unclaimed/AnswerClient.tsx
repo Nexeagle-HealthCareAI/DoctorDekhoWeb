@@ -27,7 +27,7 @@ const STATUS: Record<string, string> = {
   visited: "Visited", no_show: "Missed",
 };
 const day = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) : "");
-const button = "w-full h-[52px] rounded-2xl font-bold text-[15px] disabled:opacity-60";
+const button = "w-full h-[52px] rounded-[14px] font-bold text-[15px] disabled:opacity-60";
 
 async function post(token: string, body: Record<string, unknown>) {
   const res = await fetch(`/api/public/unclaimed/answers/${encodeURIComponent(token)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -69,38 +69,38 @@ export default function AnswerClient({ token, action }: { token: string; action:
   };
 
   if (error && !view) return <Shell><p role="alert" className="text-sm text-rose-700">{error}</p></Shell>;
-  if (!view) return <Shell><Loader2 className="w-5 h-5 animate-spin text-brand-teal" /></Shell>;
+  if (!view) return <Shell><Loader2 className="w-5 h-5 animate-spin text-dd-teal" /></Shell>;
   const can = (a: string) => view.canAnswer.includes(a);
   const when = view.confirmedDate ? `${day(view.confirmedDate)}${view.confirmedTime ? `, ${view.confirmedTime}` : ""}` : `${day(view.preferredDate)}, ${view.preferredSlot}`;
 
   return (
     <Shell>
-      <span className="block text-[10px] font-bold text-brand-teal uppercase tracking-widest">Request {view.reference}</span>
-      <h1 className="font-display text-lg font-bold text-slate-900">{view.doctorName}</h1>
-      <p className="text-sm text-slate-600">{view.clinicName}{view.clinicCity ? `, ${view.clinicCity}` : ""} · {when}</p>
-      <p className="text-sm font-semibold text-slate-800">{STATUS[view.status] ?? view.status}{view.tokenNote ? ` · ${view.tokenNote}` : ""}</p>
-      {message && <p role="status" className="flex gap-2 text-sm text-emerald-800"><CheckCircle2 className="w-4 h-4 mt-0.5" /> {message}</p>}
+      <span className="block text-xs font-bold text-dd-teal">Request {view.reference}</span>
+      <h1 className="font-display text-lg font-bold text-dd-ink">{view.doctorName}</h1>
+      <p className="text-sm text-dd-text">{view.clinicName}{view.clinicCity ? `, ${view.clinicCity}` : ""} · {when}</p>
+      <p className="text-sm font-semibold text-dd-ink">{STATUS[view.status] ?? view.status}{view.tokenNote ? ` · ${view.tokenNote}` : ""}</p>
+      {message && <p role="status" className="flex gap-2 text-sm text-dd-deep"><CheckCircle2 className="w-4 h-4 mt-0.5" /> {message}</p>}
       {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
 
       {step === "ask" && action === "went" && can("went") && (
-        <button className={cn(button, "bg-slate-900 text-white")} disabled={busy} onClick={() => { setVisited(true); void answer({ action: "went" }, "feedback", "Thank you for telling us."); }}>Yes, I went</button>
+        <button className={cn(button, "bg-dd-teal text-white")} disabled={busy} onClick={() => { setVisited(true); void answer({ action: "went" }, "feedback", "Thank you for telling us."); }}>Yes, I went</button>
       )}
       {step === "ask" && action === "didnt-go" && can("didnt_go") && (
-        <button className={cn(button, "bg-slate-900 text-white")} disabled={busy} onClick={() => answer({ action: "didnt_go" }, "rebook", "Thank you for telling us.")}>No, I didn’t go</button>
+        <button className={cn(button, "bg-dd-teal text-white")} disabled={busy} onClick={() => answer({ action: "didnt_go" }, "rebook", "Thank you for telling us.")}>No, I didn’t go</button>
       )}
       {step === "ask" && action === "cant-come" && can("cant_come") && (
-        <button className={cn(button, "bg-slate-900 text-white")} disabled={busy} onClick={() => answer({ action: "cant_come" }, "rebook", "Cancelled. The clinic won't expect you.")}>Yes, cancel this visit</button>
+        <button className={cn(button, "bg-dd-teal text-white")} disabled={busy} onClick={() => answer({ action: "cant_come" }, "rebook", "Cancelled. The clinic won't expect you.")}>Yes, cancel this visit</button>
       )}
       {step === "ask" && action === "accept" && can("accept") && (
-        <button className={cn(button, "bg-slate-900 text-white")} disabled={busy} onClick={() => answer({ action: "accept" }, "done", "Confirmed. We've sent the details on WhatsApp.")}>
+        <button className={cn(button, "bg-dd-teal text-white")} disabled={busy} onClick={() => answer({ action: "accept" }, "done", "Confirmed. We've sent the details on WhatsApp.")}>
           Accept {day(view.suggestedDate)}{view.suggestedTime ? `, ${view.suggestedTime}` : ""}
         </button>
       )}
       {step === "ask" && action === "other-doctor" && can("other_doctor") && (
-        <button className={cn(button, "bg-slate-900 text-white")} disabled={busy} onClick={() => answer({ action: "other_doctor" }, "done", "Done. Here are doctors you can book now.")}>Choose another doctor</button>
+        <button className={cn(button, "bg-dd-teal text-white")} disabled={busy} onClick={() => answer({ action: "other_doctor" }, "done", "Done. Here are doctors you can book now.")}>Choose another doctor</button>
       )}
       {step === "ask" && action === "followup-no" && can("followup") && (
-        <button className={cn(button, "bg-slate-900 text-white")} disabled={busy} onClick={() => answer({ action: "followup_no" }, "done", "Noted. We won't remind you again.")}>Not needed</button>
+        <button className={cn(button, "bg-dd-teal text-white")} disabled={busy} onClick={() => answer({ action: "followup_no" }, "done", "Noted. We won't remind you again.")}>Not needed</button>
       )}
       {step === "ask" && action === "followup-yes" && can("followup") && (
         <DayPicker date={date} setDate={setDate} slot={slot} setSlot={setSlot} agree={agree} setAgree={setAgree} busy={busy}
@@ -112,31 +112,31 @@ export default function AnswerClient({ token, action }: { token: string; action:
         <div className="space-y-4">
           <Choice label="How was it overall?" value={overall} set={setOverall} options={[["good", "Good"], ["ok", "OK"], ["not_good", "Not good"]]} />
           <Choice label="Were you seen around the time you were given?" value={onTime} set={setOnTime} options={[["on_time", "Yes"], ["waited_long", "Waited over an hour"]]} />
-          <p className="text-xs text-slate-500">Only our team sees this. It is never shown on Doctor Dekho.</p>
-          <button className={cn(button, "bg-slate-900 text-white")} disabled={busy || (!overall && !onTime)} onClick={() => answer({ action: "feedback", overall: overall || null, onTime: onTime || null }, "done", "Thank you. This helps us check the clinics we list.")}>Send</button>
+          <p className="text-[13px] text-dd-dim">Only our team sees this. It is never shown on Doctor Dekho.</p>
+          <button className={cn(button, "bg-dd-teal text-white")} disabled={busy || (!overall && !onTime)} onClick={() => answer({ action: "feedback", overall: overall || null, onTime: onTime || null }, "done", "Thank you. This helps us check the clinics we list.")}>Send</button>
         </div>
       )}
 
       {step === "rebook" && (
         <div className="space-y-3">
-          <p className="text-sm font-semibold text-slate-800">Want another time?</p>
+          <p className="text-sm font-semibold text-dd-ink">Want another time?</p>
           <DayPicker date={date} setDate={setDate} slot={slot} setSlot={setSlot} agree={agree} setAgree={setAgree} busy={busy} label={`Another day with ${view.doctorName}`}
             onSend={() => answer({ action: "rebook", choice: "same_doctor", preferredDate: date, preferredSlot: slot }, "done", "Request sent. We'll confirm with the clinic.")} />
-          <button className={cn(button, "border border-slate-200 text-slate-800")} disabled={busy} onClick={() => answer({ action: "rebook", choice: "other_doctor" }, "done", "Here are doctors you can book now.")}>Another doctor</button>
-          <button className={cn(button, "text-slate-600")} disabled={busy} onClick={() => answer({ action: "rebook", choice: "no_thanks" }, "done", "Okay. Take care.")}>No thanks</button>
+          <button className={cn(button, "border border-dd-line text-dd-ink")} disabled={busy} onClick={() => answer({ action: "rebook", choice: "other_doctor" }, "done", "Here are doctors you can book now.")}>Another doctor</button>
+          <button className={cn(button, "text-dd-text")} disabled={busy} onClick={() => answer({ action: "rebook", choice: "no_thanks" }, "done", "Okay. Take care.")}>No thanks</button>
         </div>
       )}
 
       {step === "done" && visited && <GoogleReviewAsk />}
 
-      {step === "ask" && action === "track" && view.status === "confirmed" && <p className="text-sm text-slate-600">Carry the WhatsApp confirmation. Fees and timings may change: the clinic has the final word.</p>}
+      {step === "ask" && action === "track" && view.status === "confirmed" && <p className="text-sm text-dd-text">Carry the WhatsApp confirmation. Fees and timings may change: the clinic has the final word.</p>}
       {partners.length > 0 && (step === "done" || action === "track") && (
         <div className="space-y-2">
-          <p className="text-sm font-semibold text-slate-800">Doctors you can book now</p>
+          <p className="text-sm font-semibold text-dd-ink">Doctors you can book now</p>
           {partners.map((p) => (
-            <p key={p.doctorId} className="text-sm text-slate-700"><b>{p.name}</b>, {p.specialty} · {p.hospitalName}, {p.city}</p>
+            <p key={p.doctorId} className="text-sm text-dd-text"><b>{p.name}</b>, {p.specialty} · {p.hospitalName}, {p.city}</p>
           ))}
-          <Link href="/" className="inline-flex h-10 items-center rounded-2xl bg-slate-900 px-4 text-sm font-bold text-white">Find a doctor</Link>
+          <Link href="/" className="inline-flex h-10 items-center rounded-[14px] bg-dd-teal px-4 text-sm font-bold text-white">Find a doctor</Link>
         </div>
       )}
     </Shell>
@@ -144,17 +144,17 @@ export default function AnswerClient({ token, action }: { token: string; action:
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <main className="min-h-screen bg-slate-50 px-4 py-8"><div className="mx-auto max-w-md rounded-[28px] border border-slate-100 bg-white shadow-sm p-5 space-y-4">{children}</div></main>;
+  return <main className="min-h-screen bg-dd-ground px-4 py-8"><div className="mx-auto max-w-md rounded-[28px] border border-dd-line bg-white p-5 space-y-4">{children}</div></main>;
 }
 
 function Choice({ label, value, set, options }: { label: string; value: string; set: (v: string) => void; options: [string, string][] }) {
   return (
     <fieldset>
-      <legend className="text-sm font-semibold text-slate-800 mb-2">{label}</legend>
+      <legend className="text-sm font-semibold text-dd-ink mb-2">{label}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map(([v, l]) => (
           <button key={v} type="button" aria-pressed={value === v} onClick={() => set(v)}
-            className={cn("h-11 px-4 rounded-2xl border text-sm font-semibold", value === v ? "border-teal-500 bg-teal-50 text-teal-800" : "border-slate-200 text-slate-700")}>{l}</button>
+            className={cn("h-11 px-4 rounded-[14px] border text-sm font-semibold", value === v ? "border-dd-teal bg-dd-tint text-dd-deep" : "border-dd-line text-dd-text")}>{l}</button>
         ))}
       </div>
     </fieldset>
@@ -167,18 +167,18 @@ function DayPicker({ date, setDate, slot, setSlot, agree, setAgree, busy, label,
 }) {
   const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
   return (
-    <div className="space-y-3 rounded-2xl border border-slate-100 p-3">
-      <p className="text-sm text-slate-700">{label}</p>
+    <div className="space-y-3 rounded-[14px] border border-dd-line p-3">
+      <p className="text-sm text-dd-text">{label}</p>
       <div className="grid grid-cols-2 gap-2">
-        <label className="text-xs text-slate-500">Day<input type="date" className="mt-1 w-full h-11 rounded-xl border border-slate-200 px-2 text-sm" min={today} max={max?.slice(0, 10)} value={date} onChange={(e) => setDate(e.target.value)} /></label>
-        <label className="text-xs text-slate-500">Time of day
-          <select className="mt-1 w-full h-11 rounded-xl border border-slate-200 px-2 text-sm" value={slot} onChange={(e) => setSlot(e.target.value)}>
+        <label className="text-[13px] text-dd-dim">Day<input type="date" className="mt-1 w-full h-11 rounded-xl border border-dd-line px-2 text-sm" min={today} max={max?.slice(0, 10)} value={date} onChange={(e) => setDate(e.target.value)} /></label>
+        <label className="text-[13px] text-dd-dim">Time of day
+          <select className="mt-1 w-full h-11 rounded-xl border border-dd-line px-2 text-sm" value={slot} onChange={(e) => setSlot(e.target.value)}>
             <option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option>
           </select>
         </label>
       </div>
-      <label className="flex gap-2 items-start text-[13px] text-slate-600"><input type="checkbox" className="mt-0.5 w-5 h-5" checked={agree} onChange={(e) => setAgree(e.target.checked)} />{CONSENT_TEXT}</label>
-      <button type="button" className={cn(button, "bg-slate-900 text-white")} disabled={busy || !date || !agree} onClick={onSend}>Send request</button>
+      <label className="flex gap-2 items-start text-[13px] text-dd-text"><input type="checkbox" className="mt-0.5 w-5 h-5" checked={agree} onChange={(e) => setAgree(e.target.checked)} />{CONSENT_TEXT}</label>
+      <button type="button" className={cn(button, "bg-dd-teal text-white")} disabled={busy || !date || !agree} onClick={onSend}>Send request</button>
     </div>
   );
 }

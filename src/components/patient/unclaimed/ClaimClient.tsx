@@ -67,17 +67,17 @@ export default function ClaimClient({ doctorId, doctorName, clinicName, profileH
     } finally { setBusy(false); }
   };
 
-  const field = "w-full h-11 rounded-xl border border-slate-200 px-3 text-sm";
+  const field = "w-full h-11 rounded-xl border border-dd-line px-3 text-sm";
   return (
-    <section className="rounded-[28px] border border-slate-100 bg-white shadow-sm p-5 space-y-4" aria-label="Claim this profile">
-      <span className="block text-[10px] font-bold text-brand-teal uppercase tracking-widest">Claim this profile</span>
-      <h1 className="font-display text-xl font-bold text-slate-900">Is this you, {doctorName}?</h1>
+    <section className="rounded-[28px] border border-dd-line bg-white p-5 space-y-4" aria-label="Claim this profile">
+      <span className="block text-xs font-bold text-dd-teal">Claim this profile</span>
+      <h1 className="font-display text-xl font-bold text-dd-ink">Is this you, {doctorName}?</h1>
 
       {step === "who" && (
         <>
-          <p className="text-sm text-slate-600">Claiming is free. We send a code on WhatsApp to {clinicName ? <b>{clinicName}</b> : "the clinic"}&apos;s number we already have, so someone at the clinic needs to be with you.</p>
+          <p className="text-sm text-dd-text">Claiming is free. We send a code on WhatsApp to {clinicName ? <b>{clinicName}</b> : "the clinic"}&apos;s number we already have, so someone at the clinic needs to be with you.</p>
           <fieldset className="space-y-2">
-            <legend className="text-sm font-semibold text-slate-800">Who is filling this in?</legend>
+            <legend className="text-sm font-semibold text-dd-ink">Who is filling this in?</legend>
             <label className="flex gap-2 text-sm"><input type="radio" name="role" checked={role === "doctor"} onChange={() => setRole("doctor")} /> I am the doctor</label>
             <label className="flex gap-2 text-sm"><input type="radio" name="role" checked={role === "clinic_staff"} onChange={() => setRole("clinic_staff")} /> I work at the clinic</label>
           </fieldset>
@@ -88,8 +88,8 @@ export default function ClaimClient({ doctorId, doctorName, clinicName, profileH
               <input className={field} maxLength={80} placeholder="Medical council" aria-label="Medical council" value={council} onChange={(e) => setCouncil(e.target.value)} />
             </div>
           )}
-          <details className="rounded-xl border border-slate-200 px-3 py-2">
-            <summary className="cursor-pointer text-sm font-semibold text-slate-700">{role === "doctor" ? "Corrections (optional)" : "Registration or corrections (optional)"}</summary>
+          <details className="rounded-xl border border-dd-line px-3 py-2">
+            <summary className="cursor-pointer text-sm font-semibold text-dd-text">{role === "doctor" ? "Corrections (optional)" : "Registration or corrections (optional)"}</summary>
             <div className="mt-2 space-y-2">
               {role !== "doctor" && (
                 <div className="grid grid-cols-2 gap-2">
@@ -97,40 +97,40 @@ export default function ClaimClient({ doctorId, doctorName, clinicName, profileH
                   <input className={field} maxLength={80} placeholder="Medical council" aria-label="Medical council" value={council} onChange={(e) => setCouncil(e.target.value)} />
                 </div>
               )}
-              <textarea className="w-full rounded-xl border border-slate-200 p-3 text-sm" rows={2} maxLength={500} placeholder="Anything to correct? Timings, fee, address (optional)" aria-label="Anything to correct" value={corrections} onChange={(e) => setCorrections(e.target.value)} />
+              <textarea className="w-full rounded-xl border border-dd-line p-3 text-sm" rows={2} maxLength={500} placeholder="Anything to correct? Timings, fee, address (optional)" aria-label="Anything to correct" value={corrections} onChange={(e) => setCorrections(e.target.value)} />
             </div>
           </details>
-          <label className="flex gap-2 text-sm text-slate-700"><input type="checkbox" checked={wantsOneHms} onChange={(e) => setWantsOneHms(e.target.checked)} /> Tell me about 1HMS, so patients can book me instantly</label>
+          <label className="flex gap-2 text-sm text-dd-text"><input type="checkbox" checked={wantsOneHms} onChange={(e) => setWantsOneHms(e.target.checked)} /> Tell me about 1HMS, so patients can book me instantly</label>
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-          <button type="button" disabled={busy} onClick={start} className="h-11 w-full rounded-2xl bg-slate-900 text-sm font-bold text-white disabled:opacity-60">Send the code to the clinic</button>
+          <button type="button" disabled={busy} onClick={start} className="h-11 w-full rounded-[14px] bg-dd-teal text-sm font-bold text-white disabled:opacity-60">Send the code to the clinic</button>
         </>
       )}
 
       {step === "code" && (
         <>
-          <p className="text-sm text-slate-600">We sent a 6-digit code on WhatsApp to the clinic&apos;s number {sentTo ? <b>{sentTo}</b> : null}. It works for 10 minutes.</p>
+          <p className="text-sm text-dd-text">We sent a 6-digit code on WhatsApp to the clinic&apos;s number {sentTo ? <b>{sentTo}</b> : null}. It works for 10 minutes.</p>
           <input className={`${field} tracking-[0.4em] text-center text-lg`} inputMode="numeric" maxLength={6} placeholder="••••••" aria-label="Code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
-          <label className="flex gap-2 text-sm text-slate-700"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+          <label className="flex gap-2 text-sm text-dd-text"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span>Send patients&apos; appointment requests to this number on WhatsApp, so the clinic can confirm them with one tap.</span></label>
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-          {note && <p role="status" className="text-sm text-slate-600">{note}</p>}
-          <button type="button" disabled={busy} onClick={verify} className="h-11 w-full rounded-2xl bg-slate-900 text-sm font-bold text-white disabled:opacity-60">Confirm</button>
-          <button type="button" disabled={busy} onClick={resend} className="text-sm font-semibold text-slate-700 underline">Send a new code</button>
+          {note && <p role="status" className="text-sm text-dd-text">{note}</p>}
+          <button type="button" disabled={busy} onClick={verify} className="h-11 w-full rounded-[14px] bg-dd-teal text-sm font-bold text-white disabled:opacity-60">Confirm</button>
+          <button type="button" disabled={busy} onClick={resend} className="text-sm font-semibold text-dd-text underline">Send a new code</button>
         </>
       )}
 
       {step === "done" && (
         <div role="status" className="space-y-3">
-          <p className="flex gap-2 text-sm text-slate-800"><BadgeCheck className="w-5 h-5 text-brand-teal shrink-0" />Thank you. Our team will check your registration and call the clinic once, usually within a working day.</p>
-          <p className="text-sm text-slate-600">After that, “not yet claimed” comes off your page{corrections.trim() ? " and we make the corrections you sent" : ""}{wantsOneHms ? ", and we tell you how 1HMS lets patients book you instantly" : ""}.</p>
-          <Link href={profileHref} className="inline-flex h-10 items-center rounded-2xl border border-slate-200 px-4 text-sm font-semibold text-slate-800">Back to the profile</Link>
+          <p className="flex gap-2 text-sm text-dd-ink"><BadgeCheck className="w-5 h-5 text-dd-teal shrink-0" />Thank you. Our team will check your registration and call the clinic once, usually within a working day.</p>
+          <p className="text-sm text-dd-text">After that, “not yet claimed” comes off your page{corrections.trim() ? " and we make the corrections you sent" : ""}{wantsOneHms ? ", and we tell you how 1HMS lets patients book you instantly" : ""}.</p>
+          <Link href={profileHref} className="inline-flex h-10 items-center rounded-[14px] border border-dd-line px-4 text-sm font-semibold text-dd-ink">Back to the profile</Link>
         </div>
       )}
 
       {step === "call" && (
         <div role="status" className="space-y-3">
-          <p className="flex gap-2 text-sm text-slate-800"><ShieldCheck className="w-5 h-5 text-brand-teal shrink-0" />We couldn&apos;t confirm this by WhatsApp. Our team will call the clinic to finish your claim, usually within a working day.</p>
-          <Link href={profileHref} className="inline-flex h-10 items-center rounded-2xl border border-slate-200 px-4 text-sm font-semibold text-slate-800">Back to the profile</Link>
+          <p className="flex gap-2 text-sm text-dd-ink"><ShieldCheck className="w-5 h-5 text-dd-teal shrink-0" />We couldn&apos;t confirm this by WhatsApp. Our team will call the clinic to finish your claim, usually within a working day.</p>
+          <Link href={profileHref} className="inline-flex h-10 items-center rounded-[14px] border border-dd-line px-4 text-sm font-semibold text-dd-ink">Back to the profile</Link>
         </div>
       )}
     </section>
