@@ -55,6 +55,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Copy built artifacts and necessary files
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/package-lock.json ./package-lock.json
+# `next start` reads the image settings (which photo stores are allowed) from this file when it starts, not from the build.
+# Without it every doctor's photo is refused ("url" parameter is not allowed) and the page shows their initials.
+COPY --from=builder /app/next.config.mjs ./next.config.mjs
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/node_modules ./node_modules
